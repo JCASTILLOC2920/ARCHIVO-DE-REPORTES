@@ -104,6 +104,20 @@
     if (themeToggle) {
       themeToggle.textContent = appState.theme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
     }
+
+    // Configurar enlace de retorno inteligente
+    const backBtn = document.getElementById('btnBackToPortal');
+    if (backBtn) {
+      const path = (window.location.pathname || '').toUpperCase();
+      if (path.includes('ARCHIVO-DE-REPORTES')) {
+        backBtn.href = '../reportes.html';
+        backBtn.innerHTML = '<span>←</span> <span>Reportes</span>';
+      } else {
+        backBtn.href = '../index.html';
+        backBtn.innerHTML = '<span>←</span> <span>Portal</span>';
+      }
+    }
+
     setupEventListeners();
     updateProgressUI();
     renderHeroBanner();
