@@ -40216,7 +40216,17 @@ window.cortanaFiltrar = function(tipo) {
         var rRaw = j && (j.respuesta || j.respuesta_directa || j.mensaje);
         var pHumano = j && j.meta && j.meta.pensamiento_pase1;
         var msgK = (rRaw && String(rRaw).indexOf('[RAZONAMIENTO_CARBON_4.0_EJECUTADO]') !== -1 && pHumano) ? pHumano : (rRaw || pHumano);
-        if (msgK) addMsg(msgK, 'bot');
+        if (msgK) {
+          msgK = String(msgK)
+            .replace(/\[RAZONAMIENTO_CARBON_4\.0_EJECUTADO\][\s\S]*?Estado:[^\n]*\n*/gi, '')
+            .replace(/\s+/g, ' ').trim();
+          if (msgK.length > 160) {
+            var cP = msgK.slice(0, 160);
+            var uP = Math.max(cP.lastIndexOf('.'), cP.lastIndexOf('?'), cP.lastIndexOf('!'));
+            msgK = (uP > 45 ? cP.slice(0, uP + 1) : cP.trim() + '...');
+          }
+          addMsg(msgK, 'bot');
+        }
         else addMsg('KRYPTON no devolvió respuesta.', 'bot');
       } else {
         addMsg('KRYPTON respondió con estado HTTP ' + resp.status + '.', 'bot');
