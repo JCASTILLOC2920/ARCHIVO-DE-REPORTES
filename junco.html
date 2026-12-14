@@ -6,49 +6,158 @@
 <title>Reporte Junco (.docx) — JC PATH LAB</title>
 <style>
   body{margin:0;background:#0b1120;color:#f1f5f9;font-family:'Segoe UI',system-ui,sans-serif;padding:24px}
-  .wrap{max-width:820px;margin:0 auto;background:#111827;border:1px solid #1e293b;border-radius:12px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .wrap{max-width:960px;margin:0 auto;background:#111827;border:1px solid #1e293b;border-radius:12px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
   h1{margin:0 0 4px;font-size:1.35rem;color:#38bdf8}
   p.sub{margin:0 0 18px;font-size:.88rem;color:#94a3b8}
+  .tpl-box{background:#0f172a;border:1px solid #1e3a5f;border-radius:10px;padding:14px;margin-bottom:18px}
+  .tpl-box label{color:#38bdf8;font-size:.82rem;margin-bottom:6px;display:block;font-weight:700}
+  .tpl-row{display:flex;gap:10px;flex-wrap:wrap}
+  .tpl-row input{flex:1;min-width:220px}
+  .tpl-row select{flex:2;min-width:280px;background:#111827;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:10px;font-size:.9rem}
+  .tpl-row button{padding:10px 16px;font-size:.88rem;background:#059669}
+  .tpl-row button:hover{background:#047857}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .full{grid-column:1/-1}
   label{display:block;font-size:.78rem;color:#cbd5e1;margin-bottom:4px;font-weight:600}
-  input,textarea{width:100%;box-sizing:border-box;background:#0f172a;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:10px;font-size:.92rem}
-  textarea{min-height:95px;resize:vertical}
-  .btns{display:flex;gap:10px;margin-top:18px}
+  input,textarea{width:100%;box-sizing:border-box;background:#0f172a;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:10px;font-size:.92rem;font-family:inherit}
+  textarea{min-height:110px;resize:vertical;line-height:1.45}
+  .btns{display:flex;gap:10px;margin-top:18px;align-items:center}
   button{background:#0284c7;color:#fff;border:none;border-radius:8px;padding:12px 20px;font-size:.95rem;font-weight:600;cursor:pointer}
   button:hover{background:#0369a1}
+  button.sec{background:#334155}
+  button.sec:hover{background:#475569}
   a.back{display:inline-flex;align-items:center;color:#94a3b8;text-decoration:none;padding:0 12px;font-size:.9rem}
   #msg{margin-top:12px;font-size:.88rem;color:#34d399}
+  .count{font-size:.76rem;color:#64748b;margin-top:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Reporte Junco — Generador Word (.docx)</h1>
-  <p class="sub">Preserva el formato exacto de la plantilla JQ26-575.docx (encabezado, márgenes y diseño original).</p>
+  <p class="sub">Conectado a las plantillas diagnósticas y médicos de la web de informes, preservando el formato original de JQ26-575.docx.</p>
+
+  <div class="tpl-box">
+    <label>PLANTILLAS DIAGNÓSTICAS (DE LA WEB DE INFORMES)</label>
+    <div class="tpl-row">
+      <input id="buscarTpl" type="text" placeholder="Buscar plantilla (ej: vesicula, prostata, gastrica, piel)...">
+      <select id="selectTpl"><option value="">Cargando plantillas...</option></select>
+      <button type="button" id="btnAplicarTpl">Aplicar plantilla</button>
+    </div>
+    <div id="tplCount" class="count"></div>
+  </div>
+
   <form id="juncoForm">
     <div class="grid">
       <div><label>Código de Atención</label><input id="codigo" required placeholder="Ej: JQ26 - 575"></div>
       <div><label>Nombre del Paciente</label><input id="nombre" required placeholder="Apellidos y Nombres"></div>
       <div><label>Edad</label><input id="edad" placeholder="Ej: 46 años"></div>
-      <div><label>Indicación (Dr./Dra.)</label><input id="medico" placeholder="Ej: Dr. Alfonso JACINTO F."></div>
+      <div>
+        <label>Indicación (Dr./Dra.)</label>
+        <input id="medico" list="listaDoctores" placeholder="Escriba o elija médico...">
+        <datalist id="listaDoctores"></datalist>
+      </div>
       <div class="full"><label>Muestra</label><input id="muestra" placeholder="Ej: Vesícula Biliar."></div>
-      <div><label>Fecha de Recepción</label><input id="fecha_recepcion" placeholder="Ej: 14/12/2026"></div>
-      <div><label>Fecha de Informe</label><input id="fecha_informe" placeholder="Ej: 14/12/2026"></div>
-      <div class="full"><label>Descripción Macroscópica</label><textarea id="macroscopia" placeholder="Describa la macroscopía..."></textarea></div>
-      <div class="full"><label>Descripción Microscópica</label><textarea id="microscopia" placeholder="Describa la microscopía..."></textarea></div>
+      <div><label>Fecha de Recepción</label><input id="fecha_recepcion" placeholder="DD/MM/YYYY"></div>
+      <div><label>Fecha de Informe</label><input id="fecha_informe" placeholder="DD/MM/YYYY"></div>
+      <div class="full"><label>Descripción Macroscópica</label><textarea id="macroscopia" placeholder="Describa o aplique una plantilla..."></textarea></div>
+      <div class="full"><label>Descripción Microscópica</label><textarea id="microscopia" placeholder="Describa o aplique una plantilla..."></textarea></div>
       <div class="full"><label>Diagnóstico Anatomopatológico</label><textarea id="diagnostico" placeholder="Diagnóstico final..."></textarea></div>
     </div>
     <div class="btns">
       <button type="submit">Descargar Reporte Word (.docx)</button>
+      <button type="button" class="sec" id="btnLimpiar">Limpiar</button>
       <a class="back" href="reportes.html">← Volver a Reportes</a>
     </div>
     <div id="msg"></div>
   </form>
 </div>
+
+<script src="plantillas_data.js"></script>
 <script>
 const API_BASE = (window.location.hostname.endsWith('github.io'))
   ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com'
   : '';
+
+function stripHtml(s) {
+  if (!s) return '';
+  const div = document.createElement('div');
+  div.innerHTML = String(s).replace(/<br\s*\/?>/gi, '\n');
+  return (div.textContent || div.innerText || '').trim();
+}
+
+function fechaHoy() {
+  const d = new Date();
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+}
+document.getElementById('fecha_recepcion').value = fechaHoy();
+document.getElementById('fecha_informe').value = fechaHoy();
+
+// Cargar plantillas desde plantillas_data.js (defaultTemplates)
+const ALL_TPL = (typeof defaultTemplates !== 'undefined' && Array.isArray(defaultTemplates)) ? defaultTemplates : [];
+const selTpl = document.getElementById('selectTpl');
+const buscarTpl = document.getElementById('buscarTpl');
+const tplCount = document.getElementById('tplCount');
+
+function renderTemplates(filtro = '') {
+  const q = filtro.trim().toLowerCase();
+  const list = q
+    ? ALL_TPL.filter(t => (t.titulo || '').toLowerCase().includes(q) || (t.diag || '').toLowerCase().includes(q))
+    : ALL_TPL;
+  selTpl.innerHTML = '<option value="">-- Seleccionar plantilla (' + list.length + ') --</option>';
+  list.slice(0, 300).forEach((t) => {
+    const idx = ALL_TPL.indexOf(t);
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = t.titulo || ('Plantilla #' + t.id);
+    selTpl.appendChild(opt);
+  });
+  tplCount.textContent = ALL_TPL.length
+    ? `Total disponibles: ${ALL_TPL.length} plantillas (mostrando ${Math.min(list.length, 300)}).`
+    : 'No se encontró plantillas_data.js.';
+}
+renderTemplates();
+buscarTpl.addEventListener('input', () => renderTemplates(buscarTpl.value));
+
+function aplicarPlantillaSeleccionada() {
+  const idx = selTpl.value;
+  if (idx === '') return;
+  const t = ALL_TPL[Number(idx)];
+  if (!t) return;
+  if (!document.getElementById('muestra').value.trim()) {
+    document.getElementById('muestra').value = t.titulo || '';
+  }
+  document.getElementById('macroscopia').value = stripHtml(t.macro || '');
+  document.getElementById('microscopia').value = stripHtml(t.micro || '');
+  document.getElementById('diagnostico').value = stripHtml(t.diag || '');
+  const msg = document.getElementById('msg');
+  msg.style.color = '#38bdf8';
+  msg.textContent = 'Plantilla aplicada: ' + (t.titulo || '');
+}
+document.getElementById('btnAplicarTpl').addEventListener('click', aplicarPlantillaSeleccionada);
+selTpl.addEventListener('change', aplicarPlantillaSeleccionada);
+
+// Cargar médicos desde doctores.json
+fetch('doctores.json')
+  .then(r => r.ok ? r.json() : [])
+  .then(docs => {
+    const dl = document.getElementById('listaDoctores');
+    (Array.isArray(docs) ? docs : []).forEach(d => {
+      if (d && d.doctor) {
+        const o = document.createElement('option');
+        o.value = d.doctor;
+        dl.appendChild(o);
+      }
+    });
+  })
+  .catch(() => {});
+
+document.getElementById('btnLimpiar').addEventListener('click', () => {
+  document.getElementById('juncoForm').reset();
+  document.getElementById('fecha_recepcion').value = fechaHoy();
+  document.getElementById('fecha_informe').value = fechaHoy();
+  document.getElementById('msg').textContent = '';
+});
+
 document.getElementById('juncoForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = document.getElementById('msg');
