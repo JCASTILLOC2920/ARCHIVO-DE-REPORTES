@@ -5708,7 +5708,7 @@ export async function savePatient(patient) {
         processSyncQueue();
     });
 
-    // Despacho no bloqueante al motor n8n local soberano (http://localhost:5678/webhook/guardar-paciente)
+    // Despacho no bloqueante al motor n8n local soberano (/webhook/guardar-paciente)
     if (typeof window !== 'undefined' && window.SUPABASE_SOVEREIGN_MODE && typeof dispatchN8nWebhook === 'function') {
         dispatchN8nWebhook('guardarPaciente', patient).catch(() => {});
     }
@@ -5821,15 +5821,15 @@ if (typeof window !== 'undefined') {
 // SSOT: /home/node/.n8n/jcpathlab_master.db montado en contenedor Docker n8n
 // ============================================================================
 export const N8N_SOVEREIGN_CONFIG = {
-    baseUrl: 'http://localhost:5678',
+    baseUrl: '',
     enabled: false, // Base de Datos Unica Soberana activa (n8n desacoplado)
     timeoutMs: 1200, // Timeout estricto para red local
     webhooks: {
-        guardarPaciente: 'http://localhost:5678/webhook/guardar-paciente',
-        guardarReporte: 'http://localhost:5678/webhook/guardar-reporte',
-        obtenerPacientes: 'http://localhost:5678/webhook/obtener-pacientes',
-        eliminarPaciente: 'http://localhost:5678/webhook/eliminar-paciente',
-        syncGeneral: 'http://localhost:5678/webhook/jcpathlab-sync'
+        guardarPaciente: '/webhook/guardar-paciente',
+        guardarReporte: '/webhook/guardar-reporte',
+        obtenerPacientes: '/webhook/obtener-pacientes',
+        eliminarPaciente: '/webhook/eliminar-paciente',
+        syncGeneral: '/webhook/jcpathlab-sync'
     }
 };
 
@@ -5878,7 +5878,7 @@ export function obtenerPacientes(options = {}) {
     // Sincronización en segundo plano directamente contra Docker n8n (localhost:5678)
     if (options.backgroundSync && typeof window !== 'undefined' && window.SUPABASE_SOVEREIGN_MODE) {
         const limitParam = options.limit || 2000;
-        fetch(`http://localhost:5678/webhook/obtener-pacientes?limit=${limitParam}`, {
+        fetch(`/webhook/obtener-pacientes?limit=${limitParam}`, {
             method: 'GET',
             headers: { 'Accept': 'application/json' }
         }).then(r => r.json()).then(res => {
