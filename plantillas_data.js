@@ -8,6 +8,14 @@
 
 const defaultTemplates = [
     {
+        "id": 9998,
+        "categoryId": 9,
+        "titulo": "ADENOMA TUBULAR DE COLON (DISPLASIA DE BAJO GRADO)",
+        "macro": `Se recibe un pólipo colorrectal único, sésil/pediculado, de 0.8 cm de diámetro máximo, con superficie externa lisa, brillante y de coloración pardo-rojiza, sin áreas de ulceración ni friabilidad. Al corte, la lesión es homogénea, de consistencia blanda y coloración pardo-amarillenta, con un tallo vascular identificable en la base. El margen de resección endoscópica se encuentra íntegro y se somete completamente a estudio histológico.`,
+        "micro": `La lesión está constituida por una proliferación de glándulas tubulares de tamaño variable, algunas ligeramente alargadas y ramificadas, pero sin patrones arquitectónicos complejos como cribiformes o áreas de necrosis luminal. El componente velloso es inferior al 25% del volumen total de la lesión, lo que confirma la naturaleza exclusivamente tubular del adenoma. A nivel citológico, el epitelio muestra displasia de bajo grado, caracterizada por núcleos alargados, hipercromáticos y pseudostratificados, con aglomeración nuclear limitada a la mitad basal de las células glandulares, manteniendo la polaridad nuclear. No se identifican nucleolos prominentes, figuras mitóticas atípicas ni pérdida de la polaridad celular. Se observa una disminución en el número de células calicoides maduras y una transición abrupta entre la mucosa colónica normal y el epitelio displásico. Los márgenes de resección se encuentran libres de lesión displásica. No hay evidencia de displasia de alto grado ni de carcinoma invasor.`,
+        "diag": `Adenoma tubular de colon con displasia de bajo grado, completamente extirpado (márgenes endoscópicos libres).`
+    },
+    {
         "id": 997,
         "categoryId": 9,
         "titulo": "PROSTATECTOMÍA RADICAL",
