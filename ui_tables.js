@@ -1035,6 +1035,10 @@ export function renderTable(data = patientDatabase) {
                     <button type="button" class="action-btn download-pdf-btn" onclick="window.handleAction ? window.handleAction('descargar_pdf', '${safeCod}') : (window.descargarPdfDirecto ? window.descargarPdfDirecto('${safeCod}') : null)" data-action="descargar_pdf" data-cod="${safeCod}" title="Descargar PDF Oficial Directo (1 Clic)" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
                         <i class="fa-solid fa-download" style="pointer-events: none;"></i>
                     </button>
+                    <!-- Botón 3.2: Eliminar Registro con Confirmación -->
+                    <button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm('¿Está seguro de eliminar el registro ${safeCod}? Esta acción no se puede deshacer.')) { window.handleAction ? window.handleAction('eliminar', '${safeCod}') : null; }" data-cod="${safeCod}" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;">
+                        <i class="fa-solid fa-trash" style="pointer-events: none;"></i>
+                    </button>
                     <!-- Botón 3.5: Ver Lote Correlativo (±5) -->
                     <button type="button" class="action-btn correlative-btn" onclick="event.stopPropagation(); window.showCorrelativeWindow && window.showCorrelativeWindow('${safeCod}')" data-cod="${safeCod}" title="Ver Lote Correlativo de Sesión (5 antes y 5 después)">
                         <i class="fa-solid fa-layer-group" style="color: #10b981; pointer-events: none;"></i>
@@ -1059,6 +1063,10 @@ export function renderTable(data = patientDatabase) {
                     <!-- Botón 3: Descargar PDF Directo -->
                     <button type="button" class="action-btn download-pdf-btn" onclick="window.handleAction ? window.handleAction('descargar_pdf', '${safeCod}') : (window.descargarPdfDirecto ? window.descargarPdfDirecto('${safeCod}') : null)" data-action="descargar_pdf" data-cod="${safeCod}" title="Descargar PDF Oficial Directo (1 Clic)" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
                         <i class="fa-solid fa-download" style="pointer-events: none;"></i>
+                    </button>
+                    <!-- Botón 3.2: Eliminar Registro con Confirmación -->
+                    <button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm('¿Está seguro de eliminar el registro ${safeCod}? Esta acción no se puede deshacer.')) { window.handleAction ? window.handleAction('eliminar', '${safeCod}') : null; }" data-cod="${safeCod}" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;">
+                        <i class="fa-solid fa-trash" style="pointer-events: none;"></i>
                     </button>
                     <!-- Botón 3.5: Ver Lote Correlativo (±5) -->
                     <button type="button" class="action-btn correlative-btn" onclick="event.stopPropagation(); window.showCorrelativeWindow && window.showCorrelativeWindow('${safeCod}')" data-cod="${safeCod}" title="Ver Lote Correlativo de Sesión (5 antes y 5 después)">
