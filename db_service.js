@@ -5821,15 +5821,15 @@ if (typeof window !== 'undefined') {
 // SSOT: /home/node/.n8n/jcpathlab_master.db montado en contenedor Docker n8n
 // ============================================================================
 export const N8N_SOVEREIGN_CONFIG = {
-    baseUrl: '',
+    baseUrl: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : ''),
     enabled: false, // Base de Datos Unica Soberana activa (n8n desacoplado)
     timeoutMs: 1200, // Timeout estricto para red local
     webhooks: {
-        guardarPaciente: '/webhook/guardar-paciente',
-        guardarReporte: '/webhook/guardar-reporte',
-        obtenerPacientes: '/webhook/obtener-pacientes',
-        eliminarPaciente: '/webhook/eliminar-paciente',
-        syncGeneral: '/webhook/jcpathlab-sync'
+        guardarPaciente: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/guardar-paciente',
+        guardarReporte: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/guardar-reporte',
+        obtenerPacientes: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/obtener-pacientes',
+        eliminarPaciente: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/eliminar-paciente',
+        syncGeneral: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/jcpathlab-sync'
     }
 };
 
