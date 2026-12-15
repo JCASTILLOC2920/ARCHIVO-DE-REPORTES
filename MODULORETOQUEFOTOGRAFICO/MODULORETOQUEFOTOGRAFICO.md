@@ -1,5 +1,5 @@
 # MÓDULO: RETOQUE FOTOGRÁFICO Y CALIBRACIÓN MICRO/MACRO
-**Director General y Patólogo Principal:** Dr. José Castillo  
+**Director General y Patólogo Principal:** Dr. Josehp Christopher Castillo Cuenca  
 **Laboratorio:** JC PATH LAB — Anatomía Patológica  
 **Módulo:** `MODULORETOQUEFOTOGRAFICO`  
 **Entorno:** `C:\Users\HP\Desktop\repositorio\ARCHIVO DE REPORTES2\MODULORETOQUEFOTOGRAFICO\`  

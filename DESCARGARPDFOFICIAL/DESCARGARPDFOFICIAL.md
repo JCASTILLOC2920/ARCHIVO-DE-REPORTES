@@ -1,5 +1,5 @@
 # MÓDULO: GENERADOR Y DESCARGA DE PDF OFICIAL
-**Director General y Patólogo Principal:** Dr. José Castillo  
+**Director General y Patólogo Principal:** Dr. Josehp Christopher Castillo Cuenca  
 **Laboratorio:** JC PATH LAB — Anatomía Patológica  
 **Módulo:** `DESCARGARPDFOFICIAL`  
 **Entorno:** `C:\Users\HP\Desktop\repositorio\ARCHIVO DE REPORTES2\DESCARGARPDFOFICIAL\`  

@@ -1,5 +1,5 @@
 # MÓDULO: CORTANA (DICTÁFONO WHISPER Y ASISTENTE IA)
-**Director General y Patólogo Principal:** Dr. José Castillo  
+**Director General y Patólogo Principal:** Dr. Josehp Christopher Castillo Cuenca  
 **Laboratorio:** JC PATH LAB — Anatomía Patológica  
 **Módulo:** `MODULOCORTANA`  
 **Entorno:** `C:\Users\HP\Desktop\repositorio\ARCHIVO DE REPORTES2\MODULOCORTANA\`  

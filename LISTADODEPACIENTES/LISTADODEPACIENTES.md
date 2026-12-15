@@ -1,5 +1,5 @@
 # MÓDULO: LISTADO DE PACIENTES (TABLAS Y FILTROS)
-**Director General y Patólogo Principal:** Dr. José Castillo  
+**Director General y Patólogo Principal:** Dr. Josehp Christopher Castillo Cuenca  
 **Laboratorio:** JC PATH LAB — Anatomía Patológica  
 **Módulo:** `LISTADODEPACIENTES`  
 **Entorno:** `C:\Users\HP\Desktop\repositorio\ARCHIVO DE REPORTES2\LISTADODEPACIENTES\`  

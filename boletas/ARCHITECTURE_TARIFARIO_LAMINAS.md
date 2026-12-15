@@ -1,6 +1,6 @@
 # ARQUITECTURA: TARIFARIO POR LÁMINAS Y DESGLOSE EN REPORTE DE BOLETAS
-**Director General:** Dr. José Castillo  
-**Mando Supremo:** Dr. José Castillo (`jclab59@gmail.com`)  
+**Director General:** Dr. Josehp Christopher Castillo Cuenca  
+**Mando Supremo:** Dr. Josehp Christopher Castillo Cuenca (`jclab59@gmail.com`)  
 **Módulo Objetivo:** `C:\Users\HP\Desktop\repositorio\reportedeboletas\antigravity.js`
 
 ---
