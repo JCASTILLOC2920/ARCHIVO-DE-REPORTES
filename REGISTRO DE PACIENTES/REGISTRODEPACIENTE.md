@@ -1,7 +1,7 @@
 # MÓDULO SOBERANO: REGISTRO DE PACIENTES
-**Director General y Patólogo Principal:** Dr. José Castillo  
+**Director General y Patólogo Principal:** Dr. Josehp Christopher Castillo Cuenca  
 **Laboratorio:** JC PATH LAB — Anatomía Patológica  
-**Mando Supremo:** Dr. José Castillo (`jclab59@gmail.com`)  
+**Mando Supremo:** Dr. Josehp Christopher Castillo Cuenca (`jclab59@gmail.com`)  
 **Arquitectura:** Plataforma Soberana La Colmena • 100% Offline • Cero Créditos • Temp=0.0  
 **Fecha de Actualización:** 09/11/2026 — 19:48  
 
@@ -36,7 +36,7 @@ Desacoplar, blindar y organizar toda la lógica, interfaces, catálogos y valida
 ## 3. VERIFICACIÓN DE ESTABILIDAD DE LA PÁGINA PRINCIPAL (`reportes.html`)
 - **Independencia Total:** La página principal `reportes.html` en la raíz continúa operando con sus enlaces originales e inmutables.
 - **Validación Sintáctica:** 0 errores en `reportes.html`, `script.js`, `ui_tables.js` y `db_service.js`.
-- **Cero Regresiones:** El modal de registro interno en `reportes.html` conserva su cierre indestructible (`0.0ms`), el respeto estricto a los nombres ingresados por el Dr. José Castillo, y la sincronización con Docker n8n.
+- **Cero Regresiones:** El modal de registro interno en `reportes.html` conserva su cierre indestructible (`0.0ms`), el respeto estricto a los nombres ingresados por el Dr. Josehp Christopher Castillo Cuenca, y la sincronización con Docker n8n.
 - **Control de Git:** Se respeta la orden estricta del Dr. Castillo: **CERO PUSH A GITHUB**. Toda la modularización permanece en el entorno local para control y reversión segura.
 
 ---

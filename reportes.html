@@ -11578,7 +11578,7 @@ html body .report-editor-container {
 
 
 
-    <!-- FIX SOBERANO DE INTERFAZ MÓVIL Y CABECERA (DR. JOSÉ CASTILLO) -->
+    <!-- FIX SOBERANO DE INTERFAZ MÓVIL Y CABECERA (DR. JOSEHP CHRISTOPHER CASTILLO CUENCA) -->
 
 
 
@@ -11602,7 +11602,7 @@ html body .report-editor-container {
 
 
 
-   DIRECTIVA DR. JOSÉ CASTILLO: CORRECCIÓN URGENTE DE INTERFAZ MÓVIL
+   DIRECTIVA DR. JOSEHP CHRISTOPHER CASTILLO CUENCA: CORRECCIÓN URGENTE DE INTERFAZ MÓVIL
 
 
 
@@ -27731,7 +27731,7 @@ html body .report-editor-container {
       // MOTOR DE TABLA DIRECTO SOBERANO (0.0ms, CERO PERDIDA DE DATOS, ZERO N8N)
 
 
-      // Mando: Dr. Jose Castillo | JC PATH LAB
+      // Mando: Dr. Josehp Christopher Castillo Cuenca | JC PATH LAB
 
 
       // =========================================================================
@@ -34881,7 +34881,7 @@ class DualOCREngine {
                 const payload = isClasif
 
 
-                    ? { texto: rawText, medico: "Dr. José Castillo" }
+                    ? { texto: rawText, medico: "Dr. Josehp Christopher Castillo Cuenca" }
 
 
                     : {
@@ -34890,7 +34890,7 @@ class DualOCREngine {
                         mensaje: `CLASIFICAR_ORDEN: Extrae en JSON estricto los campos {"dni":"","nombres":"","apellidos":"","paciente":"","edad":"","sexo":"","medico":"","clinica":"","especimen":"","diagnostico_presuntivo":""} del texto:\n${rawText}`,
 
 
-                        medico: "Dr. José Castillo",
+                        medico: "Dr. Josehp Christopher Castillo Cuenca",
 
 
                         canal: "OCR_N8N"
@@ -35940,13 +35940,13 @@ Responde ÚNICAMENTE un objeto JSON válido con este formato exacto, sin markdow
 
 
 
-        // 6. Excluir al Dr. José Castillo de médico solicitante
+        // 6. Excluir al Dr. Josehp Christopher Castillo Cuenca de médico solicitante
 
 
         let med = (salida.medico || '').toUpperCase().trim();
 
 
-        if (med.includes('CASTILLO CUENCA') || med.includes('JOSEPH CHRISTOPHER')) {
+        if (med.includes('CASTILLO CUENCA') || med.includes('JOSEHP CHRISTOPHER') || med.includes('JOSEPH CHRISTOPHER')) {
 
 
             salida.medico = '';

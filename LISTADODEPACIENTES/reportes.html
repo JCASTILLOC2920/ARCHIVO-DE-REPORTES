@@ -358,7 +358,7 @@ function parseAtencionSortKey(cod) {
 
                 // Modo Acceso Rápido Institucional Directo
 
-                currentUser = { nombres: 'DR. JOSEPH CASTILLO', perfil: 'Administrador', usuario: 'admin' };
+                currentUser = { nombres: 'DR. JOSEHP CHRISTOPHER CASTILLO CUENCA', perfil: 'Administrador', usuario: 'admin' };
 
                 localStorage.setItem('currentUser', JSON.stringify(currentUser));
 
@@ -3889,7 +3889,7 @@ html body .report-editor-container {
 
 
 
-    <!-- FIX SOBERANO DE INTERFAZ MÓVIL Y CABECERA (DR. JOSÉ CASTILLO) -->
+    <!-- FIX SOBERANO DE INTERFAZ MÓVIL Y CABECERA (DR. JOSEHP CHRISTOPHER CASTILLO CUENCA) -->
 
     <style id="jc-mobile-ui-sovereign-fix">
 
@@ -3897,7 +3897,7 @@ html body .report-editor-container {
 
 /* ==========================================================================
 
-   DIRECTIVA DR. JOSÉ CASTILLO: CORRECCIÓN URGENTE DE INTERFAZ MÓVIL
+   DIRECTIVA DR. JOSEHP CHRISTOPHER CASTILLO CUENCA: CORRECCIÓN URGENTE DE INTERFAZ MÓVIL
 
    1. Ocultar estrictamente consola retro ai-search-card en móvil (dejar buscador limpio)
 
@@ -11730,10 +11730,10 @@ class DualOCREngine {
                 const timeoutId = setTimeout(() => controller.abort(), 6500);
                 const isClasif = ep.includes('clasificar-orden');
                 const payload = isClasif
-                    ? { texto: rawText, medico: "Dr. José Castillo" }
+                    ? { texto: rawText, medico: "Dr. Josehp Christopher Castillo Cuenca" }
                     : {
                         mensaje: `CLASIFICAR_ORDEN: Extrae en JSON estricto los campos {"dni":"","nombres":"","apellidos":"","paciente":"","edad":"","sexo":"","medico":"","clinica":"","especimen":"","diagnostico_presuntivo":""} del texto:\n${rawText}`,
-                        medico: "Dr. José Castillo",
+                        medico: "Dr. Josehp Christopher Castillo Cuenca",
                         canal: "OCR_N8N"
                     };
 
@@ -12083,9 +12083,9 @@ Responde ÚNICAMENTE un objeto JSON válido con este formato exacto, sin markdow
         else if (s.startsWith('M') || s.includes('MASC')) salida.sexo = 'MASCULINO';
         else salida.sexo = '';
 
-        // 6. Excluir al Dr. José Castillo de médico solicitante
+        // 6. Excluir al Dr. Josehp Christopher Castillo Cuenca de médico solicitante
         let med = (salida.medico || '').toUpperCase().trim();
-        if (med.includes('CASTILLO CUENCA') || med.includes('JOSEPH CHRISTOPHER')) {
+        if (med.includes('CASTILLO CUENCA') || med.includes('JOSEHP CHRISTOPHER') || med.includes('JOSEPH CHRISTOPHER')) {
             salida.medico = '';
         }
 

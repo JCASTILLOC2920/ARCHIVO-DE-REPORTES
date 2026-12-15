@@ -1,5 +1,5 @@
 # MÓDULO: CONTADURÍA, BOLETAS Y LIQUIDACIONES
-**Director General y Patólogo Principal:** Dr. José Castillo  
+**Director General y Patólogo Principal:** Dr. Josehp Christopher Castillo Cuenca  
 **Laboratorio:** JC PATH LAB — Anatomía Patológica  
 **Módulo:** `CONTADURIA`  
 **Entorno:** `C:\Users\HP\Desktop\repositorio\ARCHIVO DE REPORTES2\CONTADURIA\`  

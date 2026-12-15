@@ -4,7 +4,7 @@
 Este módulo actúa como la bóveda soberana de respaldo persistente para todos los informes anatomopatológicos oficiales. Su función principal es garantizar la inmutabilidad y la integridad de los documentos una vez que han sido finalizados y validados.
 
 **Regla de Respaldo Inmutable (Condición Estricta):**
-El respaldo de un informe anatomopatológico en esta bóveda se activa y procede **EXCLUSIVAMENTE** bajo la condición de que el informe haya sido **FIRMADOS por el Dr. José Castillo**. Esta condición se verifica mediante el atributo `firmado === true` asociado al informe. Cualquier intento de respaldo de un informe no firmado será rechazado.
+El respaldo de un informe anatomopatológico en esta bóveda se activa y procede **EXCLUSIVAMENTE** bajo la condición de que el informe haya sido **FIRMADOS por el Dr. Josehp Christopher Castillo Cuenca**. Esta condición se verifica mediante el atributo `firmado === true` asociado al informe. Cualquier intento de respaldo de un informe no firmado será rechazado.
 
 **Estándar de Nomenclatura Soberana:**
 Cada informe respaldado se identificará y almacenará utilizando la nomenclatura unificada soberana:
@@ -21,7 +21,7 @@ La persistencia de los informes firmados se realiza exclusivamente a través de 
 - **Payload:** Incluirá el contenido del informe (PDF o formato estructurado), el nombre de archivo estandarizado y los metadatos HMAC-SHA256.
 
 **Flujo Operativo:**
-1.  Un informe es marcado como `firmado === true` por el Dr. José Castillo.
+1.  Un informe es marcado como `firmado === true` por el Dr. Josehp Christopher Castillo Cuenca.
 2.  El módulo `ARCHIVODEINFORMESANATOMOPATOLOGICOS` intercepta esta acción.
 3.  Se genera el nombre de archivo estandarizado `[CODIGO] [APELLIDOS] [NOMBRES]`.
 4.  Se calcula el HMAC-SHA256 del contenido del informe.

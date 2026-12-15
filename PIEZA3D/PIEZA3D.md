@@ -1,5 +1,5 @@
 # MÓDULO: VISOR QUIRÚRGICO DE PIEZA 3D Y MACROSCOPÍA 360
-**Director General y Patólogo Principal:** Dr. José Castillo  
+**Director General y Patólogo Principal:** Dr. Josehp Christopher Castillo Cuenca  
 **Laboratorio:** JC PATH LAB — Anatomía Patológica  
 **Módulo:** `PIEZA3D`  
 **Entorno:** `C:\Users\HP\Desktop\repositorio\ARCHIVO DE REPORTES2\PIEZA3D\`  
