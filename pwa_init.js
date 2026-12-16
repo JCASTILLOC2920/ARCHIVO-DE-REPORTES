@@ -5,9 +5,9 @@
     // -------------------------------------------------------------------------
     // 0. Utilidades comunes
     // -------------------------------------------------------------------------
-    const APP_BUILD_VERSION = '20261127_v1310';
+    const APP_BUILD_VERSION = '20261216_1414';
     const CACHE_PREFIXES = ['jcpathlab-informes-', 'jcpathlab-soberano-', 'reportes-cache-'];
-    const CURRENT_CACHE_NAME = 'jcpathlab-informes-v20261127_1310';
+    const CURRENT_CACHE_NAME = 'jcpathlab-informes-v20261216_1414';
 
     /** Elimina cachés que coinciden con los prefijos indicados y que no son la actual. */
     async function purgeObsoleteCaches() {
@@ -22,7 +22,7 @@
     if (typeof window !== 'undefined' && 'caches' in window) {
         caches.keys().then(function(cacheNames) {
             cacheNames.forEach(function(name) {
-                if (name !== 'jcpathlab-informes-v20261126_1269' && (name.startsWith('jcpathlab-informes-') || name.startsWith('jcpathlab-soberano-') || name.startsWith('reportes-cache-'))) {
+                if (name !== CURRENT_CACHE_NAME && (name.startsWith('jcpathlab-informes-') || name.startsWith('jcpathlab-soberano-') || name.startsWith('reportes-cache-'))) {
                     console.log('[PWA Medical] Purgando caché obsoleta cliente:', name);
                     caches.delete(name);
                 }
@@ -69,7 +69,7 @@
         });
 
         window.addEventListener('load', function() {
-            navigator.serviceWorker.register('sw.js?v=20261105_v674', { scope: './', updateViaCache: 'none' })
+            navigator.serviceWorker.register('sw.js?v=20261216_1414', { scope: './', updateViaCache: 'none' })
                 .then(function(registration) {
                     registration.update().catch(function() {});
                     console.log('[PWA Medical] Service Worker registrado con éxito (v655). Scope:', registration.scope);
@@ -177,7 +177,7 @@
         });
 
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('sw.js?v=20261105_v674', { scope: './', updateViaCache: 'none' })
+            navigator.serviceWorker.register('sw.js?v=20261216_1414', { scope: './', updateViaCache: 'none' })
                 .then(reg => {
                     reg.update().catch(() => { /* ignore */ });
                     console.log('[PWA Medical] Service Worker registrado con éxito (v655). Scope:', reg.scope);
