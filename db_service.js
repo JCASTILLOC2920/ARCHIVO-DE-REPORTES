@@ -1458,7 +1458,7 @@ export async function saveSurgicalCaseToLRU(patient) {
 
             const store = tx.objectStore(LRU_STORE_NAME);
 
-            store.put(caseData);
+            try { store.put(caseData); } catch(_idbErr) {}
 
             tx.oncomplete = () => resolve();
 
@@ -1698,7 +1698,7 @@ export async function savePatientToIndexedDB(patient) {
 
                 }
 
-                store.put(toSave);
+                try { store.put(toSave); } catch(_idbErr) {}
 
                 // Registrar automáticamente en caché LRU si contiene diagnóstico, fotos o solicitud de informe
 
@@ -1712,7 +1712,7 @@ export async function savePatientToIndexedDB(patient) {
 
         } else {
 
-            store.put(patient);
+            try { store.put(patient); } catch(_idbErr) {}
 
         }
 
@@ -1938,7 +1938,7 @@ export async function saveMediaBlobToIndexedDB(codAtencion, mediaObj) {
 
             const record = { codAtencion: upperCod, cleanCode: cleanCod, ...mediaObj, updatedAt: new Date().toISOString() };
 
-            store.put(record);
+            try { store.put(record); } catch(_idbErr) {}
 
         }
 
@@ -11642,6 +11642,7 @@ if (typeof window !== 'undefined') {
 
 // ============================================================================
 
+if (typeof window !== 'undefined' && typeof window.SUPABASE_SOVEREIGN_MODE === 'undefined') { window.SUPABASE_SOVEREIGN_MODE = true; }
 export const N8N_SOVEREIGN_CONFIG = {
 
     baseUrl: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : ''),
