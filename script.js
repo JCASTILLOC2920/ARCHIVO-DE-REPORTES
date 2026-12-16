@@ -3294,13 +3294,8 @@ if (typeof window !== 'undefined') {
 
         }
 
-        // Obtener o inicializar cliente de Supabase
-
-        const client = window.supabaseClient || (window.supabase && typeof window.supabase.createClient === 'function'
-
-            ? window.supabase.createClient('https://yyylfrnynlgwaxxocixa.supabase.co', 'sb_publishable_Xlrt1FyJMNxL-XIap15MOA_YOkDe4dK')
-
-            : window.supabase);
+        // Cliente Supabase desactivado por directiva soberana (fuente unica local 127.0.0.1:8010)
+        const client = null;
 
         if (!window.supabaseClient && client) {
 

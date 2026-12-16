@@ -1,6 +1,6 @@
-// sw.js - Service Worker Médico Ultra-Resiliente y Permisivo (Modo Quirófano)
-// Versión Médico-Quirúrgica 655.1 Futuristic - Sintonizado por Goliath Omega-Argón
-const CACHE_NAME = 'jcpathlab-informes-v20261214_1521_limpio';
+﻿// sw.js - Service Worker MÃ©dico Ultra-Resiliente y Permisivo (Modo QuirÃ³fano)
+// VersiÃ³n MÃ©dico-QuirÃºrgica 655.1 Futuristic - Sintonizado por Goliath Omega-ArgÃ³n
+const CACHE_NAME = 'jcpathlab-informes-v20261216_1143';
 
 const STATIC_ASSETS = [
     './',
@@ -76,7 +76,7 @@ const STATIC_ASSETS = [
     './assets/cortana/cortana_avatar_face.jpg'
 ];
 
-// 1. INSTALACIÓN: Pre-cacheo tolerante a fallos
+// 1. INSTALACIÃ“N: Pre-cacheo tolerante a fallos
 self.addEventListener('install', (event) => {
     self.skipWaiting();
     event.waitUntil(
@@ -92,7 +92,7 @@ self.addEventListener('install', (event) => {
     );
 });
 
-// 2. ACTIVACIÓN: Limpieza de cachés viejas y toma de control inmediata
+// 2. ACTIVACIÃ“N: Limpieza de cachÃ©s viejas y toma de control inmediata
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((cacheNames) => {
@@ -115,12 +115,12 @@ self.addEventListener('message', (event) => {
     }
 });
 
-// 3. FETCH HANDLER: Optimización Extrema Multi-Dispositivo
+// 3. FETCH HANDLER: OptimizaciÃ³n Extrema Multi-Dispositivo
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     const url = new URL(request.url);
 
-    // Bypass estricto para métodos no-GET, WebSockets, APIs externas y extensiones
+    // Bypass estricto para mÃ©todos no-GET, WebSockets, APIs externas y extensiones
     if (
         request.method !== 'GET' ||
         url.protocol === 'ws:' ||
@@ -138,7 +138,7 @@ self.addEventListener('fetch', (event) => {
 
     const isHtmlNavigation = request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
 
-    // A. Navegación HTML: Fast Network con Disyuntor Ultrarrápido de 600ms (Fallback a Caché Inmediata)
+    // A. NavegaciÃ³n HTML: Fast Network con Disyuntor UltrarrÃ¡pido de 600ms (Fallback a CachÃ© Inmediata)
     if (isHtmlNavigation) {
         event.respondWith(
             new Promise((resolve) => {
@@ -148,7 +148,7 @@ self.addEventListener('fetch', (event) => {
                         resolved = true;
                         const cached = await caches.match(request) || await caches.match('./reportes.html') || await caches.match('./index.html') || await caches.match('./');
                         if (cached) resolve(cached);
-                        else resolve(new Response('<h1>Modo Offline - JC Path Lab</h1><p>Conéctese a la red para cargar esta página por primera vez.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+                        else resolve(new Response('<h1>Modo Offline - JC Path Lab</h1><p>ConÃ©ctese a la red para cargar esta pÃ¡gina por primera vez.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
                     }
                 }, 600);
 
@@ -166,7 +166,7 @@ self.addEventListener('fetch', (event) => {
                         clearTimeout(timer);
                         const cached = await caches.match(request) || await caches.match('./reportes.html') || await caches.match('./index.html') || await caches.match('./');
                         if (cached) resolve(cached);
-                        else resolve(new Response('<h1>Modo Offline - JC Path Lab</h1><p>Conéctese a la red para cargar esta página por primera vez.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+                        else resolve(new Response('<h1>Modo Offline - JC Path Lab</h1><p>ConÃ©ctese a la red para cargar esta pÃ¡gina por primera vez.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
                     }
                 });
             })
@@ -174,7 +174,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // B. Assets, Scripts y Base de Datos: Stale-While-Revalidate Ultrarrápido (<3ms)
+    // B. Assets, Scripts y Base de Datos: Stale-While-Revalidate UltrarrÃ¡pido (<3ms)
     event.respondWith(
         caches.open(CACHE_NAME).then(async (cache) => {
             const cachedResponse = await cache.match(request);
@@ -194,7 +194,7 @@ self.addEventListener('fetch', (event) => {
             const networkResponse = await fetchPromise;
             if (networkResponse) return networkResponse;
 
-            return new Response('Offline - Recurso no disponible en caché local', { status: 503, statusText: 'Service Unavailable (Offline)', headers: { 'Content-Type': 'text/plain' } });
+            return new Response('Offline - Recurso no disponible en cachÃ© local', { status: 503, statusText: 'Service Unavailable (Offline)', headers: { 'Content-Type': 'text/plain' } });
         })
     );
 });
