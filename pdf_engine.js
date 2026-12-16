@@ -1,6 +1,6 @@
 // pdf_engine.js
 // Módulo aislado para generación y enrutamiento de PDF
-import { patientDatabase } from './db_service.js?v=20261105_v674';
+import { patientDatabase } from './db_service.js?v=20261216_unico';
 
 /**
  * Normaliza cualquier código de atención para comparaciones.
