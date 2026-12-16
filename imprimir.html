@@ -3588,9 +3588,10 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                     const n8nController = new AbortController();
 
-                    const n8nTimeout = setTimeout(() => n8nController.abort(), 400);
+                    const n8nTimeout = setTimeout(() => n8nController.abort(), 3500);
 
-                    const n8nRes = await fetch(`http://localhost:5678/webhook/obtener-pacientes?cod=${encodeURIComponent(paramCodAtencion)}`, {
+                    const _uImp = (typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '';
+                    const n8nRes = await fetch(`${_uImp}/webhook/obtener-pacientes?cod=${encodeURIComponent(paramCodAtencion)}`, {
 
                         signal: n8nController.signal
 
