@@ -6101,7 +6101,9 @@ if (typeof document !== 'undefined') {
 
 
 
-            // 3. Consultar delta en Supabase en segundo plano
+            // 3. Respetar circuit-breaker 402 antes de consultar delta en Supabase
+            const blockedUntil = Number(sessionStorage.getItem('supa_blocked_until') || 0);
+            if (blockedUntil && Date.now() < blockedUntil) return;
 
             if (typeof window.fetchDeltaUpdates === 'function') {
 
