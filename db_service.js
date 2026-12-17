@@ -854,6 +854,11 @@ export function upsertAndSortPatient(patient) {
 
         sortPatientArray(patientDatabase);
 
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
+
         return patient;
 
     }
@@ -919,6 +924,11 @@ export function upsertAndSortPatient(patient) {
     
 
     sortPatientArray(patientDatabase);
+
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
 
     return patientMap.get(targetCode) || patient;
 
@@ -2212,13 +2222,16 @@ export async function hydrateMediaFromIndexedDB() {
 
             tx.oncomplete = () => {
                 window.__localMergeReady = true;
-                if (injectedAnyNew) {
-                    sortPatientArray(patientDatabase);
-                    try {
-                        const light = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
-                        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(light));
-                    } catch(e) {}
-                }
+                sortPatientArray(patientDatabase);
+
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
+                try {
+                    const light = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+                    safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(light));
+                } catch(e) {}
                 if (typeof window.applyFilters === 'function') window.applyFilters(false);
                 else if (typeof window.renderTable === 'function') window.renderTable();
                 if (typeof window.updateAllTableViews === 'function') window.updateAllTableViews();
@@ -3765,6 +3778,11 @@ export function initLocalDatabases(force = false) {
         });
 
         sortPatientArray(patientDatabase);
+
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
 
 
 
@@ -7148,6 +7166,11 @@ export function initLocalDatabases(force = false) {
 
         sortPatientArray(patientDatabase);
 
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
+
         try { safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(patientDatabase)); } catch(e) {}
 
     }
@@ -7289,6 +7312,11 @@ export function initLocalDatabases(force = false) {
         if (missingAdded) {
 
             sortPatientArray(patientDatabase);
+
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
 
             safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(patientDatabase));
 
@@ -9309,6 +9337,11 @@ export async function fetchDeltaUpdates() {
 
                 sortPatientArray(patientDatabase);
 
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
+
                 triggerAutomaticBackup();
 
                 if (typeof window.refreshPatientTable === 'function') {
@@ -9667,6 +9700,11 @@ export async function syncPatientsFromSupabase(limit = null) {
 
             sortPatientArray(patientDatabase);
 
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
+
 
 
             // Sincronizar patientMap en O(1) con clave canónica
@@ -9833,6 +9871,11 @@ if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
 
                 sortPatientArray(patientDatabase);
 
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
+
                 savePatientToIndexedDB(data.patient);
 
                 if (typeof window.refreshPatientTable === 'function') {
@@ -9920,6 +9963,11 @@ if (typeof window !== 'undefined') {
                     });
 
                     sortPatientArray(patientDatabase);
+
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
 
                     if (typeof window.refreshPatientTable === 'function') {
 
@@ -10164,6 +10212,11 @@ export function subscribePatientsRealtime() {
                         
 
                         sortPatientArray(patientDatabase);
+
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
 
                         const finalPatient = patientMap.get(targetClean) || patient;
 
@@ -11279,6 +11332,11 @@ export async function savePatient(patient) {
 
     sortPatientArray(patientDatabase);
 
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
+
     
 
     // Sincronizar patientMap en O(1)
@@ -11807,6 +11865,11 @@ export function obtenerPacientes(options = {}) {
                 if (updated) {
 
                     sortPatientArray(patientDatabase);
+
+    try {
+        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
+        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
+    } catch(e) {}
 
                     safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(patientDatabase));
 
