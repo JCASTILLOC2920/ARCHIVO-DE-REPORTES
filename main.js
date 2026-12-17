@@ -540,7 +540,7 @@ function initMainApp() {
 
         var tbody = document.getElementById('tableBody');
 
-        if (tbody && tbody.children.length === 0 && pts.length > 0) {
+        if (window.__localMergeReady === true && tbody && tbody.children.length === 0 && pts.length > 0) {
 
             var html = '';
 
