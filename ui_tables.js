@@ -334,7 +334,8 @@ export function initTableUI(bodyElementId) {
 
                         (Array.isArray(window.realSupabaseBackup) && window.realSupabaseBackup.length > 0);
 
-        if (hasData && window.__localMergeReady === true) {
+        if (hasData && window.__localMergeReady === true && !window.__initialRenderDone) {
+            window.__initialRenderDone = true;
 
             try {
 
