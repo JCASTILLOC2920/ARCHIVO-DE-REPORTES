@@ -2249,8 +2249,11 @@ export async function hydrateMediaFromIndexedDB() {
 
         if (typeof window !== 'undefined') {
             window.__localMergeReady = true;
-            if (typeof window.applyFilters === 'function') window.applyFilters(false);
-            else if (typeof window.renderTable === 'function') window.renderTable();
+            if (!window.__initialRenderDone) {
+                window.__initialRenderDone = true;
+                if (typeof window.applyFilters === 'function') window.applyFilters(false);
+                else if (typeof window.renderTable === 'function') window.renderTable();
+            }
         }
 
     }
