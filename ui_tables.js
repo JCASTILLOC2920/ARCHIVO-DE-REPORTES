@@ -3695,7 +3695,7 @@ export async function applyFilters(resetPage = false) {
 
     const isAdmin = checkIsAdmin(currentUser);
 
-    const isClinicUser = !isAdmin && !!currentUser.usuario;
+    const isClinicUser = false;
 
     const userClinicName = isClinicUser ? normalizeText(currentUser.nombres || '') : '';
 
