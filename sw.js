@@ -1,6 +1,6 @@
 ﻿// sw.js - Service Worker MÃ©dico Ultra-Resiliente y Permisivo (Modo QuirÃ³fano)
 // VersiÃ³n MÃ©dico-QuirÃºrgica 655.1 Futuristic - Sintonizado por Goliath Omega-ArgÃ³n
-const CACHE_NAME = 'jcpathlab-informes-v20261216_1414';
+const CACHE_NAME = 'jcpathlab-informes-v20261217_0915';
 
 const STATIC_ASSETS = [
     './',
@@ -138,37 +138,21 @@ self.addEventListener('fetch', (event) => {
 
     const isHtmlNavigation = request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
 
-    // A. NavegaciÃ³n HTML: Fast Network con Disyuntor UltrarrÃ¡pido de 600ms (Fallback a CachÃ© Inmediata)
-    if (isHtmlNavigation) {
-        event.respondWith(
-            new Promise((resolve) => {
-                let resolved = false;
-                const timer = setTimeout(async () => {
-                    if (!resolved) {
-                        resolved = true;
-                        const cached = await caches.match(request) || await caches.match('./reportes.html') || await caches.match('./index.html') || await caches.match('./');
-                        if (cached) resolve(cached);
-                        else resolve(new Response('<h1>Modo Offline - JC Path Lab</h1><p>ConÃ©ctese a la red para cargar esta pÃ¡gina por primera vez.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
-                    }
-                }, 600);
+    const isCoreAppScript = url.pathname.endsWith('/reportes.html') || url.pathname.endsWith('/db_service.js') || url.pathname.endsWith('/ui_tables.js') || url.pathname.endsWith('/script.js');
 
-                fetch(request).then((netRes) => {
-                    if (!resolved && netRes && (netRes.status === 200 || netRes.status === 0)) {
-                        resolved = true;
-                        clearTimeout(timer);
-                        const clone = netRes.clone();
-                        caches.open(CACHE_NAME).then(c => c.put(request, clone)).catch(() => {});
-                        resolve(netRes);
-                    }
-                }).catch(async () => {
-                    if (!resolved) {
-                        resolved = true;
-                        clearTimeout(timer);
-                        const cached = await caches.match(request) || await caches.match('./reportes.html') || await caches.match('./index.html') || await caches.match('./');
-                        if (cached) resolve(cached);
-                        else resolve(new Response('<h1>Modo Offline - JC Path Lab</h1><p>ConÃ©ctese a la red para cargar esta pÃ¡gina por primera vez.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
-                    }
-                });
+    // A. Navegación HTML o scripts core: Network-First (con fallback a Caché)
+    if (isHtmlNavigation || isCoreAppScript) {
+        event.respondWith(
+            fetch(request).then((netRes) => {
+                if (netRes && (netRes.status === 200 || netRes.status === 0)) {
+                    const clone = netRes.clone();
+                    caches.open(CACHE_NAME).then(c => c.put(request, clone)).catch(() => {});
+                }
+                return netRes;
+            }).catch(async () => {
+                const cached = await caches.match(request) || (isHtmlNavigation ? (await caches.match('./reportes.html') || await caches.match('./index.html') || await caches.match('./')) : null);
+                if (cached) return cached;
+                return new Response('Offline - Recurso no disponible en caché local', { status: 503, statusText: 'Service Unavailable (Offline)', headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
             })
         );
         return;
