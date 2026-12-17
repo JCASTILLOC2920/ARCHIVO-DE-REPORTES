@@ -334,7 +334,7 @@ export function initTableUI(bodyElementId) {
 
                         (Array.isArray(window.realSupabaseBackup) && window.realSupabaseBackup.length > 0);
 
-        if (hasData) {
+        if (hasData && window.__localMergeReady === true) {
 
             try {
 
@@ -346,6 +346,11 @@ export function initTableUI(bodyElementId) {
 
             }
 
+        } else {
+            const tb = document.getElementById('patientsTableBody');
+            if (tb && !tb.children.length) {
+                tb.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:#64748b;">Cargando reportes...</td></tr>';
+            }
         }
 
     }
