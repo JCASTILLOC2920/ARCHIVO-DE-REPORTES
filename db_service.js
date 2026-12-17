@@ -9114,7 +9114,7 @@ export async function searchPatientsFromSupabase(filters) {
 
         
 
-        query = query.order('id', { ascending: false }).limit(100);
+        query = query.order('id', { ascending: false }).order("id", { ascending: false }).limit(1000);
 
         const { data, error } = await query;
 
