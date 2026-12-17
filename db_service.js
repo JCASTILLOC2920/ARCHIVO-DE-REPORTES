@@ -2232,6 +2232,14 @@ export async function hydrateMediaFromIndexedDB() {
 
         console.warn("[IndexedDB] Aviso en hidratación multimedia:", err);
 
+    } finally {
+
+        if (typeof window !== 'undefined') {
+            window.__localMergeReady = true;
+            if (typeof window.applyFilters === 'function') window.applyFilters(false);
+            else if (typeof window.renderTable === 'function') window.renderTable();
+        }
+
     }
 
 }
