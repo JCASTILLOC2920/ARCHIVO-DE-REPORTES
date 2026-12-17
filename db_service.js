@@ -9084,49 +9084,41 @@ export async function searchPatientsFromSupabase(filters) {
 
     try {
 
-        let query = supabase.from('pacientes').select(LIGHT_COLUMNS);
+        const buildQuery = () => {
+            let q = supabase.from('pacientes').select(LIGHT_COLUMNS);
 
-        
+            if (filters.codAtencion) {
+                q = q.ilike('cod_atencion', `%${filters.codAtencion}%`);
+            }
+            if (filters.dni) {
+                q = q.eq('dni', filters.dni);
+            }
+            if (filters.nomPaciente) {
+                q = q.or(`nombres.ilike.%${filters.nomPaciente}%,apellidos.ilike.%${filters.nomPaciente}%,paciente.ilike.%${filters.nomPaciente}%`);
+            }
+            if (filters.medSolicitante) {
+                q = q.ilike('med_solicitante', `%${filters.medSolicitante}%`);
+            }
 
-        if (filters.codAtencion) {
+            return q.order('id', { ascending: false });
+        };
 
-            query = query.ilike('cod_atencion', `%${filters.codAtencion}%`);
-
+        const allRows = [];
+        let desde = 0;
+        const pageSize = 1000;
+        while (true) {
+            const { data, error } = await buildQuery().range(desde, desde + pageSize - 1);
+            if (error) {
+                console.error("Error al buscar pacientes de Supabase:", error);
+                return [];
+            }
+            if (!data || data.length === 0) break;
+            allRows.push(...data);
+            if (data.length < pageSize) break;
+            desde += pageSize;
         }
 
-        if (filters.dni) {
-
-            query = query.eq('dni', filters.dni);
-
-        }
-
-        if (filters.nomPaciente) {
-
-            query = query.or(`nombres.ilike.%${filters.nomPaciente}%,apellidos.ilike.%${filters.nomPaciente}%,paciente.ilike.%${filters.nomPaciente}%`);
-
-        }
-
-        if (filters.medSolicitante) {
-
-            query = query.ilike('med_solicitante', `%${filters.medSolicitante}%`);
-
-        }
-
-        
-
-        query = query.order('id', { ascending: false }).order("id", { ascending: false }).limit(1000);
-
-        const { data, error } = await query;
-
-        if (error) {
-
-            console.error("Error al buscar pacientes de Supabase:", error);
-
-            return [];
-
-        }
-
-        return (data || []).map(mapDbToPatient);
+        return allRows.map(mapDbToPatient);
 
     } catch (e) {
 
