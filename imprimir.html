@@ -80,12 +80,17 @@
 
     <script src="pwa_init.js?v=v628"></script>
 
+    <!-- SDK de Supabase -->
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2?v=20261022_1028"></script>
 
+    <!-- Configuración de Supabase -->
 
+    <script src="supabase_config.js?v=v628"></script>
 
     <!-- Respaldo Maestro de Informes -->
 
+    <script src="real_supabase_backup.js?v=20261126_405"></script>
 
     <!-- Scripts obsoletos media_blobs_seed.js y reportes.js removidos (0 errores 404) -->
 
@@ -3326,6 +3331,7 @@
 
 
 
+            // 1. PRIORIDAD ABSOLUTA (0 ms): Búsqueda en catálogo maestro window.REAL_SUPABASE_PATIENTS
 
             
 
@@ -3347,9 +3353,11 @@
 
 
 
+if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && Array.isArray(window.REAL_SUPABASE_PATIENTS)) {
 
                 const cleanParam = paramCodAtencion.replace(/[-_\s]/g, '');
 
+                const bkp = window.REAL_SUPABASE_PATIENTS.find(b => String(b.codAtencion || b.cod_atencion || b.codigo || '').trim().toUpperCase().replace(/[-_\s]/g, '') === cleanParam);
 
                 if (bkp) {
 
@@ -3423,10 +3431,13 @@
 
 
 
+            // 3. Si no está en storage ni backup, consultar Supabase con timeout de 2.5s
 
+            if ((!patient || (!patient.macroDesc && !patient.diagnostico)) && paramCodAtencion && window.supabase && typeof window.SUPABASE_CONFIG !== 'undefined') {
 
                 try {
 
+                    const supabasePromise = window.supabase
 
                         .from('pacientes')
 
@@ -3438,7 +3449,9 @@
 
                     
 
+                    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Supabase Timeout")), 10000));
 
+                    const res = await Promise.race([supabasePromise, timeoutPromise]);
 
                     if (res && res.data) {
                         const data = res.data;
@@ -3483,6 +3496,7 @@
 
                 } catch (e) {
 
+                    console.warn("[Supabase Fetch Fallback]", e && e.message ? e.message : e);
 
                 }
 
@@ -5487,12 +5501,15 @@
 
 
 
+            // Suscribirse a cambios en tiempo real en Supabase para este paciente específico
 
+            if (window.supabase && typeof window.SUPABASE_CONFIG !== 'undefined' && paramCodAtencion) {
 
                 try {
 
                     const normCleanParam = paramCodAtencion.replace(/[-_\s]/g, '');
 
+                    window.supabase
 
                         .channel(`realtime-print-${normCleanParam}`)
 
@@ -5516,6 +5533,7 @@
 
                                 if (codeFromDb === paramCodAtencion || cleanCodeFromDb === normCleanParam) {
 
+                                    console.log("[Supabase Realtime] Cambio detectado para paciente:", payload);
 
                                     const updatedPatient = {
 
@@ -5603,6 +5621,7 @@
 
                 } catch (e) {
 
+                    console.error("[Supabase Realtime Subscription Error]", e);
 
                 }
 
@@ -5652,6 +5671,7 @@
 
 
 
+            // Renderizar los datos iniciales cargados (de localStorage, Supabase o IndexedDB)
 
             renderPatientData(patient);
 
