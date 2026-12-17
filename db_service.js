@@ -2220,22 +2220,19 @@ export async function hydrateMediaFromIndexedDB() {
 
             };
 
-            tx.oncomplete = () => {
-                window.__localMergeReady = true;
-                sortPatientArray(patientDatabase);
-
-    try {
-        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
-        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
-    } catch(e) {}
-                try {
-                    const light = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, foto1, foto2, fotos, orden_medica, ...l }) => l);
-                    safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(light));
-                } catch(e) {}
-                if (typeof window.applyFilters === 'function') window.applyFilters(false);
-                else if (typeof window.renderTable === 'function') window.renderTable();
-                if (typeof window.updateAllTableViews === 'function') window.updateAllTableViews();
-            };
+            await new Promise((resolveTx) => {
+                tx.oncomplete = () => {
+                    sortPatientArray(patientDatabase);
+                    try {
+                        const light = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, foto1, foto2, fotos, orden_medica, ...l }) => l);
+                        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(light));
+                    } catch(e) {}
+                    if (typeof window.updateAllTableViews === 'function') window.updateAllTableViews();
+                    resolveTx();
+                };
+                tx.onerror = () => resolveTx();
+                tx.onabort = () => resolveTx();
+            });
 
         }
 
