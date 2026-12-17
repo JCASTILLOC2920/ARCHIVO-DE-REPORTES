@@ -27819,9 +27819,11 @@ html body .report-editor-container {
 
 
               try {
+                  if (window.__localMergeReady !== true) return;
 
-
-                  var pts = window.REAL_SUPABASE_PATIENTS || window.realSupabaseBackup || window.REAL_SUPABASE_BACKUP || window.patientDatabase || [];
+                  var pts = (Array.isArray(window.patientDatabase) && window.patientDatabase.length > 0)
+                      ? window.patientDatabase
+                      : (window.REAL_SUPABASE_PATIENTS || window.realSupabaseBackup || window.REAL_SUPABASE_BACKUP || []);
 
 
                   if (!Array.isArray(pts) || pts.length === 0) return;
