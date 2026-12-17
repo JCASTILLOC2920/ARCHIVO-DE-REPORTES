@@ -1179,6 +1179,7 @@ window.toggleActionMenu = function(event, codAtencion) {
 
 
 export function renderTable(data = patientDatabase) {
+    if (typeof window !== 'undefined' && window.__localMergeReady !== true) return;
 
     const wrapper = document.querySelector('.table-responsive-wrapper');
 
