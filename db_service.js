@@ -2211,25 +2211,17 @@ export async function hydrateMediaFromIndexedDB() {
             };
 
             tx.oncomplete = () => {
-
+                window.__localMergeReady = true;
                 if (injectedAnyNew) {
-
                     sortPatientArray(patientDatabase);
-
                     try {
-
                         const light = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
-
                         safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(light));
-
                     } catch(e) {}
-
-                    if (typeof window.renderTable === 'function') window.renderTable();
-
-                    if (typeof window.updateAllTableViews === 'function') window.updateAllTableViews();
-
                 }
-
+                if (typeof window.applyFilters === 'function') window.applyFilters(false);
+                else if (typeof window.renderTable === 'function') window.renderTable();
+                if (typeof window.updateAllTableViews === 'function') window.updateAllTableViews();
             };
 
         }
