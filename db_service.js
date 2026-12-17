@@ -9083,42 +9083,37 @@ export async function searchPatientsFromSupabase(filters) {
     if (!supabase) return [];
 
     try {
-
-        const buildQuery = () => {
-            let q = supabase.from('pacientes').select(LIGHT_COLUMNS);
-
-            if (filters.codAtencion) {
-                q = q.ilike('cod_atencion', `%${filters.codAtencion}%`);
-            }
-            if (filters.dni) {
-                q = q.eq('dni', filters.dni);
-            }
-            if (filters.nomPaciente) {
-                q = q.or(`nombres.ilike.%${filters.nomPaciente}%,apellidos.ilike.%${filters.nomPaciente}%,paciente.ilike.%${filters.nomPaciente}%`);
-            }
-            if (filters.medSolicitante) {
-                q = q.ilike('med_solicitante', `%${filters.medSolicitante}%`);
-            }
-
-            return q.order('id', { ascending: false });
-        };
-
-        const allRows = [];
-        let desde = 0;
-        const pageSize = 1000;
-        while (true) {
-            const { data, error } = await buildQuery().range(desde, desde + pageSize - 1);
-            if (error) {
-                console.error("Error al buscar pacientes de Supabase:", error);
-                return [];
-            }
-            if (!data || data.length === 0) break;
-            allRows.push(...data);
-            if (data.length < pageSize) break;
-            desde += pageSize;
+        const blockedUntil = Number(sessionStorage.getItem('supa_blocked_until') || 0);
+        if (blockedUntil && Date.now() < blockedUntil) {
+            return (window.patientDatabase || window.REAL_SUPABASE_PATIENTS || []);
         }
 
-        return allRows.map(mapDbToPatient);
+        let query = supabase.from('pacientes').select(LIGHT_COLUMNS);
+
+        if (filters.codAtencion) {
+            query = query.ilike('cod_atencion', `%${filters.codAtencion}%`);
+        }
+        if (filters.dni) {
+            query = query.eq('dni', filters.dni);
+        }
+        if (filters.nomPaciente) {
+            query = query.or(`nombres.ilike.%${filters.nomPaciente}%,apellidos.ilike.%${filters.nomPaciente}%,paciente.ilike.%${filters.nomPaciente}%`);
+        }
+        if (filters.medSolicitante) {
+            query = query.ilike('med_solicitante', `%${filters.medSolicitante}%`);
+        }
+
+        const { data, error, status } = await query.order('id', { ascending: false }).limit(300);
+        if (error) {
+            const msg = String(error.message || error.details || '');
+            if (status === 402 || /402|exceed_egress_quota|Payment Required/i.test(msg)) {
+                try { sessionStorage.setItem('supa_blocked_until', String(Date.now() + 600000)); } catch (e) {}
+            }
+            console.error("Error al buscar pacientes de Supabase:", error);
+            return (window.patientDatabase || window.REAL_SUPABASE_PATIENTS || []);
+        }
+
+        return (data || []).map(mapDbToPatient);
 
     } catch (e) {
 
