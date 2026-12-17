@@ -12384,61 +12384,34 @@ export class MultiClinicSyncEngine {
 
 
         if (eventType === 'INSERT' || eventType === 'UPDATE') {
-
             if (Array.isArray(patientDatabase)) {
-
                 const idx = patientDatabase.findIndex(p => String(p.codAtencion || p.cod_atencion) === String(cod));
-
                 if (idx !== -1) {
-
                     // Preservar estrictamente cada campo existente y evitar sobreescritura destructiva o intercambio de datos entre pacientes
-
                     const existing = patientDatabase[idx];
-
                     const mergedRecord = {};
-
                     const allKeys = new Set([...Object.keys(existing), ...Object.keys(newRecord)]);
-
                     for (const key of allKeys) {
-
                         if (newRecord[key] !== undefined && newRecord[key] !== null && newRecord[key] !== '') {
-
                             mergedRecord[key] = newRecord[key];
-
                         } else {
-
                             mergedRecord[key] = existing[key];
-
                         }
-
                     }
-
                     patientDatabase[idx] = mergedRecord;
-
                 } else {
-
                     patientDatabase.push(newRecord);
-
                 }
-
-                sortPatientArray(patientDatabase);
-
+                // REGLA INVIOLABLE 28: Ordenamiento SLA (Inconclusos 🔴 arriba, Firmados 🟢 abajo)
+                sortPatientArraySLA(patientDatabase);
             }
-
         } else if (eventType === 'DELETE') {
-
             if (Array.isArray(patientDatabase)) {
-
                 const idx = patientDatabase.findIndex(p => String(p.codAtencion || p.cod_atencion) === String(cod));
-
                 if (idx !== -1) {
-
                     patientDatabase.splice(idx, 1);
-
                 }
-
             }
-
         }
 
 
