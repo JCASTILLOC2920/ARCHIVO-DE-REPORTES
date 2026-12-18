@@ -8,6 +8,18 @@ export { safeDeepClone, safeMonotonicMerge };
 
 // db_service.js
 
+const GH_O='JCASTILLOC2920',GH_R='ARCHIVO-DE-REPORTES',GH_P='data/reportes_db.json',GH_K='JCLAB_SYNC_KEY';let _ghT=null;
+function _b64(s){return btoa(unescape(encodeURIComponent(s)));}
+export async function pullFromGitHubCloud(){try{const r=await fetch(`https://raw.githubusercontent.com/${GH_O}/${GH_R}/main/${GH_P}?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)return null;const c=await r.json();if(!Array.isArray(c)||!c.length)return null;let l=[];try{l=JSON.parse(localStorage.getItem('patientDatabaseLocal')||'[]');}catch(_){ }if(c.length>l.length){localStorage.setItem('patientDatabaseLocal',JSON.stringify(c));window.REAL_SUPABASE_PATIENTS=c;if(typeof window.renderPatientsTable==='function')window.renderPatientsTable();else if(!l.length)location.reload();}else if(l.length>c.length&&localStorage.getItem(GH_K)){scheduleGitHubCloudPush(JSON.stringify(l));}return c;}catch(e){return null;}}
+export function scheduleGitHubCloudPush(j){const k=localStorage.getItem(GH_K);if(!k||!j||j.length<50)return;clearTimeout(_ghT);_ghT=setTimeout(()=>_pushGH(j,k),2000);}
+async function _pushGH(j,k){try{const u=`https://api.github.com/repos/${GH_O}/${GH_R}/contents/${GH_P}`,h={Authorization:`Bearer ${k}`,Accept:'application/vnd.github.v3+json','Content-Type':'application/json'};let sha;const g=await fetch(u,{headers:h});if(g.ok)sha=(await g.json()).sha;const p=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:'Auto-sync JCLAB',content:_b64(j),sha})});const b=document.getElementById('jclab-cloud-btn');if(b){b.textContent=p.ok?'Sync OK':'Error Sync';b.style.background=p.ok?'#16a34a':'#dc2626';}}catch(e){}}
+if(typeof window!=='undefined'){window.scheduleGitHubCloudPush=scheduleGitHubCloudPush;window.addEventListener('DOMContentLoaded',()=>{if(!document.getElementById('jclab-cloud-btn')){const b=document.createElement('button');b.id='jclab-cloud-btn';const ok=!!localStorage.getItem(GH_K);b.textContent=ok?'Cloud Activo':'Activar Sync';Object.assign(b.style,{position:'fixed',bottom:'12px',left:'12px',zIndex:'99999',padding:'6px 12px',borderRadius:'8px',border:'none',cursor:'pointer',color:'#fff',fontSize:'12px',fontWeight:'bold',background:ok?'#0ea5e9':'#f59e0b'});b.onclick=()=>{const k=prompt('Clave de sincronizacion:');if(k&&k.trim()){localStorage.setItem(GH_K,k.trim());b.textContent='Sincronizando...';const r=localStorage.getItem('patientDatabaseLocal');if(r&&r.length>50)_pushGH(r,k.trim());}};document.body.appendChild(b);}pullFromGitHubCloud();});}
+const GH_O='JCASTILLOC2920',GH_R='ARCHIVO-DE-REPORTES',GH_P='data/reportes_db.json',GH_K='JCLAB_SYNC_KEY';let _ghT=null;
+function _b64(s){return btoa(unescape(encodeURIComponent(s)));}
+export async function pullFromGitHubCloud(){try{const r=await fetch(`https://raw.githubusercontent.com/${GH_O}/${GH_R}/main/${GH_P}?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)return null;const c=await r.json();if(!Array.isArray(c)||!c.length)return null;let l=[];try{l=JSON.parse(localStorage.getItem('patientDatabaseLocal')||'[]');}catch(_){ }if(c.length>l.length){localStorage.setItem('patientDatabaseLocal',JSON.stringify(c));window.REAL_SUPABASE_PATIENTS=c;if(typeof window.renderPatientsTable==='function')window.renderPatientsTable();else if(!l.length)location.reload();}else if(l.length>c.length&&localStorage.getItem(GH_K)){scheduleGitHubCloudPush(JSON.stringify(l));}return c;}catch(e){return null;}}
+export function scheduleGitHubCloudPush(j){const k=localStorage.getItem(GH_K);if(!k||!j||j.length<50)return;clearTimeout(_ghT);_ghT=setTimeout(()=>_pushGH(j,k),2000);}
+async function _pushGH(j,k){try{const u=`https://api.github.com/repos/${GH_O}/${GH_R}/contents/${GH_P}`,h={Authorization:`Bearer ${k}`,Accept:'application/vnd.github.v3+json','Content-Type':'application/json'};let sha;const g=await fetch(u,{headers:h});if(g.ok)sha=(await g.json()).sha;const p=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:'Auto-sync JCLAB',content:_b64(j),sha})});const b=document.getElementById('jclab-cloud-btn');if(b){b.textContent=p.ok?'Sync OK':'Error Sync';b.style.background=p.ok?'#16a34a':'#dc2626';}}catch(e){}}
+if(typeof window!=='undefined'){window.scheduleGitHubCloudPush=scheduleGitHubCloudPush;window.addEventListener('DOMContentLoaded',()=>{if(!document.getElementById('jclab-cloud-btn')){const b=document.createElement('button');b.id='jclab-cloud-btn';const ok=!!localStorage.getItem(GH_K);b.textContent=ok?'Cloud Activo':'Activar Sync';Object.assign(b.style,{position:'fixed',bottom:'12px',left:'12px',zIndex:'99999',padding:'6px 12px',borderRadius:'8px',border:'none',cursor:'pointer',color:'#fff',fontSize:'12px',fontWeight:'bold',background:ok?'#0ea5e9':'#f59e0b'});b.onclick=()=>{const k=prompt('Clave de sincronizacion:');if(k&&k.trim()){localStorage.setItem(GH_K,k.trim());b.textContent='Sincronizando...';const r=localStorage.getItem('patientDatabaseLocal');if(r&&r.length>50)_pushGH(r,k.trim());}};document.body.appendChild(b);}pullFromGitHubCloud();});}
 export function getRealSupabasePatients() {
 
     if (typeof window !== 'undefined') {
@@ -230,7 +242,7 @@ export function safeSetLocalStorage(key, value, retryCount = 0) {
 
     try {
 
-        localStorage.setItem(key, value);
+        localStorage.setItem(key, value); if (key === 'patientDatabaseLocal' || key === 'patientDatabase' || key === 'pacientesDB') { scheduleGitHubCloudPush(value); }
 
     } catch (e) {
 
