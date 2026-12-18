@@ -5,6 +5,26 @@
 
 
 <head>
+<script>
+(function(){
+  var V='20261218_1815';
+  try{
+    if(localStorage.getItem('jc_data_ver')!==V){
+      localStorage.setItem('jc_data_ver',V);
+      var tareas=[];
+      if('caches' in window){
+        tareas.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
+      }
+      if('serviceWorker' in navigator){
+        tareas.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));
+      }
+      if(tareas.length){
+        Promise.all(tareas).then(function(){location.reload();}).catch(function(){});
+      }
+    }
+  }catch(e){}
+})();
+</script>
 
 
 <script>
