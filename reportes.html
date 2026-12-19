@@ -13283,7 +13283,7 @@ html body .report-editor-container {
     }
   };
 </script>
-<link rel="stylesheet" href="estilos_diseno_elite_modal.css"><script src="real_supabase_backup.js?v=20261218_234156"></script>
+<link rel="stylesheet" href="estilos_diseno_elite_modal.css"><script src="real_supabase_backup.js?v=20261219_122013"></script>
 </head>
 <body>
 <div class="app-container" id="appContainer">
@@ -26860,7 +26860,7 @@ html body .report-editor-container {
 
 
 
-                            <i class="fa-solid fa-file-code" style="color: #059669;"></i> Generar Archivo Maestro (real_supabase_backup.js?v=20261218_234156''; }">
+                            <i class="fa-solid fa-file-code" style="color: #059669;"></i> Generar Archivo Maestro (real_supabase_backup.js?v=20261219_122013''; }">
 
 
 
@@ -27563,7 +27563,7 @@ html body .report-editor-container {
 
 
               try {
-                  if (window.__localMergeReady !== true) return;
+                  /* KRYPTON_UNBLOCK_MERGE */
 
                   var pts = (Array.isArray(window.patientDatabase) && window.patientDatabase.length > 0)
                       ? window.patientDatabase
@@ -40081,10 +40081,33 @@ window.cortanaFiltrar = function(tipo) {
 })();
 
 /* AUTO_HYDRATE_V4 */
-(function(){function escBr(s){return String(s==null?"":s).trim().replace(/
-||
+(function(){function escBr(s){return String(s==null?"":s).trim().replace(/
+
+|
+|
 /g,"<br>");}function paint(id,val){var el=document.getElementById(id);if(!el)return false;var txt=String(val==null?"":val).trim();if(!txt)return false;if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=txt;}else{el.innerHTML=escBr(txt);}el.dispatchEvent(new Event("input",{bubbles:true}));return true;}var MACRO_IDS=["re_macroDesc","re_macroDesc_full","re_catMacro","re_catMacro_full"];var MICRO_IDS=["re_microDesc","re_microDesc_full","re_catMicro","re_catMicro_full"];var DIAG_IDS=["re_diagnostico","re_diagnostico_full","re_catDiag","re_catDiag_full"];window.__hydrateV4=function(item){if(!item)return;var mac=item.macro_desc||item.macro||"";var mic=item.micro_desc||item.micro||"";var dia=item.diagnostico||item.diagFinal||item.diag||"";window.__HYDRATE_DEBUG={cod:item.cod_atencion||item.codigo||"",macLen:mac.length,micLen:mic.length,diaLen:dia.length,at:Date.now()};MACRO_IDS.forEach(function(id){paint(id,mac);});MICRO_IDS.forEach(function(id){paint(id,mic);});DIAG_IDS.forEach(function(id){paint(id,dia);});};setInterval(function(){var inp=document.getElementById("re_codAtencion");var cod=inp?inp.value.trim().toUpperCase():"";if(!cod)return;var src=window.REAL_SUPABASE_BACKUP||window.real_supabase_backup||[];if(!Array.isArray(src))return;var it=src.find(function(x){return [x.cod_atencion,x.codigo,x.cod].some(function(v){return v&&String(v).trim().toUpperCase()===cod;});});if(!it)return;var needM=MACRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});var needI=MICRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});if((needM&&it.macro_desc)||(needI&&it.micro_desc)){window.__hydrateV4(it);}},600);})();
-</script></body>
+</script>
+<script>/* KRYPTON_FORCE_423_RENDER */
+(function(){
+  function sync423(){
+    try {
+      var b = window.REAL_SUPABASE_BACKUP;
+      var arr = Array.isArray(b) ? b : (b && Array.isArray(b.pacientes) ? b.pacientes : []);
+      if (!arr.length) return;
+      if (!Array.isArray(window.patientDatabase)) window.patientDatabase = [];
+      var seen = new Set(window.patientDatabase.map(function(x){ return String((x && (x.codAtencion || x.cod_atencion || x.codigo_atencion || ""))).trim().toUpperCase(); }));
+      arr.forEach(function(r){
+        var k = String((r && (r.codAtencion || r.cod_atencion || r.codigo_atencion || ""))).trim().toUpperCase();
+        if (k && !seen.has(k)) { window.patientDatabase.unshift(r); seen.add(k); }
+      });
+      if (typeof window.renderTableDirecto === "function") window.renderTableDirecto(window.currentServiceTab || "Q");
+    } catch(e){}
+  }
+  window.addEventListener("DOMContentLoaded", function(){ setTimeout(sync423, 150); });
+  window.addEventListener("load", function(){ setTimeout(sync423, 400); });
+})();
+</script>
+</body>
 
 
 
