@@ -7,11 +7,23 @@
 <head>
 <script>
 (function(){
-  var V='20261218_1815';
+  var V='20261218_1956';
   try{
     if(localStorage.getItem('jc_data_ver')!==V){
       localStorage.setItem('jc_data_ver',V);
+      ['pacientesDB','patientDatabase','patientDatabaseLocal','patientDatabaseLocal_bak1','patientDatabaseLocal_bak2','jcpathlab_ssot_version'].forEach(function(k){
+        try{localStorage.removeItem(k);}catch(e){}
+      });
       var tareas=[];
+      if('indexedDB' in window){
+        tareas.push(new Promise(function(res){
+          try{
+            var req=indexedDB.deleteDatabase('ClinicaReportesDB');
+            req.onsuccess=req.onerror=req.onblocked=function(){res();};
+            setTimeout(res,800);
+          }catch(e){res();}
+        }));
+      }
       if('caches' in window){
         tareas.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
       }
