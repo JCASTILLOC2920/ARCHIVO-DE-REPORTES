@@ -1937,7 +1937,7 @@ export function renderTable(data = patientDatabase) {
 
 
 
-        let especimenText = (item.especimen !== undefined && item.especimen !== null ? item.especimen : '').trim();
+        let especimenText = String(item.especimen ?? '').trim();
 
         if (especimenText) {
 
@@ -2397,7 +2397,7 @@ export function renderTable(data = patientDatabase) {
 
         // Espécimen
 
-        let especimenText = (item.especimen !== undefined && item.especimen !== null ? item.especimen : '').trim();
+        let especimenText = String(item.especimen ?? '').trim();
 
         if (especimenText) {
 
@@ -2972,6 +2972,10 @@ export function renderTable(data = patientDatabase) {
             } catch (eRow) {
 
                 console.error('[Table UI] Error creando fila de paciente:', eRow, item);
+
+                const fallbackRow = document.createElement('tr');
+                fallbackRow.innerHTML = `<td colspan="10">${escapeHtml(String(item?.codAtencion || item?.cod_atencion || ''))} - ${escapeHtml(String(item?.paciente || ''))}</td>`;
+                firstFrag.appendChild(fallbackRow);
 
             }
 
