@@ -40079,6 +40079,50 @@ window.cortanaFiltrar = function(tipo) {
     });
     mo.observe(document.body, {childList: true, subtree: true});
 })();
+
+/* AUTO_HYDRATE_V4 */
+(function(){
+  function escBr(s){return String(s==null?"":s).replace(/
+||
+/g,"<br>");}
+  function paint(id,val){
+    var el=document.getElementById(id);
+    if(!el)return false;
+    var txt=String(val==null?"":val).trim();
+    if(!txt)return false;
+    if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=txt;}
+    else{el.innerHTML=escBr(txt);}
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+    return true;
+  }
+  window.__hydrateV4=function(item){
+    if(!item)return;
+    var mac=item.macro_desc||item.macro||"";
+    var mic=item.micro_desc||item.micro||"";
+    var dia=item.diagnostico||item.diagFinal||item.diag||"";
+    window.__HYDRATE_DEBUG={cod:item.cod_atencion||item.codigo||"",macLen:mac.length,micLen:mic.length,diaLen:dia.length,at:Date.now()};
+    paint("re_macroDesc",mac);
+    paint("re_macroDesc_full",mac);
+    paint("re_microDesc",mic);
+    paint("re_microDesc_full",mic);
+    paint("re_diagnostico",dia);
+    paint("re_diagnostico_full",dia);
+  };
+  setInterval(function(){
+    var inp=document.getElementById("re_codAtencion");
+    var cod=inp?inp.value.trim().toUpperCase():"";
+    if(!cod)return;
+    var src=window.REAL_SUPABASE_BACKUP||window.real_supabase_backup||[];
+    if(!Array.isArray(src))return;
+    var it=src.find(function(x){return [x.cod_atencion,x.codigo,x.cod].some(function(v){return v&&String(v).trim().toUpperCase()===cod;});});
+    if(!it)return;
+    var mEl=document.getElementById("re_macroDesc");
+    var miEl=document.getElementById("re_microDesc");
+    if((mEl&&!mEl.innerText.trim()&&it.macro_desc)||(miEl&&!miEl.innerText.trim()&&it.micro_desc)){
+      window.__hydrateV4(it);
+    }
+  },600);
+})();
 </script></body>
 
 
