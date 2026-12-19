@@ -2476,3 +2476,16 @@ if (document.readyState === 'loading') {
 
 /* KRYPTON_AUTO_MERGE_BACKUP */
 (function(){const b=window.REAL_SUPABASE_BACKUP&&window.REAL_SUPABASE_BACKUP.pacientes;if(!Array.isArray(b)||!b.length)return;const targets=[window.REPORTES_DATA,window.PACIENTES_DATA,window.DB_PACIENTES].filter(Array.isArray);targets.forEach(arr=>{const seen=new Set(arr.map(x=>x&&(x.codigo_atencion||x.codigo)));b.forEach(r=>{const k=r&&(r.codigo_atencion||r.codigo);if(k&&!seen.has(k)){arr.push(r);seen.add(k);}});});})();
+
+/* KRYPTON_RENDER_HOOK_423 */
+window.__kryptonMergeBackup = function(list){
+  const b = window.REAL_SUPABASE_BACKUP && window.REAL_SUPABASE_BACKUP.pacientes;
+  if(!Array.isArray(b) || !b.length) return Array.isArray(list) ? list : [];
+  const base = Array.isArray(list) ? list : [];
+  const seen = new Set(base.map(x => x && (x.codigo_atencion || x.codigo)));
+  for(const r of b){
+    const k = r && (r.codigo_atencion || r.codigo);
+    if(k && !seen.has(k)){ base.unshift(r); seen.add(k); }
+  }
+  return base;
+};
