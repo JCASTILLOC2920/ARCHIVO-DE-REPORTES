@@ -39994,8 +39994,68 @@ window.cortanaFiltrar = function(tipo) {
 })();
 </script>
 <script src='servicios_reniec_soberano.js'></script><script src='conector_dictado_cortana.js'>
-/* HYDRATE_BACKUP_FIELDS_26Q421 */
-(function(){function hydrate(item){if(!item)return;var map=[["re_macroDesc",item.macro_desc||item.macro||""],["re_microDesc",item.micro_desc||item.micro||""],["re_diagnostico",item.diagnostico||item.diagFinal||item.diag||""]];for(var i=0;i<map.length;i++){var el=document.getElementById(map[i][0]);if(el&&!el.innerText.trim()&&map[i][1])el.innerText=map[i][1];}}window.__hydrateBackupCase=hydrate;document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-cod],tr");if(!tr)return;setTimeout(function(){var cod=(document.getElementById("re_codAtencion")?.value||document.querySelector("input[value*=\"26Q-\"]")?.value||"").trim();var src=(window.REAL_SUPABASE_BACKUP||window.real_supabase_backup||[]);if(Array.isArray(src)&&cod){var it=src.find(function(x){return (x.cod_atencion||x.codigo||x.cod||"")===cod;});hydrate(it);}},120);},true);})();
+
+/* AUTO_HYDRATE_CASES_V2 */
+(function(){
+    function setBox(id, val) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var txt = (val == null ? "" : String(val)).trim();
+        if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+            el.value = txt;
+        } else {
+            el.innerText = txt;
+        }
+    }
+
+    function hydrateCase(item) {
+        if (!item) return;
+        var mac = item.macro_desc || item.macro || item.descripcion_macro || "";
+        var mic = item.micro_desc || item.micro || item.descripcion_micro || "";
+        var dia = item.diagnostico || item.diagFinal || item.diag || "";
+        
+        setBox("re_macroDesc", mac);
+        setBox("re_macroDesc_full", mac);
+        setBox("re_microDesc", mic);
+        setBox("re_microDesc_full", mic);
+        setBox("re_diagnostico", dia);
+        setBox("re_diagnostico_full", dia);
+        
+        var fi = document.getElementById("re_fechaInforme") || document.getElementById("fecha_informe");
+        if (fi && item.fecha_informe) setBox(fi.id, item.fecha_informe);
+    }
+
+    window.__hydrateBackupCase = hydrateCase;
+
+    function findCase(cod) {
+        var src = window.REAL_SUPABASE_BACKUP || window.real_supabase_backup || [];
+        if (!Array.isArray(src) || !cod) return null;
+        var k = String(cod).trim().toUpperCase();
+        return src.find(function(x) {
+            return [x.cod_atencion, x.codigo, x.cod, x.nro_orden, x.caso].some(function(v) {
+                return v && String(v).trim().toUpperCase() === k;
+            });
+        }) || null;
+    }
+
+    function syncActive() {
+        var inp = document.getElementById("re_codAtencion") || document.querySelector('input[id*="cod" i],input[value*="26Q-"]');
+        var cod = inp ? inp.value : "";
+        var it = findCase(cod);
+        if (it) hydrateCase(it);
+    }
+
+    document.addEventListener("click", function(e) {
+        if (!e.target.closest("tr,button,[data-cod]")) return;
+        [80, 220, 500].forEach(function(ms) {
+            setTimeout(syncActive, ms);
+        });
+    }, true);
+
+    window.addEventListener("hashchange", function() {
+        setTimeout(syncActive, 150);
+    });
+})();
 </script></body>
 
 
