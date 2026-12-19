@@ -27454,7 +27454,7 @@ html body .report-editor-container {
 
 
 
-if (typeof window.REAL_SUPABASE_BACKUP !== 'undefined' && Array.isArray(window.REAL_SUPABASE_BACKUP)) {
+<script>if(window.REAL_SUPABASE_BACKUP&&!Array.isArray(window.REAL_SUPABASE_BACKUP)&&Array.isArray(window.REAL_SUPABASE_BACKUP.pacientes)){window.REAL_SUPABASE_BACKUP=window.REAL_SUPABASE_BACKUP.pacientes;} if (typeof window.REAL_SUPABASE_BACKUP !== 'undefined' && Array.isArray(window.REAL_SUPABASE_BACKUP)) {
 
 
 
@@ -27472,7 +27472,7 @@ if (typeof window.REAL_SUPABASE_BACKUP !== 'undefined' && Array.isArray(window.R
 
 
 
-    }
+    }</script>
 
 
 
