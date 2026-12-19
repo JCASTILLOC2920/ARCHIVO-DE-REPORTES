@@ -2473,3 +2473,6 @@ if (document.readyState === 'loading') {
 
 }
 
+
+/* KRYPTON_AUTO_MERGE_BACKUP */
+(function(){const b=window.REAL_SUPABASE_BACKUP&&window.REAL_SUPABASE_BACKUP.pacientes;if(!Array.isArray(b)||!b.length)return;const targets=[window.REPORTES_DATA,window.PACIENTES_DATA,window.DB_PACIENTES].filter(Array.isArray);targets.forEach(arr=>{const seen=new Set(arr.map(x=>x&&(x.codigo_atencion||x.codigo)));b.forEach(r=>{const k=r&&(r.codigo_atencion||r.codigo);if(k&&!seen.has(k)){arr.push(r);seen.add(k);}});});})();
