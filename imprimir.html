@@ -2190,6 +2190,8 @@
         }
     </style>
     <link rel="stylesheet" href="krypton_imprimir_a4_60fps.css">
+
+</style>
 </head>
 <body id="jc-imprimir-a4-fullwidth-fix" class="pv-main-layout">
 
@@ -4663,7 +4665,7 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                     if (hasImg01) {
 
-                        imagesHtml += `<div class="report-img-wrapper"><img src="${validImg01}" class="report-img" alt="Foto Diagnóstica 01" loading="lazy" decoding="async" onerror="this.onerror=null; this.closest('.report-img-wrapper')?.remove(); window.adjustImagesAesthetics && window.adjustImagesAesthetics();"></div>`;
+                        imagesHtml += `<div class="report-img-wrapper"><img src="(typeof validImg01 !== "undefined" ? validImg01 : "")" class="report-img" alt="Foto Diagnóstica 01" loading="lazy" decoding="async" onerror="this.onerror=null; this.closest('.report-img-wrapper')?.remove(); window.adjustImagesAesthetics && window.adjustImagesAesthetics();"></div>`;
 
                     } else if (hasMacro360) {
 
@@ -4673,7 +4675,7 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                         imagesHtml += `<div class="report-img-wrapper report-macro360-interactive-wrapper" onclick="window.openReportMacro360Interactive && window.openReportMacro360Interactive()" title="Tocar para abrir Visor Macroscópico 360° Interactivo" style="position: relative; cursor: pointer;">
 
-                            <img src="${validMacro360}" class="report-img" loading="lazy" decoding="async" alt="Foto Macroscópica 360" onerror="this.onerror=null; this.closest('.report-img-wrapper')?.remove(); window.adjustImagesAesthetics && window.adjustImagesAesthetics();">
+                            <img src="(typeof validMacro360 !== "undefined" ? validMacro360 : "")" class="report-img" loading="lazy" decoding="async" alt="Foto Macroscópica 360" onerror="this.onerror=null; this.closest('.report-img-wrapper')?.remove(); window.adjustImagesAesthetics && window.adjustImagesAesthetics();">
 
                             <div class="no-print" style="position: absolute; bottom: 5px; right: 5px; background: #0f172a; color: #38bdf8; font-size: 8px; font-weight: 800; padding: 3px 8px; border-radius: 4px; border: 1px solid #38bdf8; display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);">
 
@@ -4687,7 +4689,7 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                     if (hasImg02) {
 
-                        imagesHtml += `<div class="report-img-wrapper"><img src="${validImg02}" class="report-img" loading="lazy" decoding="async" alt="Foto Diagnóstica 02" onerror="this.onerror=null; this.closest('.report-img-wrapper')?.remove(); window.adjustImagesAesthetics && window.adjustImagesAesthetics();"></div>`;
+                        imagesHtml += `<div class="report-img-wrapper"><img src="(typeof validImg02 !== "undefined" ? validImg02 : "")" class="report-img" loading="lazy" decoding="async" alt="Foto Diagnóstica 02" onerror="this.onerror=null; this.closest('.report-img-wrapper')?.remove(); window.adjustImagesAesthetics && window.adjustImagesAesthetics();"></div>`;
 
                     }
 
