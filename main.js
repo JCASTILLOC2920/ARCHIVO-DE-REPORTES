@@ -1048,7 +1048,7 @@ function initMainApp() {
 
                             if (!window.hasUnsavedEditorEdits) {
 
-                                populateEditorModal(fullPatient);
+                                const _m=document.getElementById("re_macroDesc"); const _mi=document.getElementById("re_microDesc"); const _d=document.getElementById("re_diagnostico"); const _empty=!((_m&&_m.textContent.trim())||(_mi&&_mi.textContent.trim())||(_d&&_d.textContent.trim())); if(_empty) populateEditorModal(fullPatient);
 
                             } else {
 
