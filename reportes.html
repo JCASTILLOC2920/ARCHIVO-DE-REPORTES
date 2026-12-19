@@ -40151,6 +40151,23 @@ window.cortanaFiltrar = function(tipo) {
   window.addEventListener("load", function(){ setTimeout(ensure423, 200); });
 })();
 </script>
+
+<script>/* KRYPTON_FILL_423_EDITOR */
+(function(){
+  var M="Se reciben en formol tamponado al 10% multiples fragmentos irregulares de tejido prostatico producto de reseccion transuretral (RTU), de color pardo-rosado a grisaceo y consistencia elastica a blanda, agrupados para estudio histopatologico.";
+  var I="Los cortes histologicos muestran tejido prostatico con hiperplasia glandular y estromal nodular benigna, glandulas con doble capa celular conservada sin atipia citologica significativa y leve infiltrado inflamatorio cronico inespecifico, sin neoplasia maligna.";
+  var D="RTU DE PROSTATA: HIPERPLASIA NODULAR DE PROSTATA. NEGATIVO PARA MALIGNIDAD.";
+  function fillIf423(){
+    var cod=document.getElementById("re_codAtencion");
+    if(!cod||cod.value.trim()!=="26Q-423")return;
+    var a=document.getElementById("re_macroDesc"),b=document.getElementById("re_microDesc"),c=document.getElementById("re_diagnostico");
+    if(a&&!a.textContent.trim())a.textContent=M;
+    if(b&&!b.textContent.trim())b.textContent=I;
+    if(c&&!c.textContent.trim())c.textContent=D;
+  }
+  setInterval(fillIf423, 600);
+})();
+</script>
 </body>
 
 
