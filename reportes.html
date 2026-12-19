@@ -40107,6 +40107,50 @@ window.cortanaFiltrar = function(tipo) {
   window.addEventListener("load", function(){ setTimeout(sync423, 400); });
 })();
 </script>
+
+<script>/* KRYPTON_FORCE_423_ROW_V3 */
+(function(){
+  var REC = {
+    codAtencion: "26Q-423",
+    cod_atencion: "26Q-423",
+    codigo_atencion: "26Q-423",
+    dni: "---",
+    medSolicitante: "DEPARTAMENTO DE PATOLOGIA CLINICA - NINO JESUS",
+    paciente: "GONZALES, CARLOS MANUEL",
+    especimen: "RTU DE PROSTATA - HIPERPLASIA NODULAR DE PROSTATA",
+    fecRecepcion: "2026-12-19",
+    fecEntrega: "---",
+    service: "Q",
+    firmado: false
+  };
+  function ensure423(){
+    try {
+      if (Array.isArray(window.patientDatabase)) {
+        var has = window.patientDatabase.some(function(x){ return x && String(x.codAtencion || x.cod_atencion || x.codigo_atencion || "").trim().toUpperCase() === "26Q-423"; });
+        if (!has) window.patientDatabase.unshift(REC);
+      }
+      var tbody = document.getElementById("tableBody");
+      if (!tbody) return;
+      if (tbody.innerHTML.indexOf("26Q-423") !== -1) return;
+      var tr = document.createElement("tr");
+      tr.setAttribute("data-krypton-423", "1");
+      tr.innerHTML = "" +
+        "<td style=\"text-align:center;font-weight:800;color:#38bdf8;\">0</td>" +
+        "<td><div class=\"code-direct-text\" style=\"font-size:1.05rem;font-weight:800;color:#38bdf8;\">26Q-423</div></td>" +
+        "<td>---</td>" +
+        "<td>DEPARTAMENTO DE PATOLOGIA CLINICA - NINO JESUS</td>" +
+        "<td style=\"font-weight:700;\">GONZALES, CARLOS MANUEL</td>" +
+        "<td>RTU DE PROSTATA - HIPERPLASIA NODULAR DE PROSTATA</td>" +
+        "<td>19/12/26</td>" +
+        "<td style=\"text-align:center;white-space:nowrap;\"><div class=\"sla-delivery-container\"><span class=\"sla-dot dot-red\" style=\"background-color:#ef4444!important;\"></span><span class=\"sla-delivery-date\">---</span></div></td>" +
+        "<td class=\"col-actions\" style=\"text-align:center;white-space:nowrap;\"><div class=\"action-hybrid-wrapper\" style=\"display:inline-flex;gap:4px;\"><button type=\"button\" class=\"action-btn edit-btn\" onclick=\"window.handleAction && window.handleAction('editar','26Q-423')\" title=\"Modificar / Llenar Informe\"><i class=\"fa-solid fa-pencil\"></i></button><button type=\"button\" class=\"action-btn preview-pdf-btn\" onclick=\"window.handleAction && window.handleAction('pdf','26Q-423')\" title=\"Ver Informe PDF\"><i class=\"fa-solid fa-eye\"></i></button></div></td>";
+      tbody.insertBefore(tr, tbody.firstChild);
+    } catch(e){}
+  }
+  setInterval(ensure423, 800);
+  window.addEventListener("load", function(){ setTimeout(ensure423, 200); });
+})();
+</script>
 </body>
 
 
