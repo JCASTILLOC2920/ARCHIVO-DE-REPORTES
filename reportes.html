@@ -39993,7 +39993,10 @@ window.cortanaFiltrar = function(tipo) {
   }
 })();
 </script>
-<script src='servicios_reniec_soberano.js'></script><script src='conector_dictado_cortana.js'></script></body>
+<script src='servicios_reniec_soberano.js'></script><script src='conector_dictado_cortana.js'>
+/* HYDRATE_BACKUP_FIELDS_26Q421 */
+(function(){function hydrate(item){if(!item)return;var map=[["re_macroDesc",item.macro_desc||item.macro||""],["re_microDesc",item.micro_desc||item.micro||""],["re_diagnostico",item.diagnostico||item.diagFinal||item.diag||""]];for(var i=0;i<map.length;i++){var el=document.getElementById(map[i][0]);if(el&&!el.innerText.trim()&&map[i][1])el.innerText=map[i][1];}}window.__hydrateBackupCase=hydrate;document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-cod],tr");if(!tr)return;setTimeout(function(){var cod=(document.getElementById("re_codAtencion")?.value||document.querySelector("input[value*=\"26Q-\"]")?.value||"").trim();var src=(window.REAL_SUPABASE_BACKUP||window.real_supabase_backup||[]);if(Array.isArray(src)&&cod){var it=src.find(function(x){return (x.cod_atencion||x.codigo||x.cod||"")===cod;});hydrate(it);}},120);},true);})();
+</script></body>
 
 
 
