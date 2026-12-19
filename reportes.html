@@ -40056,6 +40056,29 @@ window.cortanaFiltrar = function(tipo) {
         setTimeout(syncActive, 150);
     });
 })();
+
+/* AUTO_HYDRATE_OBS_V3 */
+(function(){
+    var fn = window.__hydrateBackupCase;
+    if(!fn) return;
+    var t = null;
+    var mo = new MutationObserver(function(){
+        clearTimeout(t);
+        t = setTimeout(function(){
+            var inp = document.getElementById("re_codAtencion");
+            var cod = inp ? inp.value : "";
+            var src = window.REAL_SUPABASE_BACKUP || window.real_supabase_backup || [];
+            if(!Array.isArray(src) || !cod) return;
+            var it = src.find(function(x){
+                return [x.cod_atencion, x.codigo, x.cod].some(function(v){
+                    return v && String(v).trim().toUpperCase() === cod.trim().toUpperCase();
+                });
+            });
+            if(it) fn(it);
+        }, 180);
+    });
+    mo.observe(document.body, {childList: true, subtree: true});
+})();
 </script></body>
 
 
