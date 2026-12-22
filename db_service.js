@@ -12874,5 +12874,65 @@ if (typeof window !== 'undefined') {
 
 }
 
+// === SYNC GITHUB MANUAL (sin secretos en codigo) ===
+window.actualizarGitHubSinSecretos = async function (statusEl) {
+    const owner = 'JCASTILLOC2920';
+    const repo = 'ARCHIVO-DE-REPORTES';
+    const branch = 'main';
+    const targetPath = 'reportes.html';
+    const setStatus = (msg) => { if (statusEl) statusEl.textContent = msg; };
 
+    let token = localStorage.getItem('jc_github_token') || '';
+    if (!token) {
+        const entered = window.prompt('Token GitHub (se guarda solo en tu navegador localStorage):');
+        if (!entered || !entered.trim()) {
+            setStatus('Cancelado: falta token GitHub.');
+            return false;
+        }
+        token = entered.trim();
+        localStorage.setItem('jc_github_token', token);
+    }
 
+    setStatus('Subiendo...');
+    const headers = {
+        'Authorization': 'token ' + token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+    };
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${targetPath}`;
+    try {
+        const getResp = await fetch(`${apiUrl}?ref=${branch}`, { headers });
+        if (getResp.status === 401 || getResp.status === 403) {
+            localStorage.removeItem('jc_github_token');
+            setStatus(`Error ${getResp.status}: token invalido o sin permisos.`);
+            return false;
+        }
+        if (!getResp.ok) {
+            setStatus(`Error HTTP ${getResp.status} al leer ${targetPath}.`);
+            return false;
+        }
+        const meta = await getResp.json();
+        const htmlContent = document.documentElement.outerHTML;
+        const b64 = btoa(unescape(encodeURIComponent('<!DOCTYPE html>
+' + htmlContent)));
+        const putResp = await fetch(apiUrl, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify({
+                message: 'Actualizacion desde boton Actualizar',
+                content: b64,
+                sha: meta.sha,
+                branch
+            })
+        });
+        if (!putResp.ok) {
+            setStatus(`Error HTTP ${putResp.status} al subir a GitHub.`);
+            return false;
+        }
+        setStatus('Actualizado en GitHub — espera ~1 min');
+        return true;
+    } catch (e) {
+        setStatus('Error de red: ' + (e && e.message ? e.message : 'desconocido'));
+        return false;
+    }
+};
