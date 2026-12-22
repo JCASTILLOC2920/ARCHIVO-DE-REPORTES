@@ -40197,12 +40197,50 @@ window.cortanaFiltrar = function(tipo) {
       });
     });
   }
-  function loadFromApi(tb, apiUrl, provider) {
+  function renderApiPagination(tb, apiUrl, provider, total, limit, offset) {
+    var existing = document.getElementById('jc-api-pager');
+    if (existing) existing.remove();
+    var totalPages = Math.max(1, Math.ceil((total || 0) / limit));
+    if (totalPages <= 1) return;
+    var curPage = Math.floor(offset / limit) + 1;
+    var nav = document.createElement('div');
+    nav.id = 'jc-api-pager';
+    nav.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:14px 8px;font-family:system-ui,sans-serif;font-size:13px;';
+    function mkBtn(label, targetPage, active, disabled) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.disabled = !!disabled;
+      b.style.cssText = 'min-width:34px;height:34px;padding:0 10px;border-radius:6px;border:1px solid ' + (active ? '#0ea5e9' : '#334155') + ';background:' + (active ? '#0ea5e9' : '#0f172a') + ';color:' + (disabled ? '#475569' : '#f8fafc') + ';cursor:' + (disabled ? 'default' : 'pointer') + ';font-weight:' + (active ? '700' : '500') + ';';
+      if (!disabled && !active) {
+        b.addEventListener('click', function () {
+          loadFromApi(tb, apiUrl, provider, (targetPage - 1) * limit);
+        });
+      }
+      return b;
+    }
+    nav.appendChild(mkBtn('« Anterior', curPage - 1, false, curPage <= 1));
+    var start = Math.max(1, curPage - 3);
+    var end = Math.min(totalPages, curPage + 3);
+    if (start > 1) nav.appendChild(mkBtn('1', 1, false, false));
+    for (var pg = start; pg <= end; pg++) {
+      nav.appendChild(mkBtn(String(pg), pg, pg === curPage, false));
+    }
+    if (end < totalPages) nav.appendChild(mkBtn(String(totalPages), totalPages, false, false));
+    nav.appendChild(mkBtn('Siguiente »', curPage + 1, false, curPage >= totalPages));
+    var anchor = tb.closest('table') || tb;
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.appendChild(nav);
+    }
+  }
+  function loadFromApi(tb, apiUrl, provider, offset) {
+    offset = offset || 0;
+    var limit = 30;
     var tok = localStorage.getItem('jc_api_token') || '';
     if (!tok) { showApiLoginBar(tb, apiUrl, provider); return; }
     var hdrs = { 'Authorization': 'Bearer ' + tok, 'tunnl-skip-browser-warning': '1' };
     if (provider === 'localtunnel') hdrs['Bypass-Tunnel-Reminder'] = '1';
-    fetch(apiUrl.replace(/\/$/, '') + '/api/reportes?limit=30&offset=0', { headers: hdrs, cache: 'no-store' })
+    fetch(apiUrl.replace(/\/$/, '') + '/api/reportes?limit=' + limit + '&offset=' + offset, { headers: hdrs, cache: 'no-store' })
       .then(function (r) {
         if (r.status === 401) {
           localStorage.removeItem('jc_api_token');
@@ -40214,8 +40252,10 @@ window.cortanaFiltrar = function(tipo) {
       .then(function (payload) {
         if (payload && Array.isArray(payload.data) && payload.data.length) {
           paintRows(tb, payload.data);
+          var tot = payload.total || payload.data.length;
           var info = document.querySelector('#patientsTableInfo') || Array.from(document.querySelectorAll('div,span,p')).find(function (el) { return el.children.length === 0 && /Mostrando\s+\d+/i.test(el.textContent || ''); });
-          if (info) info.textContent = 'Mostrando 1 - ' + payload.data.length + ' de ' + (payload.total || payload.data.length).toLocaleString('es-PE') + ' registros';
+          if (info) info.textContent = 'Mostrando ' + (offset + 1) + ' - ' + (offset + payload.data.length) + ' de ' + tot.toLocaleString('es-PE') + ' registros';
+          renderApiPagination(tb, apiUrl, provider, tot, limit, offset);
         }
       })
       .catch(function () {});
