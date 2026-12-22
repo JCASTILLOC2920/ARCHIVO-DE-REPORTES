@@ -40121,15 +40121,81 @@ window.cortanaFiltrar = function(tipo) {
     }
     tb.innerHTML = html;
   }
+  function showApiLoginBar(tb, apiUrl, provider) {
+    if (document.getElementById('jc-api-login-overlay')) return;
+    var bar = document.createElement('div');
+    bar.id = 'jc-api-login-overlay';
+    bar.style.cssText = 'position:fixed;inset:0;background:rgba(3,7,18,.88);z-index:999999;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;';
+    bar.innerHTML = '<form id="jc-api-login-form" style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:24px;width:320px;color:#f8fafc;box-shadow:0 10px 30px rgba(0,0,0,.6);">'
+      + '<h3 style="margin:0 0 12px;font-size:16px;">Iniciar sesión — JC Path Lab</h3>'
+      + '<input id="jc-api-user" type="text" placeholder="Usuario" required style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">'
+      + '<input id="jc-api-pass" type="password" placeholder="Contraseña" required style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:12px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">'
+      + '<button type="submit" style="width:100%;padding:10px;border:none;border-radius:6px;background:#0ea5e9;color:#fff;font-weight:600;cursor:pointer;">Entrar</button>'
+      + '<div id="jc-api-login-msg" style="margin-top:8px;font-size:12px;color:#f87171;"></div>'
+      + '</form>';
+    document.body.appendChild(bar);
+    document.getElementById('jc-api-login-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var u = document.getElementById('jc-api-user').value.trim();
+      var p = document.getElementById('jc-api-pass').value;
+      var msg = document.getElementById('jc-api-login-msg');
+      msg.textContent = 'Validando...';
+      var hdrs = { 'Content-Type': 'application/json', 'tunnl-skip-browser-warning': '1' };
+      if (provider === 'localtunnel') hdrs['Bypass-Tunnel-Reminder'] = '1';
+      fetch(apiUrl.replace(/\/$/, '') + '/api/login', {
+        method: 'POST', headers: hdrs, body: JSON.stringify({ username: u, password: p })
+      }).then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+      }).then(function (res) {
+        if (!res.ok || !res.body || !res.body.token) {
+          msg.textContent = 'Credenciales inválidas.';
+          return;
+        }
+        localStorage.setItem('jc_api_token', res.body.token);
+        bar.remove();
+        loadFromApi(tb, apiUrl, provider);
+      }).catch(function () {
+        msg.textContent = 'No se pudo conectar al servidor. Reintenta en ~1 min.';
+      });
+    });
+  }
+  function loadFromApi(tb, apiUrl, provider) {
+    var tok = localStorage.getItem('jc_api_token') || '';
+    if (!tok) { showApiLoginBar(tb, apiUrl, provider); return; }
+    var hdrs = { 'Authorization': 'Bearer ' + tok, 'tunnl-skip-browser-warning': '1' };
+    if (provider === 'localtunnel') hdrs['Bypass-Tunnel-Reminder'] = '1';
+    fetch(apiUrl.replace(/\/$/, '') + '/api/reportes?limit=30&offset=0', { headers: hdrs, cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) {
+          localStorage.removeItem('jc_api_token');
+          showApiLoginBar(tb, apiUrl, provider);
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      })
+      .then(function (payload) {
+        if (payload && Array.isArray(payload.data) && payload.data.length) {
+          paintRows(tb, payload.data);
+        }
+      })
+      .catch(function () {});
+  }
   function renderFallbackLocal() {
     var tb = document.querySelector('#tableBody');
     if (!tb || tb.children.length > 0) return;
-    var src = window.REAL_SUPABASE_BACKUP;
-    var rows = (src && Array.isArray(src.pacientes)) ? src.pacientes : [];
-    if (rows.length) { paintRows(tb, rows); return; }
-    fetch('./informes/reportes_local.json')
-      .then(function (resp) { return resp.ok ? resp.json() : []; })
-      .then(function (data) { if (Array.isArray(data) && data.length) paintRows(tb, data); })
+    var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+    if (isLocal) {
+      fetch('./informes/reportes_local.json')
+        .then(function (resp) { return resp.ok ? resp.json() : []; })
+        .then(function (data) { if (Array.isArray(data) && data.length) paintRows(tb, data); })
+        .catch(function () {});
+      return;
+    }
+    fetch('./api_url.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (cfg && cfg.url) loadFromApi(tb, cfg.url, cfg.provider || 'tunnl.gg');
+      })
       .catch(function () {});
   }
   if (document.readyState === 'loading') {
