@@ -88,7 +88,7 @@ if (typeof window !== 'undefined') {
 
     try {
 
-        const CURRENT_SSOT_VER = '20261127_v1270_antidestruccion';
+        const CURRENT_SSOT_VER = '20261222_v1300_norm_clean';
 
         const savedVer = localStorage.getItem('jcpathlab_ssot_version');
 
@@ -530,7 +530,27 @@ export function sortPatientArray(arr) {
 
  */
 
+export function normalizeRecordSoberano(p) {
+    if (!p || typeof p !== 'object') return p;
+    const _normCod = (v) => String(v || '').trim().replace(/\s*-\s*/g, '-');
+    const _normFec = (v) => String(v || '').trim().replace(/\s*([-/])\s*/g, '$1');
+    const _rawCod = _normCod(p.codAtencion || p.cod_atencion || p.codigo_atencion || p.codigo_biopsia || p.correlativo || p.codigo);
+    if (_rawCod) { p.codAtencion = _rawCod; p.cod_atencion = _rawCod; }
+    if (!p.paciente) p.paciente = p.paciente_nombre || p.nombre_paciente || p.nombre || (((p.apellidos || '') + ' ' + (p.nombres || '')).trim());
+    if (!p.especimen) p.especimen = p.muestra || p.organo || '';
+    if (!p.clinica) p.clinica = p.institucion || p.clinica_id || '';
+    if (!p.medSolicitante) p.medSolicitante = p.med_solicitante || p.medico_solicitante || p.medico || p.doctor || '';
+    const _fRec = _normFec(p.fecRecepcion || p.fecha_recepcion || p.fecha_ingreso || p.fechaIngreso || p.fec_registro || p.fecRegistro || p.fecha_registro || p.fecha_consulta);
+    if (_fRec) { p.fecRecepcion = _fRec; p.fecha_recepcion = _fRec; }
+    const _fEnt = _normFec(p.fecEntrega || p.fec_entrega || p.fecha_entrega || p.fecha_informe || p.fechaInforme || p.fecha_emision);
+    if (_fEnt) { p.fecEntrega = _fEnt; p.fec_entrega = _fEnt; }
+    if (!p.servicio) p.servicio = p.service || (String(p.codAtencion || '').includes('C-') ? 'C' : (String(p.codAtencion || '').includes('I-') ? 'I' : (String(p.codAtencion || '').includes('Q-') ? 'Q' : '')));
+    return p;
+}
+
 export function safeMergePatientRecords(baseRecord, incomingRecord) {
+    if (baseRecord) normalizeRecordSoberano(baseRecord);
+    if (incomingRecord) normalizeRecordSoberano(incomingRecord);
 
     if (!baseRecord && !incomingRecord) return null;
 
@@ -11824,7 +11844,8 @@ export function obtenerPacientes(options = {}) {
 
                     const _normCod = (v) => String(v || '').trim().replace(/\s*-\s*/g, '-');
                     const _normFec = (v) => String(v || '').trim().replace(/\s*([-/])\s*/g, '$1');
-                    const _rawCod = _normCod(p.codAtencion || p.cod_atencion || p.codigo_atencion || p.codigo_biopsia || p.codigo);
+                    normalizeRecordSoberano(p);
+                    const _rawCod = p.codAtencion || '';
                     if (_rawCod) { p.codAtencion = _rawCod; p.cod_atencion = _rawCod; }
                     const cCode = cleanCodeFunc(p.codAtencion || p.cod_atencion);
                     if (!cCode) return;

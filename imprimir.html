@@ -3248,7 +3248,7 @@
 
             if (!paramCodAtencion && localPat) {
 
-                paramCodAtencion = String(localPat.codAtencion || localPat.cod_atencion || localPat.codigo || '').trim().toUpperCase();
+                paramCodAtencion = String(localPat.codAtencion || localPat.cod_atencion || localPat.codigo_atencion || localPat.codigo_biopsia || localPat.correlativo || localPat.codigo || '').trim().toUpperCase();
 
             }
 
@@ -3415,9 +3415,9 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                     patient.sexo = patient.sexo || bkp.sexo || bkp.gender || '';
 
-                    patient.fecRegistro = patient.fecRegistro || bkp.fecRegistro || bkp.fec_registro || bkp.fecha_recepcion || '';
+                    patient.fecRegistro = patient.fecRegistro || bkp.fecRecepcion || bkp.fecha_recepcion || bkp.fecha_ingreso || bkp.fecRegistro || bkp.fec_registro || '';
 
-                    patient.fecEntrega = patient.fecEntrega || bkp.fecEntrega || bkp.fec_entrega || bkp.fecha_informe || '';
+                    patient.fecEntrega = patient.fecEntrega || bkp.fecEntrega || bkp.fec_entrega || bkp.fecha_entrega || bkp.fecha_informe || bkp.fechaInforme || '';
 
                     patient.especimen = patient.especimen || bkp.especimen || bkp.muestra || '';
 

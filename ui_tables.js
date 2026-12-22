@@ -2245,7 +2245,7 @@ export function renderTable(data = patientDatabase) {
 
             <td class="col-index" data-label="#" style="text-align: center;">${index + 1}</td>
 
-            <td class="col-code" data-label="CÓDIGO" style="text-align: center;">${renderCodeBadge(String(item.codAtencion || item.cod_atencion || item.codigo_atencion || item.codigo_biopsia || item.codigo || '').trim().replace(/\s*-\s*/g, '-'))}</td>
+            <td class="col-code" data-label="CÓDIGO" style="text-align: center;">${renderCodeBadge(String(item.codAtencion || item.cod_atencion || item.codigo_atencion || item.codigo_biopsia || item.correlativo || item.codigo || '').trim().replace(/\s*-\s*/g, '-'))}</td>
 
             <td class="col-dni" data-label="DNI" style="text-align: center;"><span class="dni-chip">${safeDni}</span></td>
 
@@ -2271,7 +2271,7 @@ export function renderTable(data = patientDatabase) {
 
             <td class="col-date col-date-reception" data-label="RECEPCIÓN" style="text-align: center; white-space: nowrap;">
 
-                <span class="date-chip date-reception">${formatTableDate(String(item.fecRecepcion || item.fecha_recepcion || item.fecha_ingreso || item.fechaIngreso || item.fec_registro || item.fecRegistro || "").trim().replace(/\s*([-/])\s*/g, "$1"))}</span>
+                <span class="date-chip date-reception">${formatTableDate(String(item.fecRecepcion || item.fecha_recepcion || item.fecha_ingreso || item.fechaIngreso || item.fec_registro || item.fecRegistro || item.fecha_registro || "").trim().replace(/\s*([-/])\s*/g, "$1"))}</span>
 
             </td>
 
@@ -2281,7 +2281,7 @@ export function renderTable(data = patientDatabase) {
 
                     <span class="sla-dot ${dotClass}" style="background-color: ${dotBgColor} !important; box-shadow: 0 0 8px ${dotBgColor} !important;"></span>
 
-                    <span class="sla-delivery-date">${formatTableDate(String(item.fecEntrega || item.fec_entrega || item.fecha_entrega || item.fecha_informe || item.fechaInforme || "").trim().replace(/\s*([-/])\s*/g, "$1"))}</span>
+                    <span class="sla-delivery-date">${formatTableDate(String(item.fecEntrega || item.fec_entrega || item.fecha_entrega || item.fecha_informe || item.fechaInforme || item.fecha_emision || "").trim().replace(/\s*([-/])\s*/g, "$1"))}</span>
 
                 </div>
 

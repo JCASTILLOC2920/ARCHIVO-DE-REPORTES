@@ -1,6 +1,6 @@
 ﻿// sw.js - Service Worker MÃ©dico Ultra-Resiliente y Permisivo (Modo QuirÃ³fano)
 // VersiÃ³n MÃ©dico-QuirÃºrgica 655.1 Futuristic - Sintonizado por Goliath Omega-ArgÃ³n
-const CACHE_NAME = 'jcpathlab-v20261222_fix10';
+const CACHE_NAME = 'jcpathlab-v20261222_fix11';
 
 const STATIC_ASSETS = [
     './',
@@ -143,7 +143,7 @@ self.addEventListener('fetch', (event) => {
     // A. Navegación HTML o scripts core: Network-First (con fallback a Caché)
     if (isHtmlNavigation || isCoreAppScript) {
         event.respondWith(
-            fetch(request).then((netRes) => {
+            fetch(request, { cache: 'no-store' }).then((netRes) => {
                 if (netRes && (netRes.status === 200 || netRes.status === 0)) {
                     const clone = netRes.clone();
                     caches.open(CACHE_NAME).then(c => c.put(request, clone)).catch(() => {});
