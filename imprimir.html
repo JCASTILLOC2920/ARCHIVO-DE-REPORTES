@@ -5506,7 +5506,7 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                     const normCleanParam = paramCodAtencion.replace(/[-_\s]/g, '');
 
-                    window.supabase
+                    (window.supabase&&typeof window.supabase.channel==='function'?window.supabase:{channel:function(){var s={on:function(){return s;},subscribe:function(){return s;},unsubscribe:function(){return Promise.resolve();}};return s;}})
 
                         .channel(`realtime-print-${normCleanParam}`)
 
