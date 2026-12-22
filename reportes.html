@@ -40199,15 +40199,18 @@ window.cortanaFiltrar = function(tipo) {
       .then(function (payload) {
         if (payload && Array.isArray(payload.data) && payload.data.length) {
           paintRows(tb, payload.data);
+          var info = document.querySelector('#patientsTableInfo') || Array.from(document.querySelectorAll('div,span,p')).find(function (el) { return el.children.length === 0 && /Mostrando\s+\d+/i.test(el.textContent || ''); });
+          if (info) info.textContent = 'Mostrando 1 - ' + payload.data.length + ' de ' + (payload.total || payload.data.length).toLocaleString('es-PE') + ' registros';
         }
       })
       .catch(function () {});
   }
   function renderFallbackLocal() {
     var tb = document.querySelector('#tableBody');
-    if (!tb || tb.children.length > 0) return;
+    if (!tb) return;
     var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
     if (isLocal) {
+      if (tb.children.length > 0) return;
       fetch('./informes/reportes_local.json')
         .then(function (resp) { return resp.ok ? resp.json() : []; })
         .then(function (data) { if (Array.isArray(data) && data.length) paintRows(tb, data); })
