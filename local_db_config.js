@@ -1,2 +1,5 @@
-// Configuracion local segura (sin llaves ni URLs privadas)
-window.LOCAL_DB_CONFIG = window.LOCAL_DB_CONFIG || { mode: 'static_safe', apiBase: '' };
+// Configuracion de endpoint puente (sin llaves ni credenciales)
+window.LOCAL_DB_CONFIG = window.LOCAL_DB_CONFIG || {
+  mode: "hybrid_sync",
+  apiBase: window.API_BASE_URL || "http://127.0.0.1:8010"
+};
