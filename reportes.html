@@ -40163,8 +40163,7 @@ window.cortanaFiltrar = function(tipo) {
       var p = document.getElementById('jc-api-pass').value;
       var msg = document.getElementById('jc-api-login-msg');
       msg.textContent = 'Validando...';
-      var hdrs = { 'Content-Type': 'application/json', 'tunnl-skip-browser-warning': '1' };
-      if (provider === 'localtunnel') hdrs['Bypass-Tunnel-Reminder'] = '1';
+      var hdrs = { 'Content-Type': 'text/plain' };
       fetch(apiUrl.replace(/\/$/, '') + '/api/login', {
         method: 'POST', headers: hdrs, body: JSON.stringify({ username: u, password: p })
       }).then(function (r) {
