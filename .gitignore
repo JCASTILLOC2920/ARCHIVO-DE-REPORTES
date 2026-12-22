@@ -76,3 +76,12 @@ EXPEDIENTE_PARA_GEMINI.txt
 
 autodiagnosticos.json
 GEMINI.md
+
+*.sqlite*
+dump_*.json
+pdfs/
+boletas/boletas_database.sqlite
+data/goliath_core.db
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm

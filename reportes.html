@@ -2323,7 +2323,7 @@ function parseAtencionSortKey(cod) {
 
 
 
-        <!-- preload real_supabase_backup.js retirado del head para renderizado CSS instantaneo -->
+        <!-- preload real_local_db_backup.js retirado del head para renderizado CSS instantaneo -->
 
 
 
@@ -5781,7 +5781,7 @@ function parseAtencionSortKey(cod) {
 
 
 
-            font-size: 9px !important;
+            font-size: 12px !important;
 
 
 
@@ -13283,7 +13283,7 @@ html body .report-editor-container {
     }
   };
 </script>
-<link rel="stylesheet" href="estilos_diseno_elite_modal.css"><script src="real_supabase_backup.js?v=20261219_clean"></script>
+<link rel="stylesheet" href="estilos_diseno_elite_modal.css"><!-- real_local_db_backup.js retirado (Fase 6: SQLite API unica) -->
 </head>
 <body>
 <div class="app-container" id="appContainer">
@@ -13445,7 +13445,7 @@ html body .report-editor-container {
 
 
 
-                            <span class="badge" style="background: #f59e0b; color: #0f172a; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-left: auto;">EN CURSO</span>
+                            <span class="badge" style="background: #f59e0b; color: #0f172a; font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-left: auto;">EN CURSO</span>
 
 
 
@@ -13601,7 +13601,7 @@ html body .report-editor-container {
 
 
 
-                            <span class="badge" style="background: #0284c7; color: #ffffff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-left: auto;">360°</span>
+                            <span class="badge" style="background: #0284c7; color: #ffffff; font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-left: auto;">360°</span>
 
 
 
@@ -20233,7 +20233,7 @@ html body .report-editor-container {
 
 
 
-                                        style="background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(5,150,105,0.35);"
+                                        style="background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size: 12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(5,150,105,0.35);"
 
 
 
@@ -20266,7 +20266,7 @@ html body .report-editor-container {
                                         onclick="window.handlePasteOrdenFromClipboard && window.handlePasteOrdenFromClipboard()"
 
 
-                                        style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(37,99,235,0.35);"
+                                        style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size: 12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(37,99,235,0.35);"
 
 
                                         title="Pegar orden médica copiada con clic derecho en WhatsApp Web o navegador (Ctrl+V) → Respaldo antepérdidas n8n y llenado con IA">
@@ -20317,7 +20317,7 @@ html body .report-editor-container {
 
 
 
-                                        style="background:#ef4444;color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:10px;cursor:pointer;font-weight:700;">
+                                        style="background:#ef4444;color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size: 12px;cursor:pointer;font-weight:700;">
 
 
 
@@ -26860,7 +26860,7 @@ html body .report-editor-container {
 
 
 
-                            <i class="fa-solid fa-file-code" style="color: #059669;"></i> Generar Archivo Maestro (real_supabase_backup.js?v=20261219_clean''; }">
+                            <i class="fa-solid fa-file-code" style="color: #059669;"></i> Generar Archivo Maestro (real_local_db_backup.js?v=20261219_clean''; }">
 
 
 
@@ -27430,25 +27430,25 @@ html body .report-editor-container {
 
 
 
-    <!-- Respaldo Maestro Real de Supabase PROD (Carga Síncrona Garantizada) -->
+    <!-- Respaldo Maestro Real de local_db PROD (Carga Síncrona Garantizada) -->
 
 
 
 
 
-<script>if(window.REAL_SUPABASE_BACKUP&&!Array.isArray(window.REAL_SUPABASE_BACKUP)&&Array.isArray(window.REAL_SUPABASE_BACKUP.pacientes)){window.REAL_SUPABASE_BACKUP=window.REAL_SUPABASE_BACKUP.pacientes;} if (typeof window.REAL_SUPABASE_BACKUP !== 'undefined' && Array.isArray(window.REAL_SUPABASE_BACKUP)) {
+<script>if(window.REAL_local_db_BACKUP&&!Array.isArray(window.REAL_local_db_BACKUP)&&Array.isArray(window.REAL_local_db_BACKUP.pacientes)){window.REAL_local_db_BACKUP=window.REAL_local_db_BACKUP.pacientes;} if (typeof window.REAL_local_db_BACKUP !== 'undefined' && Array.isArray(window.REAL_local_db_BACKUP)) {
 
 
 
 
 
-        window.REAL_SUPABASE_PATIENTS = window.REAL_SUPABASE_BACKUP;
+        window.REAL_local_db_PATIENTS = window.REAL_local_db_BACKUP;
 
 
 
 
 
-        window.realSupabaseBackup = window.REAL_SUPABASE_BACKUP;
+        window.reallocal_dbBackup = window.REAL_local_db_BACKUP;
 
 
 
@@ -27567,7 +27567,7 @@ html body .report-editor-container {
 
                   var pts = (Array.isArray(window.patientDatabase) && window.patientDatabase.length > 0)
                       ? window.patientDatabase
-                      : (window.REAL_SUPABASE_PATIENTS || window.realSupabaseBackup || window.REAL_SUPABASE_BACKUP || []);
+                      : (window.REAL_local_db_PATIENTS || window.reallocal_dbBackup || window.REAL_local_db_BACKUP || []);
 
 
                   if (!Array.isArray(pts) || pts.length === 0) return;
@@ -28135,7 +28135,7 @@ html body .report-editor-container {
 
 
 
-            return; // media_blobs_seed.js omitido (imagenes cargan en vivo desde Supabase, 0 errores 404)
+            return; // media_blobs_seed.js omitido (imagenes cargan en vivo desde local_db, 0 errores 404)
 
 
 
@@ -28249,7 +28249,7 @@ html body .report-editor-container {
 
 
 
-    <!-- SDK de Supabase (Restaurado por KRYPTON para carga en vivo Admin y Clinicas) -->
+    <!-- SDK de local_db (Restaurado por KRYPTON para carga en vivo Admin y Clinicas) -->
     <script>
       if (typeof window.closeModal !== 'function') {
         window.closeModal = function(id) {
@@ -28259,9 +28259,9 @@ html body .report-editor-container {
         };
       }
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Configuración de Supabase -->
-    <script src="supabase_config.js?v=20261123_live"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@local_db/local_db-js@2"></script>
+    <!-- Configuración de local_db -->
+    <script src="local_db_config.js?v=20261123_live"></script>
 
 
 
@@ -36667,16 +36667,16 @@ window.ejecutarGuardadoPacienteDirecto = function(e) {
             allPatients = window.patientDatabase;
 
 
-        } else if (Array.isArray(window.REAL_SUPABASE_PATIENTS) && window.REAL_SUPABASE_PATIENTS.length > 0) {
+        } else if (Array.isArray(window.REAL_local_db_PATIENTS) && window.REAL_local_db_PATIENTS.length > 0) {
 
 
-            allPatients = window.REAL_SUPABASE_PATIENTS.slice();
+            allPatients = window.REAL_local_db_PATIENTS.slice();
 
 
-        } else if (Array.isArray(window.realSupabaseBackup) && window.realSupabaseBackup.length > 0) {
+        } else if (Array.isArray(window.reallocal_dbBackup) && window.reallocal_dbBackup.length > 0) {
 
 
-            allPatients = window.realSupabaseBackup.slice();
+            allPatients = window.reallocal_dbBackup.slice();
 
 
         } else {
@@ -36739,10 +36739,10 @@ window.ejecutarGuardadoPacienteDirecto = function(e) {
         window.patientDatabase = allPatients;
 
 
-        if (Array.isArray(window.REAL_SUPABASE_PATIENTS)) {
+        if (Array.isArray(window.REAL_local_db_PATIENTS)) {
 
 
-            const idxReal = window.REAL_SUPABASE_PATIENTS.findIndex(x => {
+            const idxReal = window.REAL_local_db_PATIENTS.findIndex(x => {
 
 
                 const c = (x.codAtencion || x.cod_atencion || x.codigo || '').toUpperCase().trim();
@@ -36754,10 +36754,10 @@ window.ejecutarGuardadoPacienteDirecto = function(e) {
             });
 
 
-            if (idxReal >= 0) window.REAL_SUPABASE_PATIENTS[idxReal] = { ...window.REAL_SUPABASE_PATIENTS[idxReal], ...newRecord };
+            if (idxReal >= 0) window.REAL_local_db_PATIENTS[idxReal] = { ...window.REAL_local_db_PATIENTS[idxReal], ...newRecord };
 
 
-            else window.REAL_SUPABASE_PATIENTS.unshift(newRecord);
+            else window.REAL_local_db_PATIENTS.unshift(newRecord);
 
 
         }
@@ -39126,7 +39126,7 @@ window.cortanaFiltrar = function(tipo) {
       .cortana-inline-header { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:rgba(2,132,199,0.14); border-bottom:1px solid rgba(56,189,248,0.22); }
       .cortana-inline-profile { display:flex; align-items:center; gap:10px; color:#f8fafc; font-size:13px; }
       .cortana-inline-titles { display:flex; flex-direction:column; line-height:1.25; }
-      .cortana-inline-titles span { font-size:11px; color:#7dd3fc; }
+      .cortana-inline-titles span { font-size: 12px; color:#7dd3fc; }
       .cortana-inline-close-btn { background:transparent; border:1px solid rgba(148,163,184,0.3); color:#cbd5e1; border-radius:6px; width:28px; height:28px; cursor:pointer; }
       #cortanaInlineMessages { max-height:240px; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:8px; font-size:13px; }
       .cortana-msg { padding:9px 12px; border-radius:9px; line-height:1.45; max-width:92%; }
@@ -39144,7 +39144,7 @@ window.cortanaFiltrar = function(tipo) {
     }
 
     function getAllPatients() {
-        if (Array.isArray(window.REAL_SUPABASE_BACKUP) && window.REAL_SUPABASE_BACKUP.length) return window.REAL_SUPABASE_BACKUP;
+        if (Array.isArray(window.REAL_local_db_BACKUP) && window.REAL_local_db_BACKUP.length) return window.REAL_local_db_BACKUP;
         try {
             const loc = JSON.parse(localStorage.getItem('patientDatabaseLocal') || '[]');
             if (loc.length) return loc;
@@ -39548,6 +39548,7 @@ window.cortanaFiltrar = function(tipo) {
 <!-- Boton flotante WhatsApp suprimido definitivamente por orden del Dr. Castillo -->
 <!-- CORTANA_CONTROL_TOTAL_Y_FLOTANTE_V1 -->
 <style>
+/* Design-Pro */ table, .kpi, .card { font-variant-numeric: tabular-nums; }
   #cortanaFloatToggleBtn {
     position: fixed;
     right: 20px;
@@ -39625,7 +39626,7 @@ window.cortanaFiltrar = function(tipo) {
   .cf-msg.bot { background: #182234; border: 1px solid rgba(255,255,255,0.06); color: #F1F5F9; align-self: flex-start; }
   .cf-msg.usr { background: rgba(14,165,233,0.22); border: 1px solid rgba(56,189,248,0.35); color: #fff; align-self: flex-end; }
   .cf-chips { padding: 6px 10px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.06); background: #0E1522; }
-  .cf-chip { background: #182234; color: #94A3B8; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+  .cf-chip { background: #182234; color: #94A3B8; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 3px 8px; font-size: 12px; cursor: pointer; }
   .cf-chip:hover { color: #F1F5F9; border-color: rgba(56,189,248,0.45); }
   .cf-bar { padding: 10px; background: #0E1522; border-top: 1px solid rgba(255,255,255,0.08); display: flex; gap: 8px; }
   .cf-bar input { flex: 1; height: 36px; padding: 0 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: #0B0F17; color: #F1F5F9; font-size: 12.5px; outline: none; }
@@ -39643,7 +39644,7 @@ window.cortanaFiltrar = function(tipo) {
       <div class="cf-avatar" id="cortanaAvatarOrb" style="overflow:hidden;padding:0;"><img src="assets/cortana/cortana_avatar_face.jpg" alt="Cortana" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"></div>
       <div>
         <div>Cortana • Control Total</div>
-        <div style="font-size:10px;color:#94A3B8;font-weight:400;">Arrastre aquí para mover</div>
+        <div style="font-size: 12px;color:#94A3B8;font-weight:400;">Arrastre aquí para mover</div>
       </div>
     </div>
     <div class="cf-head-btns">
@@ -40028,7 +40029,7 @@ window.cortanaFiltrar = function(tipo) {
     window.__hydrateBackupCase = hydrateCase;
 
     function findCase(cod) {
-        var src = window.REAL_SUPABASE_BACKUP || window.real_supabase_backup || [];
+        var src = window.REAL_local_db_BACKUP || window.real_local_db_backup || [];
         if (!Array.isArray(src) || !cod) return null;
         var k = String(cod).trim().toUpperCase();
         return src.find(function(x) {
@@ -40067,7 +40068,7 @@ window.cortanaFiltrar = function(tipo) {
         t = setTimeout(function(){
             var inp = document.getElementById("re_codAtencion");
             var cod = inp ? inp.value : "";
-            var src = window.REAL_SUPABASE_BACKUP || window.real_supabase_backup || [];
+            var src = window.REAL_local_db_BACKUP || window.real_local_db_backup || [];
             if(!Array.isArray(src) || !cod) return;
             var it = src.find(function(x){
                 return [x.cod_atencion, x.codigo, x.cod].some(function(v){
@@ -40085,7 +40086,7 @@ window.cortanaFiltrar = function(tipo) {
 
 |
 |
-/g,"<br>");}function paint(id,val){var el=document.getElementById(id);if(!el)return false;var txt=String(val==null?"":val).trim();if(!txt)return false;if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=txt;}else{el.innerHTML=escBr(txt);}el.dispatchEvent(new Event("input",{bubbles:true}));return true;}var MACRO_IDS=["re_macroDesc","re_macroDesc_full","re_catMacro","re_catMacro_full"];var MICRO_IDS=["re_microDesc","re_microDesc_full","re_catMicro","re_catMicro_full"];var DIAG_IDS=["re_diagnostico","re_diagnostico_full","re_catDiag","re_catDiag_full"];window.__hydrateV4=function(item){if(!item)return;var mac=item.macro_desc||item.macro||"";var mic=item.micro_desc||item.micro||"";var dia=item.diagnostico||item.diagFinal||item.diag||"";window.__HYDRATE_DEBUG={cod:item.cod_atencion||item.codigo||"",macLen:mac.length,micLen:mic.length,diaLen:dia.length,at:Date.now()};MACRO_IDS.forEach(function(id){paint(id,mac);});MICRO_IDS.forEach(function(id){paint(id,mic);});DIAG_IDS.forEach(function(id){paint(id,dia);});};setInterval(function(){var inp=document.getElementById("re_codAtencion");var cod=inp?inp.value.trim().toUpperCase():"";if(!cod)return;var src=window.REAL_SUPABASE_BACKUP||window.real_supabase_backup||[];if(!Array.isArray(src))return;var it=src.find(function(x){return [x.cod_atencion,x.codigo,x.cod].some(function(v){return v&&String(v).trim().toUpperCase()===cod;});});if(!it)return;var needM=MACRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});var needI=MICRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});if((needM&&it.macro_desc)||(needI&&it.micro_desc)){window.__hydrateV4(it);}},600);})();
+/g,"<br>");}function paint(id,val){var el=document.getElementById(id);if(!el)return false;var txt=String(val==null?"":val).trim();if(!txt)return false;if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=txt;}else{el.innerHTML=escBr(txt);}el.dispatchEvent(new Event("input",{bubbles:true}));return true;}var MACRO_IDS=["re_macroDesc","re_macroDesc_full","re_catMacro","re_catMacro_full"];var MICRO_IDS=["re_microDesc","re_microDesc_full","re_catMicro","re_catMicro_full"];var DIAG_IDS=["re_diagnostico","re_diagnostico_full","re_catDiag","re_catDiag_full"];window.__hydrateV4=function(item){if(!item)return;var mac=item.macro_desc||item.macro||"";var mic=item.micro_desc||item.micro||"";var dia=item.diagnostico||item.diagFinal||item.diag||"";window.__HYDRATE_DEBUG={cod:item.cod_atencion||item.codigo||"",macLen:mac.length,micLen:mic.length,diaLen:dia.length,at:Date.now()};MACRO_IDS.forEach(function(id){paint(id,mac);});MICRO_IDS.forEach(function(id){paint(id,mic);});DIAG_IDS.forEach(function(id){paint(id,dia);});};setInterval(function(){var inp=document.getElementById("re_codAtencion");var cod=inp?inp.value.trim().toUpperCase():"";if(!cod)return;var src=window.REAL_local_db_BACKUP||window.real_local_db_backup||[];if(!Array.isArray(src))return;var it=src.find(function(x){return [x.cod_atencion,x.codigo,x.cod].some(function(v){return v&&String(v).trim().toUpperCase()===cod;});});if(!it)return;var needM=MACRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});var needI=MICRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});if((needM&&it.macro_desc)||(needI&&it.micro_desc)){window.__hydrateV4(it);}},600);})();
 </script>
 </body>
 
