@@ -40128,15 +40128,26 @@ window.cortanaFiltrar = function(tipo) {
     bar.style.cssText = 'position:fixed;inset:0;background:rgba(3,7,18,.88);z-index:999999;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;';
     bar.innerHTML = '<form id="jc-api-login-form" style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:24px;width:320px;color:#f8fafc;box-shadow:0 10px 30px rgba(0,0,0,.6);">'
       + '<h3 style="margin:0 0 12px;font-size:16px;">Iniciar sesión — JC Path Lab</h3>'
-      + '<input id="jc-api-user" type="text" placeholder="Usuario" required style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">'
-      + '<input id="jc-api-pass" type="password" placeholder="Contraseña" required style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:12px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">'
+      + '<input id="jc-api-user" type="text" placeholder="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;text-transform:none !important;">'
+      + '<div style="position:relative;margin-bottom:12px;">'
+      + '<input id="jc-api-pass" type="password" placeholder="Contraseña" autocomplete="current-password" required style="width:100%;box-sizing:border-box;padding:9px 38px 9px 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;text-transform:none !important;">'
+      + '<button id="jc-api-toggle-pass" type="button" title="Mostrar/ocultar contraseña" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:#cbd5e1;cursor:pointer;font-size:16px;padding:2px 6px;">👁</button>'
+      + '</div>'
       + '<button type="submit" style="width:100%;padding:10px;border:none;border-radius:6px;background:#0ea5e9;color:#fff;font-weight:600;cursor:pointer;">Entrar</button>'
       + '<div id="jc-api-login-msg" style="margin-top:8px;font-size:12px;color:#f87171;"></div>'
       + '</form>';
     document.body.appendChild(bar);
+    var toggleBtn = document.getElementById('jc-api-toggle-pass');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        var passInput = document.getElementById('jc-api-pass');
+        if (!passInput) return;
+        passInput.type = (passInput.type === 'password') ? 'text' : 'password';
+      });
+    }
     document.getElementById('jc-api-login-form').addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var u = document.getElementById('jc-api-user').value.trim();
+      var u = document.getElementById('jc-api-user').value.trim().toLowerCase();
       var p = document.getElementById('jc-api-pass').value;
       var msg = document.getElementById('jc-api-login-msg');
       msg.textContent = 'Validando...';
