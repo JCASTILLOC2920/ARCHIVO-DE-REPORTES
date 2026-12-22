@@ -40126,7 +40126,7 @@ window.cortanaFiltrar = function(tipo) {
       var safeCod = esc(cod);
       html += '<tr>'
         + '<td>' + (i + 1) + '</td>'
-        + '<td><span class="code-badge-cassette">' + safeCod + '</span></td>'
+        + '<td><span class="code-badge-cassette" title="' + safeCod + '" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle;">' + safeCod + '</span></td>'
         + '<td>' + esc(dni) + '</td>'
         + '<td><div style="font-weight:600;color:#f8fafc;">' + esc(med) + '</div><div style="font-size:11px;color:#22d3ee;">' + esc(r.clinica || r.sede || r.empresa || '') + '</div></td>'
         + '<td><div style="font-weight:600;color:#f8fafc;">' + esc(pac) + '</div></td>'
