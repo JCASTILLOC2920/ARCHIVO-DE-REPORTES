@@ -324,7 +324,7 @@
             const esp = String(especimen || '').toUpperCase();
             // Heurística anatómica
             if (esp.includes('ENDOMETR') || esp.includes('UTER') || esp.includes('ÚTER') ||
-                esp.includes('CERVIX') || esp.includes('CÉRVIZ') || esp.includes('CUELLO') ||
+                esp.includes('CERVIX') || esp.includes('CÉRVIX') || esp.includes('CUELLO') ||
                 esp.includes('OVARIO') || esp.includes('MAMA') || esp.includes('PAP') ||
                 esp.includes('PAPANICOLAOU') || esp.includes('VAGIN') || esp.includes('VULV') ||
                 esp.includes('PLACENT') || esp.includes('GESTAC') || esp.includes('LEGRADO') ||
