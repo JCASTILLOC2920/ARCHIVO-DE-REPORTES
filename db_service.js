@@ -12913,8 +12913,7 @@ window.actualizarGitHubSinSecretos = async function (statusEl) {
         }
         const meta = await getResp.json();
         const htmlContent = document.documentElement.outerHTML;
-        const b64 = btoa(unescape(encodeURIComponent('<!DOCTYPE html>
-' + htmlContent)));
+        const b64 = btoa(unescape(encodeURIComponent('<!DOCTYPE html>\n' + htmlContent)));
         const putResp = await fetch(apiUrl, {
             method: 'PUT',
             headers,
