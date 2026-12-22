@@ -220,7 +220,7 @@ export function safeSetLocalStorage(key, value, retryCount = 0) {
 
         if (!value || value === '[]' || value === '{}' || value.length < 50) {
 
-            console.error(`[Blindaje Soberano] Bloqueado intento destructivo de guardar base de datos vacía o nula en '${key}'. Los expedientes permanecen protegidos.`);
+            if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) { console.error(`[Blindaje Soberano] Bloqueado intento destructivo de guardar base de datos vacía o nula en '${key}'. Los expedientes permanecen protegidos.`); }
 
             return;
 
@@ -11787,7 +11787,7 @@ export function obtenerPacientes(options = {}) {
 
             method: 'GET',
 
-            headers: { 'Accept': 'application/json' }
+            headers: (() => { const tok = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) || ''; return tok ? { 'Accept': 'application/json', 'X-Reportes-Token': tok } : { 'Accept': 'application/json' }; })()
 
         }).then(r => r.json()).then(res => {
 

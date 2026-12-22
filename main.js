@@ -1236,12 +1236,12 @@ function initMainApp() {
 
             const _nHost = (typeof window !== 'undefined' && window.location && window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') ? window.location.hostname : '127.0.0.1';
 
-            const _uMB=((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''));const _uMain=_uMB?String(_uMB).replace(/\/+$/,'')+'/webhook/obtener-pacientes?limit=2000':'';
+            const _uMB=((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''));const _tok=(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('reportes_api_token'))||'';const _uMain=(_uMB&&_tok)?String(_uMB).replace(/\/+$/,'')+'/webhook/obtener-pacientes?limit=7000':'';
             const res=_uMain?await fetch(_uMain, {
 
                 method: 'GET',
 
-                headers: { 'Accept': 'application/json' },
+                headers: { 'Accept': 'application/json', 'X-Reportes-Token': _tok },
 
                 signal: controller ? controller.signal : undefined
 
