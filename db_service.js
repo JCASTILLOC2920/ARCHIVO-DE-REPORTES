@@ -11811,6 +11811,11 @@ export function obtenerPacientes(options = {}) {
 
                         } catch(e) {}
 
+                    } else if (rawItem.payload && typeof rawItem.payload === 'string' && rawItem.payload.trim().startsWith('{')) {
+                        try {
+                            const pj = JSON.parse(rawItem.payload);
+                            p = Object.assign({}, pj, rawItem);
+                        } catch(e) {}
                     } else if (rawItem.datos && rawItem.datos.payload) {
 
                         p = Object.assign({}, rawItem, rawItem.datos.payload);
@@ -11823,20 +11828,17 @@ export function obtenerPacientes(options = {}) {
 
                     const existing = patientMap.get(cCode);
 
+                    if (!p.codAtencion && p.cod_atencion) p.codAtencion = p.cod_atencion;
+                    if (!p.especimen && p.muestra) p.especimen = p.muestra;
+                    if (!p.medSolicitante && p.medico) p.medSolicitante = p.medico;
+                    if (!p.fecRecepcion && p.fecha_recepcion) p.fecRecepcion = p.fecha_recepcion;
                     if (existing) {
-
                         Object.assign(existing, safeMergePatientRecords(existing, p));
-
                         updated = true;
-
                     } else {
-
                         patientDatabase.push(p);
-
                         patientMap.set(cCode, p);
-
                         updated = true;
-
                     }
 
                 });

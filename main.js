@@ -1102,13 +1102,8 @@ function initMainApp() {
 
         } else if (action === 'eliminar') {
 
-            if (confirm(`¿Está seguro de eliminar el registro del paciente con código ${cleanCod}?`)) {
-
-                deletePatient(cleanCod);
-
-                if (typeof showToast === 'function') showToast("Paciente eliminado con éxito.", "success");
-
-            }
+            if (typeof showToast === 'function') showToast("Modo solo lectura activo: edición/borrado protegidos en :8010.", "warning");
+            else alert("Modo solo lectura activo: edición/borrado protegidos en :8010.");
 
         } else if (action === 'solicitar_correccion') {
 
@@ -1224,6 +1219,7 @@ function initMainApp() {
 
 
 
+    window.autoRefrescarTablaSoberana = autoRefrescarTablaSoberana;
     async function autoRefrescarTablaSoberana() {
 
         if (n8nPollingFailures >= MAX_N8N_FAILURES) return;
@@ -1266,15 +1262,16 @@ function initMainApp() {
                         let p = raw;
 
                         if (raw.datos_json && typeof raw.datos_json === 'string') {
-
                             try {
-
                                 const dj = JSON.parse(raw.datos_json);
-
                                 p = Object.assign({}, raw, dj);
-
                             } catch(e) {}
-
+                        }
+                        if (p.payload && typeof p.payload === 'string' && p.payload.trim().startsWith('{')) {
+                            try {
+                                const pj = JSON.parse(p.payload);
+                                p = Object.assign({}, pj, p);
+                            } catch(e) {}
                         }
 
                         const cod = (p.codAtencion || p.cod_atencion || p.codigo || '').trim().toUpperCase();
@@ -1293,12 +1290,9 @@ function initMainApp() {
 
                             const n8nNom = String(p.paciente || p.nombres || p.apellidos || '').trim();
 
-                            if ((esProvisional && n8nNom && !n8nNom.toUpperCase().includes('POR IDENTIFICAR')) || (p.diagnostico && p.diagnostico !== actual.diagnostico)) {
-
+                            if ((esProvisional && n8nNom && !n8nNom.toUpperCase().includes('POR IDENTIFICAR')) || (p.diagnostico && p.diagnostico !== actual.diagnostico) || (!actual.especimen && p.especimen) || (!actual.fecRecepcion && p.fecRecepcion) || (!actual.dni && p.dni)) {
                                 Object.assign(actual, p);
-
                                 hayNovedades = true;
-
                             }
 
                         } else {

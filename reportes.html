@@ -40116,7 +40116,9 @@ window.cortanaFiltrar = function(tipo) {
     if (mode === 'pdf') {
       try {
         localStorage.setItem('currentPrintReport', JSON.stringify(r));
-        window.open('imprimir.html?cod=' + encodeURIComponent(cod), '_blank');
+        if (typeof window.handleAction === 'function') { window.handleAction('descargar_pdf', cod); }
+        else if (typeof window.openPrintWindow === 'function') { window.openPrintWindow(cod, true); }
+        else { window.open('imprimir.html?autoDownload=true&codAtencion=' + encodeURIComponent(cod), '_blank'); }
       } catch (_) {}
       return;
     }
@@ -40246,6 +40248,8 @@ window.cortanaFiltrar = function(tipo) {
           return;
         }
         localStorage.setItem('jc_api_token', res.body.token);
+        try { sessionStorage.setItem('reportes_api_token', res.body.token); } catch(_e){}
+        if (typeof window.autoRefrescarTablaSoberana === 'function') { try { window.autoRefrescarTablaSoberana(); } catch(_e){} }
         bar.remove();
         loadFromApi(tb, apiUrl, provider);
       }).catch(function () {
