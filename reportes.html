@@ -123,13 +123,7 @@ function parseAtencionSortKey(cod) {
 
 
 
-    if (yr === 26 && num > 2000) num = 0;
-
-
-
-
-
-    return yr * 10000000000 + serviceWeight * 10000000 + num * 100 + sub;
+return yr * 10000000000 + serviceWeight * 10000000 + num * 100 + sub;
 
 
 
@@ -1086,8 +1080,7 @@ function parseAtencionSortKey(cod) {
 
 
 
-            if (currentUser && currentUser.usuario === 'admin') { try { localStorage.removeItem('currentUser'); } catch(e) {} currentUser = null; }
-            if (!currentUser) {
+if (!currentUser) {
 
 
 
@@ -2619,13 +2612,7 @@ function parseAtencionSortKey(cod) {
 
 
 
-    <!-- Activo cuando body tiene la clase .role-urology (inyectada en main.js?v=20261106_v1252_macro_live -->
-
-
-
-
-
-    <style id="urology-theme-styles">
+    <!-- Activo cuando body tiene la clase .role-urology (inyectada en main.js?v=20261222_fix10"urology-theme-styles">
 
 
 
@@ -27574,6 +27561,7 @@ html body .report-editor-container {
 
 
               try {
+                  var _directGen = (window.__tableRenderGen = (window.__tableRenderGen || 0) + 1);
                   /* KRYPTON_UNBLOCK_MERGE */
 
                   var pts = (Array.isArray(window.patientDatabase) && window.patientDatabase.length > 0)
@@ -27812,7 +27800,7 @@ html body .report-editor-container {
                       displaySet.forEach(function(item, idx) {
 
 
-                          var cod = String(item.codAtencion || item.cod_atencion || item.codigo || item.id || '---').trim();
+                          var cod = String(item.codAtencion || item.cod_atencion || item.codigo_atencion || item.codigo_biopsia || item.codigo || item.id || '---').trim().replace(/\s*-\s*/g, '-');
 
 
                           var dni = (item.dni && String(item.dni).trim() !== '' && String(item.dni).trim() !== '0' && String(item.dni).trim() !== '---') ? String(item.dni).trim() : '---';
@@ -27878,7 +27866,7 @@ html body .report-editor-container {
 
 
 
-                          html += '<tr>' +
+                          html += '<tr data-cod="\' + cod + \'">' +
 
 
                               '<td style="text-align:center;">' + (idx + 1) + '</td>' +
@@ -27926,16 +27914,16 @@ html body .report-editor-container {
                                   '<div class="action-hybrid-wrapper" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;">' +
 
 
-                                      '<button type="button" class="action-btn edit-btn" onclick="window.handleAction ? window.handleAction(\'editar\',\'' + cod + '\') : (window.openReportEditor ? window.openReportEditor(\'' + cod + '\') : null)" title="Modificar / Llenar Informe" style="background:#2563eb;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-pencil" style="pointer-events:none;"></i></button>' +
+                                      '<button type="button" class="action-btn edit-btn" data-cod="\' + cod + \'" data-action="editar" onclick="window.handleAction ? window.handleAction(\'editar\',\'' + cod + '\') : (window.openReportEditor ? window.openReportEditor(\'' + cod + '\') : null)" title="Modificar / Llenar Informe" style="background:#2563eb;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-pencil" style="pointer-events:none;"></i></button>' +
 
 
-                                      '<button type="button" class="action-btn preview-pdf-btn" onclick="window.handleAction ? window.handleAction(\'pdf\',\'' + cod + '\') : (window.openPrintWindow ? window.openPrintWindow(\'' + cod + '\', false) : window.open(\'imprimir.html?codAtencion=\' + encodeURIComponent(\'' + cod + '\'), \'_blank\'))" title="Ver Informe PDF" style="background:#059669;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-eye" style="pointer-events:none;"></i></button>' +
+                                      '<button type="button" class="action-btn preview-pdf-btn" data-cod="\' + cod + \'" data-action="pdf" onclick="window.handleAction ? window.handleAction(\'pdf\',\'' + cod + '\') : (window.openPrintWindow ? window.openPrintWindow(\'' + cod + '\', false) : window.open(\'imprimir.html?codAtencion=\' + encodeURIComponent(\'' + cod + '\'), \'_blank\'))" title="Ver Informe PDF" style="background:#059669;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-eye" style="pointer-events:none;"></i></button>' +
 
 
-                                      '<button type="button" class="action-btn download-pdf-btn" onclick="window.handleAction ? window.handleAction(\'descargar_pdf\',\'' + cod + '\') : (window.descargarPdfDirecto ? window.descargarPdfDirecto(\'' + cod + '\') : window.open(\'imprimir.html?autoDownload=true&codAtencion=\' + encodeURIComponent(\'' + cod + '\'), \'_blank\'))" title="Descargar PDF Oficial" style="background:#0284c7;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-download" style="pointer-events:none;"></i></button>' +
+                                      '<button type="button" class="action-btn download-pdf-btn" data-cod="\' + cod + \'" data-action="descargar_pdf" onclick="window.handleAction ? window.handleAction(\'descargar_pdf\',\'' + cod + '\') : (window.descargarPdfDirecto ? window.descargarPdfDirecto(\'' + cod + '\') : window.open(\'imprimir.html?autoDownload=true&codAtencion=\' + encodeURIComponent(\'' + cod + '\'), \'_blank\'))" title="Descargar PDF Oficial" style="background:#0284c7;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-download" style="pointer-events:none;"></i></button>' +
 
 
-                                      '<button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm(\'¿Está seguro de eliminar el registro ' + cod + '? Esta acción no se puede deshacer.\')) { window.handleAction && window.handleAction(\'eliminar\', \'' + cod + '\'); }" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-trash" style="pointer-events:none;"></i></button>' + '<button type="button" class="action-btn kebab-btn" onclick="window.toggleActionMenu ? window.toggleActionMenu(event,\'' + cod + '\') : null" title="Más opciones" style="background:#334155;color:#fff;border:none;min-height:28px;width:28px;padding:0;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-ellipsis-vertical" style="pointer-events:none;"></i></button>' +
+                                      '<button type="button" class="action-btn delete-row-btn" data-cod="\' + cod + \'" data-action="eliminar" onclick="event.stopPropagation(); if (confirm(\'¿Está seguro de eliminar el registro ' + cod + '? Esta acción no se puede deshacer.\')) { window.handleAction && window.handleAction(\'eliminar\', \'' + cod + '\'); }" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-trash" style="pointer-events:none;"></i></button>' + '<button type="button" class="action-btn kebab-btn" onclick="window.toggleActionMenu ? window.toggleActionMenu(event,\'' + cod + '\') : null" title="Más opciones" style="background:#334155;color:#fff;border:none;min-height:28px;width:28px;padding:0;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-ellipsis-vertical" style="pointer-events:none;"></i></button>' +
 
 
                                   '</div>' +
@@ -27950,7 +27938,7 @@ html body .report-editor-container {
                       });
 
 
-                      tbody.innerHTML = html;
+                      if (window.__tableRenderGen === _directGen && tbody.dataset.renderedBy !== 'ui_tables') { tbody.innerHTML = html; tbody.dataset.renderedBy = 'renderTableDirecto'; tbody.dataset.renderGen = String(_directGen); }
 
 
                       var info = document.getElementById('patientsTableInfo');
@@ -28284,22 +28272,16 @@ html body .report-editor-container {
 
 
 
-    <script src="script.js?v=20261217_1630" defer></script>
+    <script src="script.js?v=20261222_fix10" defer></script>
 
     <!-- Script de Lógica del Listado -->
-    <script type="module" src="main.js?v=20261217_1630"></script>
+    <script type="module" src="main.js?v=20261222_fix10"></script>
 
 
 
 
 
-    <!-- NOTA: mobile_report_reader.js?v=20261108_elite_soberano ya está importado dentro de main.js?v=20261106_v1252_macro_live — no duplicar como módulo externo -->
-
-
-
-
-
-    <script src="help_guide.js?v=20261108_elite_soberano" defer></script>
+    <!-- NOTA: mobile_report_reader.js?v=20261108_elite_soberano ya está importado dentro de main.js?v=20261222_fix10"help_guide.js?v=20261108_elite_soberano" defer></script>
 
 
 

@@ -11822,16 +11822,21 @@ export function obtenerPacientes(options = {}) {
 
                     }
 
+                    const _normCod = (v) => String(v || '').trim().replace(/\s*-\s*/g, '-');
+                    const _normFec = (v) => String(v || '').trim().replace(/\s*([-/])\s*/g, '$1');
+                    const _rawCod = _normCod(p.codAtencion || p.cod_atencion || p.codigo_atencion || p.codigo_biopsia || p.codigo);
+                    if (_rawCod) { p.codAtencion = _rawCod; p.cod_atencion = _rawCod; }
                     const cCode = cleanCodeFunc(p.codAtencion || p.cod_atencion);
-
                     if (!cCode) return;
-
                     const existing = patientMap.get(cCode);
-
-                    if (!p.codAtencion && p.cod_atencion) p.codAtencion = p.cod_atencion;
+                    if (!p.paciente) p.paciente = p.paciente_nombre || p.nombre_paciente || p.nombre || (((p.apellidos || '') + ' ' + (p.nombres || '')).trim());
                     if (!p.especimen && p.muestra) p.especimen = p.muestra;
-                    if (!p.medSolicitante && p.medico) p.medSolicitante = p.medico;
-                    if (!p.fecRecepcion && p.fecha_recepcion) p.fecRecepcion = p.fecha_recepcion;
+                    if (!p.medSolicitante) p.medSolicitante = p.med_solicitante || p.medico_solicitante || p.medico || p.doctor || '';
+                    const _fRec = _normFec(p.fecRecepcion || p.fecha_recepcion || p.fecha_ingreso || p.fechaIngreso || p.fec_registro || p.fecRegistro);
+                    if (_fRec) { p.fecRecepcion = _fRec; p.fecha_recepcion = _fRec; }
+                    const _fEnt = _normFec(p.fecEntrega || p.fec_entrega || p.fecha_entrega || p.fecha_informe || p.fechaInforme);
+                    if (_fEnt) { p.fecEntrega = _fEnt; p.fec_entrega = _fEnt; }
+                    if (!p.servicio) p.servicio = p.service || (p.codAtencion.includes('C-') ? 'C' : (p.codAtencion.includes('I-') ? 'I' : (p.codAtencion.includes('Q-') ? 'Q' : '')));
                     if (existing) {
                         Object.assign(existing, safeMergePatientRecords(existing, p));
                         updated = true;
@@ -11853,6 +11858,8 @@ export function obtenerPacientes(options = {}) {
     } catch(e) {}
 
                     safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(patientDatabase));
+
+                    if (typeof window !== 'undefined') window.__tableRenderGen = (window.__tableRenderGen || 0) + 1;
 
                     if (typeof window.refreshPatientTable === 'function') {
 

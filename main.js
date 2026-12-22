@@ -16,9 +16,9 @@ if (typeof window !== 'undefined' && !window._colmenaListenersInitialized) {
 
 
 
-import { initLocalDatabases, patientDatabase, loadDoctorsData, doctorsDatabase, categoriesDatabase, templatesDatabase, sortPatientArray, triggerAutomaticBackup, syncPatientsFromSupabase, syncTemplatesFromSupabase, syncCategoriesFromSupabase, subscribePatientsRealtime, savePatient, deletePatient, updateSyncStatusUI, fetchFullPatientDetails, fetchDeltaUpdates, processSyncQueue, uploadAllLocalReportsToSupabase, normalizeSexo, saveSurgicalCaseToLRU, getSurgicalCaseFromLRU, getRecentSurgicalCasesLRU, syncEngine } from './db_service.js?v=20261217_1630';
+import { initLocalDatabases, patientDatabase, loadDoctorsData, doctorsDatabase, categoriesDatabase, templatesDatabase, sortPatientArray, triggerAutomaticBackup, syncPatientsFromSupabase, syncTemplatesFromSupabase, syncCategoriesFromSupabase, subscribePatientsRealtime, savePatient, deletePatient, updateSyncStatusUI, fetchFullPatientDetails, fetchDeltaUpdates, processSyncQueue, uploadAllLocalReportsToSupabase, normalizeSexo, saveSurgicalCaseToLRU, getSurgicalCaseFromLRU, getRecentSurgicalCasesLRU, syncEngine } from './db_service.js?v=20261222_fix10';
 
-import { initTableUI, renderTable, applyFilters, setCurrentService } from './ui_tables.js?v=20261217_1630';
+import { initTableUI, renderTable, applyFilters, setCurrentService } from './ui_tables.js?v=20261222_fix10';
 
 import { initModalListeners, openModal, closeModal } from './ui_editor.js?v=20261105_v674';
 
@@ -540,8 +540,9 @@ function initMainApp() {
 
         var tbody = document.getElementById('tableBody');
 
-        if (window.__localMergeReady === true && tbody && tbody.children.length === 0 && pts.length > 0) {
+        if (window.__localMergeReady === true && tbody && tbody.children.length === 0 && pts.length > 0 && !tbody.dataset.renderedBy) {
 
+            var _gen = (window.__tableRenderGen = (window.__tableRenderGen || 0) + 1);
             var html = '';
 
             var displaySet = pts.slice(0);
@@ -567,9 +568,6 @@ function initMainApp() {
                     var n = parseInt(m[2], 10);
 
                     var sub = m[3] ? m[3].charCodeAt(0) - 64 : 0;
-
-                    if (y === 26 && n > 2000) n = 0;
-
                     return y * 10000000000 + sW * 10000000 + n * 100 + sub;
 
                 }
@@ -704,11 +702,9 @@ function initMainApp() {
 
                         '<div class="action-hybrid-wrapper" style="display:inline-flex;gap:4px;">' +
 
-                            '<button type="button" class="action-btn edit-btn" onclick="window.handleAction(\'editar\',\'' + cod + '\')" title="Modificar"><i class="fa-solid fa-pencil"></i></button>' +
-
-                            '<button type="button" class="action-btn preview-pdf-btn" onclick="window.handleAction(\'pdf\',\'' + cod + '\')" title="Ver PDF"><i class="fa-solid fa-eye"></i></button>' +
-
-                            '<button type="button" class="action-btn download-pdf-btn" onclick="window.handleAction(\'descargar_pdf\',\'' + cod + '\')" title="Descargar PDF"><i class="fa-solid fa-download"></i></button>' +
+                            '<button type="button" class="action-btn edit-btn" data-cod="' + cod + '" data-action="editar|pdf|descargar_pdf" onclick="window.handleAction(\'editar\',\'' + cod + '\', event)" title="Modificar"><i class="fa-solid fa-pencil"></i></button>' +
+                            '<button type="button" class="action-btn preview-pdf-btn" data-cod="' + cod + '" data-action="editar|pdf|descargar_pdf" onclick="window.handleAction(\'pdf\',\'' + cod + '\', event)" title="Ver PDF"><i class="fa-solid fa-eye"></i></button>' +
+                            '<button type="button" class="action-btn download-pdf-btn" data-cod="' + cod + '" data-action="editar|pdf|descargar_pdf" onclick="window.handleAction(\'descargar_pdf\',\'' + cod + '\', event)" title="Descargar PDF"><i class="fa-solid fa-download"></i></button>' +
 
                         '</div>' +
 
@@ -718,7 +714,11 @@ function initMainApp() {
 
             });
 
-            tbody.innerHTML = html;
+            if (window.__tableRenderGen === _gen && !tbody.dataset.renderedBy) {
+                tbody.dataset.renderedBy = 'main_bootstrap';
+                tbody.dataset.renderGen = String(_gen);
+                tbody.innerHTML = html;
+            }
 
             var info = document.getElementById('patientsTableInfo');
 
@@ -788,7 +788,11 @@ function initMainApp() {
 
 
 
-    window.handleAction = (action, codAtencion) => {
+    window.handleAction = (action, codAtencion, evt) => {
+
+        if (evt && typeof evt.stopPropagation === 'function') {
+            evt.stopPropagation();
+        }
 
         if (!codAtencion || codAtencion === '---') {
 

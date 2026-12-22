@@ -56,8 +56,6 @@ function parseAtencionSortKey(cod) {
 
     const sub = m[3] ? m[3].charCodeAt(0) - 64 : 0;
 
-    if (yr === 26 && n > 2000) n = 0;
-
     return yr * 10000000000 + serviceWeight * 10000000 + n * 100 + sub;
 
   }
@@ -1179,6 +1177,8 @@ window.toggleActionMenu = function(event, codAtencion) {
 
 
 export function renderTable(data = patientDatabase) {
+    window.__tableRenderGen = (window.__tableRenderGen || 0) + 1;
+    const _renderGen = window.__tableRenderGen;
     if (typeof window !== 'undefined' && window.__localMergeReady !== true) return;
 
     const wrapper = document.querySelector('.table-responsive-wrapper');
@@ -2057,7 +2057,7 @@ export function renderTable(data = patientDatabase) {
 
                     <!-- Botón 1: Llenar / Modificar Informe -->
 
-                    <button type="button" class="action-btn edit-btn" onclick="window.handleAction ? window.handleAction('editar', '${safeCod}') : (window.openReportEditor ? window.openReportEditor('${safeCod}') : null)" data-action="editar" data-cod="${safeCod}" title="Llenar / Modificar Informe" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn edit-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('editar', '${safeCod}') : (window.openReportEditor ? window.openReportEditor('${safeCod}') : null)" data-action="editar" data-cod="${safeCod}" title="Llenar / Modificar Informe" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
 
                         <i class="fa-solid fa-pencil" style="pointer-events: none;"></i>
 
@@ -2065,7 +2065,7 @@ export function renderTable(data = patientDatabase) {
 
                     <!-- Botón 2: Ver / Previsualizar PDF -->
 
-                    <button type="button" class="action-btn preview-pdf-btn" onclick="window.handleAction ? window.handleAction('pdf', '${safeCod}') : (window.openPrintWindow ? window.openPrintWindow('${safeCod}') : null)" data-action="pdf" data-cod="${safeCod}" title="Ver Informe PDF Oficial" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn preview-pdf-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('pdf', '${safeCod}') : (window.openPrintWindow ? window.openPrintWindow('${safeCod}') : null)" data-action="pdf" data-cod="${safeCod}" title="Ver Informe PDF Oficial" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
 
                         <i class="fa-solid fa-eye" style="pointer-events: none;"></i>
 
@@ -2073,7 +2073,7 @@ export function renderTable(data = patientDatabase) {
 
                     <!-- Botón 3: Descargar PDF Directo -->
 
-                    <button type="button" class="action-btn download-pdf-btn" onclick="window.handleAction ? window.handleAction('descargar_pdf', '${safeCod}') : (window.descargarPdfDirecto ? window.descargarPdfDirecto('${safeCod}') : null)" data-action="descargar_pdf" data-cod="${safeCod}" title="Descargar PDF Oficial Directo (1 Clic)" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn download-pdf-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('descargar_pdf', '${safeCod}') : (window.descargarPdfDirecto ? window.descargarPdfDirecto('${safeCod}') : null)" data-action="descargar_pdf" data-cod="${safeCod}" title="Descargar PDF Oficial Directo (1 Clic)" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
 
                         <i class="fa-solid fa-download" style="pointer-events: none;"></i>
 
@@ -2081,7 +2081,7 @@ export function renderTable(data = patientDatabase) {
 
                     <!-- Botón 3.2: Eliminar Registro con Confirmación -->
 
-                    <button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm('¿Está seguro de eliminar el registro ${safeCod}? Esta acción no se puede deshacer.')) { window.handleAction ? window.handleAction('eliminar', '${safeCod}') : null; }" data-cod="${safeCod}" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;">
+                    <button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm('¿Está seguro de eliminar el registro ${safeCod}? Esta acción no se puede deshacer.')) { window.handleAction ? window.handleAction('eliminar', '${safeCod}') : null; }" data-action="eliminar" data-cod="${safeCod}" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;">
 
                         <i class="fa-solid fa-trash" style="pointer-events: none;"></i>
 
@@ -2089,7 +2089,7 @@ export function renderTable(data = patientDatabase) {
 
                     <!-- Botón 3.5: Ver Lote Correlativo (±5) -->
 
-                    <button type="button" class="action-btn correlative-btn" onclick="event.stopPropagation(); window.showCorrelativeWindow && window.showCorrelativeWindow('${safeCod}')" data-cod="${safeCod}" title="Ver Lote Correlativo de Sesión (5 antes y 5 después)">
+                    <button type="button" class="action-btn correlative-btn" onclick="event.stopPropagation(); window.showCorrelativeWindow && window.showCorrelativeWindow('${safeCod}')" data-action="correlativo" data-cod="${safeCod}" title="Ver Lote Correlativo de Sesión (5 antes y 5 después)">
 
                         <i class="fa-solid fa-layer-group" style="color: #10b981; pointer-events: none;"></i>
 
@@ -2097,7 +2097,7 @@ export function renderTable(data = patientDatabase) {
 
                     <!-- Botón 4: Kebab Dropdown (Más opciones) -->
 
-                    <button type="button" class="action-btn kebab-btn" onclick="window.toggleActionMenu ? window.toggleActionMenu(event, '${safeCod}') : null" title="Más opciones (WhatsApp, Imprimir, Ficha)">
+                    <button type="button" class="action-btn kebab-btn" onclick="event.stopPropagation(); window.toggleActionMenu ? window.toggleActionMenu(event, '${safeCod}') : null" data-action="menu" title="Más opciones (WhatsApp, Imprimir, Ficha)">
 
                         <i class="fa-solid fa-ellipsis-vertical" style="pointer-events: none;"></i>
 
@@ -2245,13 +2245,13 @@ export function renderTable(data = patientDatabase) {
 
             <td class="col-index" data-label="#" style="text-align: center;">${index + 1}</td>
 
-            <td class="col-code" data-label="CÓDIGO" style="text-align: center;">${renderCodeBadge(item.codAtencion || item.cod_atencion)}</td>
+            <td class="col-code" data-label="CÓDIGO" style="text-align: center;">${renderCodeBadge(String(item.codAtencion || item.cod_atencion || item.codigo_atencion || item.codigo_biopsia || item.codigo || '').trim().replace(/\s*-\s*/g, '-'))}</td>
 
             <td class="col-dni" data-label="DNI" style="text-align: center;"><span class="dni-chip">${safeDni}</span></td>
 
             <td class="col-doctor" data-label="MÉDICO">${safeDoctor}<br><span class="table-clinica-subtext" style="display: block; margin-top: 2px;">${safeClinica}</span></td>
 
-            <td class="col-patient" data-label="PACIENTE" onclick="if(window.innerWidth > 768){ if(window.openPrintWindow){ window.openPrintWindow('${safeCod}', false); } else if(window.handleAction){ window.handleAction('pdf', '${safeCod}'); } } else { if(window.openMobileReportReader){ window.openMobileReportReader('${safeCod}'); } }" style="cursor: pointer;" title="Ver informe de ${safePaciente}">
+            <td class="col-patient" data-label="PACIENTE" onclick="event.stopPropagation(); if(window.innerWidth > 768){ if(window.openPrintWindow){ window.openPrintWindow('${safeCod}', false); } else if(window.handleAction){ window.handleAction('pdf', '${safeCod}', event); } } else { if(window.openMobileReportReader){ window.openMobileReportReader('${safeCod}'); } }" style="cursor: pointer;" title="Ver informe de ${safePaciente}">
 
                 <div class="patient-cell-wrapper">
 
@@ -2271,7 +2271,7 @@ export function renderTable(data = patientDatabase) {
 
             <td class="col-date col-date-reception" data-label="RECEPCIÓN" style="text-align: center; white-space: nowrap;">
 
-                <span class="date-chip date-reception">${formatTableDate(item.fechaIngreso || item.fecha_ingreso || item.fecRegistro || item.fec_registro || "")}</span>
+                <span class="date-chip date-reception">${formatTableDate(String(item.fecRecepcion || item.fecha_recepcion || item.fecha_ingreso || item.fechaIngreso || item.fec_registro || item.fecRegistro || "").trim().replace(/\s*([-/])\s*/g, "$1"))}</span>
 
             </td>
 
@@ -2281,7 +2281,7 @@ export function renderTable(data = patientDatabase) {
 
                     <span class="sla-dot ${dotClass}" style="background-color: ${dotBgColor} !important; box-shadow: 0 0 8px ${dotBgColor} !important;"></span>
 
-                    <span class="sla-delivery-date">${formatTableDate(item.fecEntrega || item.fec_entrega || item.fecha_entrega || item.fechaInforme || item.fecha_informe || '')}</span>
+                    <span class="sla-delivery-date">${formatTableDate(String(item.fecEntrega || item.fec_entrega || item.fecha_entrega || item.fecha_informe || item.fechaInforme || "").trim().replace(/\s*([-/])\s*/g, "$1"))}</span>
 
                 </div>
 
@@ -2296,12 +2296,11 @@ export function renderTable(data = patientDatabase) {
         `;
 
         if (window.activeCorrelativeWindow && cleanCodeFunc(rawCodeVal) === cleanCodeFunc(window.activeCorrelativeWindow.targetCode)) {
-
             row.style.outline = '2px solid #10b981';
-
             row.style.background = 'rgba(16, 185, 129, 0.12)';
-
         }
+
+        row.dataset.cod = safeCod;
 
         return row;
 
