@@ -40123,16 +40123,22 @@ window.cortanaFiltrar = function(tipo) {
       var ent = r.fecha_entrega || r.fechaEntrega || r.entrega || r.fecha_salida || r.updated_at || r.updatedAt || '---';
       if (typeof rec === 'string' && rec.length > 10) rec = rec.slice(0, 10);
       if (typeof ent === 'string' && ent.length > 10) ent = ent.slice(0, 10);
+      var safeCod = esc(cod);
       html += '<tr>'
         + '<td>' + (i + 1) + '</td>'
-        + '<td>' + esc(cod) + '</td>'
+        + '<td><span class="code-badge-cassette">' + safeCod + '</span></td>'
         + '<td>' + esc(dni) + '</td>'
-        + '<td>' + esc(med) + '</td>'
-        + '<td>' + esc(pac) + '</td>'
+        + '<td><div style="font-weight:600;color:#f8fafc;">' + esc(med) + '</div><div style="font-size:11px;color:#22d3ee;">' + esc(r.clinica || r.sede || r.empresa || '') + '</div></td>'
+        + '<td><div style="font-weight:600;color:#f8fafc;">' + esc(pac) + '</div></td>'
         + '<td>' + esc(esp) + '</td>'
-        + '<td>' + esc(rec) + '</td>'
-        + '<td>' + esc(ent) + '</td>'
-        + '<td><span style="opacity:.75;font-size:11px;">Local</span></td>'
+        + '<td><span style="display:inline-block;padding:2px 8px;border-radius:10px;background:#1e293b;font-size:12px;">' + esc(rec) + '</span></td>'
+        + '<td><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>' + esc(ent) + '</span></td>'
+        + '<td><div style="display:flex;gap:4px;">'
+        + '<button type="button" class="action-btn btn-edit" title="Editar" onclick="if(window.handleAction)window.handleAction(\'edit\',\'' + safeCod + '\')" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">✎</button>'
+        + '<button type="button" class="action-btn btn-view" title="Ver" onclick="if(window.handleAction)window.handleAction(\'view\',\'' + safeCod + '\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">👁</button>'
+        + '<button type="button" class="action-btn btn-pdf" title="PDF" onclick="if(window.handleAction)window.handleAction(\'pdf\',\'' + safeCod + '\')" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">⬇</button>'
+        + '<button type="button" class="action-btn btn-del" title="Eliminar" onclick="if(window.handleAction)window.handleAction(\'delete\',\'' + safeCod + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">🗑</button>'
+        + '</div></td>'
         + '</tr>';
     }
     tb.innerHTML = html;
