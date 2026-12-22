@@ -26860,7 +26860,9 @@ html body .report-editor-container {
 
 
 
-                            <i class="fa-solid fa-file-code" style="color: #059669;"></i> Generar Archivo Maestro (real_local_db_backup.js?v=20261219_clean''; }">
+                            <i class="fa-solid fa-file-code" style="color: #059669;"></i> Generar Archivo Maestro</strong>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;">
 
 
 
@@ -27449,12 +27451,21 @@ html body .report-editor-container {
 
 
         window.reallocal_dbBackup = window.REAL_local_db_BACKUP;
-
-
-
-
-
-    }</script>
+        if (!Array.isArray(window.REAL_SUPABASE_PATIENTS)) window.REAL_SUPABASE_PATIENTS = window.REAL_local_db_BACKUP;
+    }
+    (function(){
+        var _src = (Array.isArray(window.REAL_SUPABASE_PATIENTS) && window.REAL_SUPABASE_PATIENTS.length) ? window.REAL_SUPABASE_PATIENTS
+            : ((Array.isArray(window.REAL_local_db_PATIENTS) && window.REAL_local_db_PATIENTS.length) ? window.REAL_local_db_PATIENTS
+            : ((Array.isArray(window.REAL_local_db_BACKUP) && window.REAL_local_db_BACKUP.length) ? window.REAL_local_db_BACKUP : null));
+        if (_src) {
+            window.REAL_SUPABASE_PATIENTS = _src;
+            window.REAL_local_db_PATIENTS = _src;
+            window.REAL_local_db_BACKUP = _src;
+            window.reallocal_dbBackup = _src;
+            if (!Array.isArray(window.patientDatabase) || !window.patientDatabase.length) window.patientDatabase = _src;
+        }
+    })();
+</script>
 
 
 
@@ -28259,7 +28270,7 @@ html body .report-editor-container {
         };
       }
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/@local_db/local_db-js@2"></script>
+    <!-- @local_db/local_db-js@2 retirado (inexistente en jsdelivr, ERR_NAME_NOT_RESOLVED) -->
     <!-- Configuración de local_db -->
     <script src="local_db_config.js?v=20261123_live"></script>
 
@@ -38725,7 +38736,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-            <i class="fa-brands fa-android" style="color:#10b981;"></i>
+            <i class="fa-solid fa-mobile-screen-button" style="color:#10b981;"></i>
 
 
 
@@ -38809,7 +38820,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-            if (e.target.closest('textarea, select, .editor-rich-textarea, .cropper-ui-container, .custom-datalist-dropdown, [contenteditable="true" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"]')) {
+            if (e.target.closest('textarea, select, .editor-rich-textarea, .cropper-ui-container, .custom-datalist-dropdown, [contenteditable="true"]')) {
 
 
 
@@ -40082,11 +40093,7 @@ window.cortanaFiltrar = function(tipo) {
 })();
 
 /* AUTO_HYDRATE_V4 */
-(function(){function escBr(s){return String(s==null?"":s).trim().replace(/
-
-|
-|
-/g,"<br>");}function paint(id,val){var el=document.getElementById(id);if(!el)return false;var txt=String(val==null?"":val).trim();if(!txt)return false;if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=txt;}else{el.innerHTML=escBr(txt);}el.dispatchEvent(new Event("input",{bubbles:true}));return true;}var MACRO_IDS=["re_macroDesc","re_macroDesc_full","re_catMacro","re_catMacro_full"];var MICRO_IDS=["re_microDesc","re_microDesc_full","re_catMicro","re_catMicro_full"];var DIAG_IDS=["re_diagnostico","re_diagnostico_full","re_catDiag","re_catDiag_full"];window.__hydrateV4=function(item){if(!item)return;var mac=item.macro_desc||item.macro||"";var mic=item.micro_desc||item.micro||"";var dia=item.diagnostico||item.diagFinal||item.diag||"";window.__HYDRATE_DEBUG={cod:item.cod_atencion||item.codigo||"",macLen:mac.length,micLen:mic.length,diaLen:dia.length,at:Date.now()};MACRO_IDS.forEach(function(id){paint(id,mac);});MICRO_IDS.forEach(function(id){paint(id,mic);});DIAG_IDS.forEach(function(id){paint(id,dia);});};setInterval(function(){var inp=document.getElementById("re_codAtencion");var cod=inp?inp.value.trim().toUpperCase():"";if(!cod)return;var src=window.REAL_local_db_BACKUP||window.real_local_db_backup||[];if(!Array.isArray(src))return;var it=src.find(function(x){return [x.cod_atencion,x.codigo,x.cod].some(function(v){return v&&String(v).trim().toUpperCase()===cod;});});if(!it)return;var needM=MACRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});var needI=MICRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});if((needM&&it.macro_desc)||(needI&&it.micro_desc)){window.__hydrateV4(it);}},600);})();
+(function(){function escBr(s){return String(s==null?"":s).trim().replace(/\r?\n|\r/g,"<br>");}function paint(id,val){var el=document.getElementById(id);if(!el)return false;var txt=String(val==null?"":val).trim();if(!txt)return false;if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=txt;}else{el.innerHTML=escBr(txt);}el.dispatchEvent(new Event("input",{bubbles:true}));return true;}var MACRO_IDS=["re_macroDesc","re_macroDesc_full","re_catMacro","re_catMacro_full"];var MICRO_IDS=["re_microDesc","re_microDesc_full","re_catMicro","re_catMicro_full"];var DIAG_IDS=["re_diagnostico","re_diagnostico_full","re_catDiag","re_catDiag_full"];window.__hydrateV4=function(item){if(!item)return;var mac=item.macro_desc||item.macro||"";var mic=item.micro_desc||item.micro||"";var dia=item.diagnostico||item.diagFinal||item.diag||"";window.__HYDRATE_DEBUG={cod:item.cod_atencion||item.codigo||"",macLen:mac.length,micLen:mic.length,diaLen:dia.length,at:Date.now()};MACRO_IDS.forEach(function(id){paint(id,mac);});MICRO_IDS.forEach(function(id){paint(id,mic);});DIAG_IDS.forEach(function(id){paint(id,dia);});};setInterval(function(){var inp=document.getElementById("re_codAtencion");var cod=inp?inp.value.trim().toUpperCase():"";if(!cod)return;var src=window.REAL_local_db_BACKUP||window.real_local_db_backup||[];if(!Array.isArray(src))return;var it=src.find(function(x){return [x.cod_atencion,x.codigo,x.cod].some(function(v){return v&&String(v).trim().toUpperCase()===cod;});});if(!it)return;var needM=MACRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});var needI=MICRO_IDS.some(function(id){var e=document.getElementById(id);return e&&!e.innerText.trim();});if((needM&&it.macro_desc)||(needI&&it.micro_desc)){window.__hydrateV4(it);}},600);})();
 </script>
 
 <!-- BOTON ACTUALIZAR GITHUB (sin secretos) -->
