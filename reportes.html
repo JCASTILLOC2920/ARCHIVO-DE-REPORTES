@@ -40144,7 +40144,9 @@ window.cortanaFiltrar = function(tipo) {
       if (typeof raw.data_json === 'string' && raw.data_json) {
         try { r = Object.assign({}, raw, JSON.parse(raw.data_json)); } catch (_) {}
       }
-      if (r && r.payload && typeof r.payload === 'object') {
+      if (r && typeof r.payload === 'string' && r.payload) {
+        try { r = Object.assign({}, r, JSON.parse(r.payload)); } catch (_) {}
+      } else if (r && r.payload && typeof r.payload === 'object') {
         r = Object.assign({}, r, r.payload);
       }
       var cod = r.cod_atencion || r.codAtencion || r.codigo || r.code || raw.id || '---';
@@ -40154,6 +40156,12 @@ window.cortanaFiltrar = function(tipo) {
       var esp = r.especimen || r.muestra || r.estudio || r.organo || r.tipo_muestra || '---';
       var rec = r.fecha_ingreso || r.fechaIngreso || r.recepcion || r.fecha_recepcion || r.fecha || '---';
       var ent = r.fecha_entrega || r.fechaEntrega || r.entrega || r.fecha_salida || r.updated_at || r.updatedAt || '---';
+      if (typeof ent === 'number' || /^\d{12,14}$/.test(String(ent))) {
+        try { ent = new Date(Number(ent)).toLocaleDateString('es-PE'); } catch (_) {}
+      }
+      if (typeof rec === 'number' || /^\d{12,14}$/.test(String(rec))) {
+        try { rec = new Date(Number(rec)).toLocaleDateString('es-PE'); } catch (_) {}
+      }
       if (typeof rec === 'string' && rec.length > 10) rec = rec.slice(0, 10);
       if (typeof ent === 'string' && ent.length > 10) ent = ent.slice(0, 10);
       var safeCod = esc(cod);
