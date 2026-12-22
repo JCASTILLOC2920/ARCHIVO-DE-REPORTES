@@ -40137,6 +40137,18 @@ window.cortanaFiltrar = function(tipo) {
       + '<div id="jc-api-login-msg" style="margin-top:8px;font-size:12px;color:#f87171;"></div>'
       + '</form>';
     document.body.appendChild(bar);
+    var userInput = document.getElementById('jc-api-user');
+    if (userInput) {
+      userInput.addEventListener('input', function (ev) {
+        ev.stopImmediatePropagation();
+        var s = this.selectionStart, e = this.selectionEnd;
+        var low = this.value.toLowerCase();
+        if (this.value !== low) {
+          this.value = low;
+          try { this.setSelectionRange(s, e); } catch (_) {}
+        }
+      }, true);
+    }
     var toggleBtn = document.getElementById('jc-api-toggle-pass');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', function () {
