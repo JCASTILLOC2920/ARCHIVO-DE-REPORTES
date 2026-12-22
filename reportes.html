@@ -13805,7 +13805,7 @@ html body .report-editor-container {
 
 
 
-                    <img src="logo-jcpathlab.webp" alt="Logo" class="mobile-logo-img" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='logo-jcpathlab.png';">
+                    <img src="logo-jcpathlab.webp" alt="Logo" class="mobile-logo-img" decoding="async" onerror="this.onerror=null; this.src='logo-jcpathlab.png';">
 
 
 
@@ -34608,7 +34608,7 @@ class DualOCREngine {
             'http://localhost:5678/webhook/chat-cortana',
 
 
-            'http://127.0.0.1:8010/webhook/clasificar-orden',
+            (((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))?((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))+'/webhook/clasificar-orden':''),
 
 
             'http://192.168.100.250:5678/webhook/chat-cortana'
@@ -34764,7 +34764,7 @@ class DualOCREngine {
             'http://localhost:8010/webhook/analizar-orden-imagen',
 
 
-            'http://127.0.0.1:8010/webhook/analizar-orden-imagen'
+            (((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))?((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))+'/webhook/analizar-orden-imagen':'')
 
 
         ];
@@ -36810,7 +36810,7 @@ window.ejecutarGuardadoPacienteDirecto = function(e) {
             if (typeof fetch !== 'undefined') {
 
 
-                fetch('http://127.0.0.1:5678/webhook/guardar-paciente', {
+                ((u,o)=>u?fetch(u,o):Promise.resolve(new Response(null,{status:204})))(((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:5678':'')?((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:5678':'')+'/webhook/guardar-paciente':'', {
 
 
                     method: 'POST',

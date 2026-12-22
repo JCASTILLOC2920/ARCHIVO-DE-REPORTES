@@ -1236,8 +1236,8 @@ function initMainApp() {
 
             const _nHost = (typeof window !== 'undefined' && window.location && window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') ? window.location.hostname : '127.0.0.1';
 
-            const _uMain = (typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com/webhook/obtener-pacientes?limit=2000' : '/webhook/obtener-pacientes?limit=2000';
-            const res = await fetch(_uMain, {
+            const _uMB=((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''));const _uMain=_uMB?String(_uMB).replace(/\/+$/,'')+'/webhook/obtener-pacientes?limit=2000':'';
+            const res=_uMain?await fetch(_uMain, {
 
                 method: 'GET',
 
@@ -1245,7 +1245,7 @@ function initMainApp() {
 
                 signal: controller ? controller.signal : undefined
 
-            }).catch(() => null);
+            }).catch(() => null):null;
 
             if (timeoutId) clearTimeout(timeoutId);
 

@@ -1,6 +1,6 @@
 ﻿// sw.js - Service Worker MÃ©dico Ultra-Resiliente y Permisivo (Modo QuirÃ³fano)
 // VersiÃ³n MÃ©dico-QuirÃºrgica 655.1 Futuristic - Sintonizado por Goliath Omega-ArgÃ³n
-const CACHE_NAME = 'jcpathlab-informes-20261222_fix1';
+const CACHE_NAME = 'jcpathlab-v20261222_fix4';
 
 const STATIC_ASSETS = [
     './',

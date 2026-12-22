@@ -4007,7 +4007,7 @@
                     const tOut = setTimeout(() => ctrl.abort(), 12000);
                     const codInput = document.getElementById('re_codAtencion');
                     const codCaso = (codInput && codInput.value) ? codInput.value.trim() : '';
-                    const resp = await fetch('http://127.0.0.1:5678/api/procesar_macro_editorial', {
+                    const resp = await ((u,o)=>u?fetch(u,o):Promise.reject(new Error('API offline')))((((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))?((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))+'/api/procesar_macro_editorial':''), {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ image_base64: currentDataUrl, codigo_caso: codCaso }),

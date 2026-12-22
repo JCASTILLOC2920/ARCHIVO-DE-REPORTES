@@ -1,1 +1,1 @@
-window.API_BASE_URL = window.API_BASE_URL || "http://127.0.0.1:8010";
+window.API_BASE_URL = window.API_BASE_URL || ((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''));

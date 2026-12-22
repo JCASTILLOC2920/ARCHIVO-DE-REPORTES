@@ -11688,29 +11688,8 @@ if (typeof window !== 'undefined') {
 // ============================================================================
 
 if (typeof window !== 'undefined' && typeof window.SUPABASE_SOVEREIGN_MODE === 'undefined') { window.SUPABASE_SOVEREIGN_MODE = true; }
-export const N8N_SOVEREIGN_CONFIG = {
-
-    baseUrl: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : ''),
-
-    enabled: true, // Base de Datos Unica Soberana activa (FastAPI 8010 / tunel Cloudflare)
-
-    timeoutMs: 10000, // Timeout seguro para red local y tunel externo
-
-    webhooks: {
-
-        guardarPaciente: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/guardar-paciente',
-
-        guardarReporte: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/guardar-reporte',
-
-        obtenerPacientes: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/obtener-pacientes',
-
-        eliminarPaciente: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/eliminar-paciente',
-
-        syncGeneral: ((typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io')) ? 'https://extraordinary-deposit-attended-facing.trycloudflare.com' : '') + '/webhook/jcpathlab-sync'
-
-    }
-
-};
+const _jcB=()=>String(((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))||'').replace(/\/+$/,'');const _jcW=p=>{const b=_jcB();return b?b+p:'';};
+export const N8N_SOVEREIGN_CONFIG={get baseUrl(){return _jcB();},enabled:true,timeoutMs:10000,webhooks:{get guardarPaciente(){return _jcW('/webhook/guardar-paciente');},get guardarReporte(){return _jcW('/webhook/guardar-informe');},get obtenerPacientes(){return _jcW('/webhook/obtener-pacientes');},get eliminarPaciente(){return _jcW('/webhook/eliminar-paciente');},get syncGeneral(){return _jcW('/webhook/sync-general');}}};
 
 
 

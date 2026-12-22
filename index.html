@@ -17,7 +17,7 @@
     <meta property="og:url" content="https://jcastilloc2920.github.io/">
     <meta property="og:title" content="JC PATH LAB | Innovación en Anatomía Patológica & WSI 40x">
     <meta property="og:description" content="Diagnósticos patológicos de máxima precisión en 48-72 horas con servidor WSI propio, microscopio digital, trazabilidad quirúrgica y simulador bayesiano ImmunoQuery.">
-    <meta property="og:image" content="https://jcastilloc2920.github.io/assets/fotos_hd/microscopio.jpg">
+    <meta property="og:image" content="https://jcastilloc2920.github.io/ARCHIVO-DE-REPORTES/logo-jcpathlab.png">
 
     <!-- Tailwind CSS (CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -64,8 +64,8 @@
           "@id": "https://jcastilloc2920.github.io/#organization",
           "name": "JC PATH LAB - Laboratorio de Anatomía Patológica & Patología Digital WSI",
           "url": "https://jcastilloc2920.github.io/",
-          "logo": "https://jcastilloc2920.github.io/assets/fotos_hd/microscopio.jpg",
-          "image": "https://jcastilloc2920.github.io/assets/fotos_hd/area_de_macroscopia.jpg",
+          "logo": "https://jcastilloc2920.github.io/ARCHIVO-DE-REPORTES/logo-jcpathlab.png",
+          "image": "https://jcastilloc2920.github.io/ARCHIVO-DE-REPORTES/logo-jcpathlab.png",
           "description": "Centro especializado en diagnóstico histopatológico, uropatología, biopsias por punción, piezas oncológicas complejas y patología digital WSI 40x.",
           "telephone": "+51986396733",
           "email": "jclab59@gmail.com",
@@ -619,7 +619,7 @@
                     
                     <!-- Capa Móvil de la Lámina -->
                     <div id="wsiSlideLayer" class="wsi-layer-slide w-full h-full flex items-center justify-center">
-                        <img id="wsiSlideImg" src="wsi_slides/biopsia_prostatica_gleason.webp" alt="Lámina Histológica WSI" class="max-w-none w-full h-full object-contain pointer-events-none transition-none" draggable="false">
+                        <img id="wsiSlideImg" src="wsi_slides/biopsia_prostatica_gleason.svg" alt="Lámina Histológica WSI" class="max-w-none w-full h-full object-contain pointer-events-none transition-none" draggable="false">
                         
                         <!-- Capa de Inferencia IA: Bounding Boxes -->
                         <div id="wsiAiAnnotationsLayer" class="absolute inset-0 pointer-events-none hidden">
@@ -664,7 +664,7 @@
                     <!-- MINIMAP RADAR INTERACTIVO -->
                     <div class="absolute bottom-3 right-3 w-32 h-24 bg-slate-950/90 rounded-xl border border-slate-700/80 overflow-hidden shadow-2xl z-20">
                         <div class="w-full h-full relative">
-                            <img id="wsiMinimapImg" src="wsi_slides/biopsia_prostatica_gleason.webp" alt="Minimap WSI" class="w-full h-full object-cover opacity-60">
+                            <img id="wsiMinimapImg" src="wsi_slides/biopsia_prostatica_gleason.svg" alt="Minimap WSI" class="w-full h-full object-cover opacity-60">
                             <!-- Marco rojo/cian de posición del viewport -->
                             <div id="wsiMinimapBox" class="wsi-minimap-box" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
                         </div>
@@ -1206,7 +1206,7 @@
                 <!-- 1. FOTO 1: Mesa de Tallado Quirúrgico -->
                 <div class="gallery-card macro glass-panel rounded-2xl overflow-hidden border border-slate-800 hover:border-cyanCobalt/50 transition-all duration-300 hover:-translate-y-1 group">
                     <div class="relative h-56 overflow-hidden bg-slate-950">
-                        <img src="assets/fotos_hd/area_de_macroscopia.jpg" onerror="this.src='AREA DE MACROSCOPIA.jpg'" alt="Estación de Macroscopía Quirúrgica" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="assets/fotos_hd/area_de_macroscopia.svg" onerror="this.onerror=null; this.src='AREA DE MACROSCOPIA.jpg'" alt="Estación de Macroscopía Quirúrgica" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded text-[11px] font-extrabold bg-amber-500 text-slate-950 shadow-md">01 · Macroscopía</span>
                     </div>
                     <div class="p-5 space-y-2">
@@ -1220,7 +1220,7 @@
                 <!-- 2. FOTO 5: Microscopio Olympus Trinocular Retocado -->
                 <div class="gallery-card micro glass-panel rounded-2xl overflow-hidden border border-slate-800 hover:border-cyanCobalt/50 transition-all duration-300 hover:-translate-y-1 group">
                     <div class="relative h-56 overflow-hidden bg-slate-950">
-                        <img src="assets/fotos_hd/microscopio.jpg" onerror="this.src='MICROSCOPIO.jpg'" alt="Microscopio Óptico Olympus Trinocular" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="assets/fotos_hd/microscopio.svg" onerror="this.onerror=null; this.src='MICROSCOPIO.jpg'" alt="Microscopio Óptico Olympus Trinocular" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded text-[11px] font-extrabold bg-cyan-400 text-slate-950 shadow-md">02 · Óptica Olympus</span>
                     </div>
                     <div class="p-5 space-y-2">
@@ -1234,7 +1234,7 @@
                 <!-- 3. FOTO 6: Patología Digital en Pantallas Duales -->
                 <div class="gallery-card micro glass-panel rounded-2xl overflow-hidden border border-slate-800 hover:border-cyanCobalt/50 transition-all duration-300 hover:-translate-y-1 group">
                     <div class="relative h-56 overflow-hidden bg-slate-950">
-                        <img src="assets/fotos_hd/analisis_digital_patologia.jpg" onerror="this.src='diagnosticodebiopsias.png'" alt="Estación de Patología Digital Dual-Screen" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="assets/fotos_hd/analisis_digital_patologia.svg" onerror="this.onerror=null; this.src='diagnosticodebiopsias.png'" alt="Estación de Patología Digital Dual-Screen" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded text-[11px] font-extrabold bg-cyan-400 text-slate-950 shadow-md">03 · Estación Dual</span>
                     </div>
                     <div class="p-5 space-y-2">
@@ -1248,7 +1248,7 @@
                 <!-- 4. FOTO 7: Sala de Lectura y Proyección WSI -->
                 <div class="gallery-card micro glass-panel rounded-2xl overflow-hidden border border-slate-800 hover:border-cyanCobalt/50 transition-all duration-300 hover:-translate-y-1 group">
                     <div class="relative h-56 overflow-hidden bg-slate-950">
-                        <img src="bg-slide-2.webp" onerror="this.src='bg-slide-2.png'" alt="Sala de Lectura y Proyección WSI" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="assets/fotos_hd/sala_lectura.svg" onerror="this.onerror=null; this.src='bg-slide-2.png'" alt="Sala de Lectura y Proyección WSI" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded text-[11px] font-extrabold bg-purple-400 text-slate-950 shadow-md">04 · Sala de Lectura</span>
                     </div>
                     <div class="p-5 space-y-2">
@@ -1262,7 +1262,7 @@
                 <!-- 5. FOTO 8: Despacho Médico y Archivo Histológico -->
                 <div class="gallery-card oficina glass-panel rounded-2xl overflow-hidden border border-slate-800 hover:border-cyanCobalt/50 transition-all duration-300 hover:-translate-y-1 group">
                     <div class="relative h-56 overflow-hidden bg-slate-950">
-                        <img src="assets/fotos_hd/oficina2.jpg" onerror="this.src='OFICINA2.jpg'" alt="Despacho Médico y Archivo Histológico" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="assets/fotos_hd/oficina2.svg" onerror="this.onerror=null; this.src='OFICINA2.jpg'" alt="Despacho Médico y Archivo Histológico" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded text-[11px] font-extrabold bg-emerald-400 text-slate-950 shadow-md">05 · Despacho Médico</span>
                     </div>
                     <div class="p-5 space-y-2">
@@ -1310,7 +1310,7 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="glass-panel rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row gap-8 items-center">
                 <div class="w-36 h-36 rounded-2xl overflow-hidden border-2 border-cyanCobalt shadow-xl flex-shrink-0">
-                    <img src="assets/fotos_hd/ofcinaprincipal1.jpg" onerror="this.src='OFCINAPRINCIPAL1.jpg'" alt="Dr. Josehp Christopher Castillo Cuenca" class="w-full h-full object-cover">
+                    <img src="assets/fotos_hd/ofcinaprincipal1.svg" onerror="this.onerror=null; this.src='OFCINAPRINCIPAL1.jpg'" alt="Dr. Josehp Christopher Castillo Cuenca" class="w-full h-full object-cover">
                 </div>
                 <div class="space-y-3 text-center md:text-left flex-1">
                     <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Dirección Médica Científica</span>
@@ -1567,7 +1567,7 @@
             prostata: {
                 title: "Biopsia de Próstata por Punción Tru-Cut (12 Cilindros)",
                 idBadge: "CASO: 26Q-URO-849",
-                slideImg: "wsi_slides/biopsia_prostatica_gleason.webp",
+                slideImg: "wsi_slides/biopsia_prostatica_gleason.svg",
                 diagnosis: "Adenocarcinoma Acinar de Próstata, Score Gleason 4+3 = 7 (Patrón 4 cribiforme 65%, Patrón 3 35%), Grupo Grado ISUP 3. Invasión perineural focal observada en cilindro apical derecho.",
                 annotations: [
                     { top: "28%", left: "32%", width: "22%", height: "26%", class: "ai-box-amber", label: "Patrón 4 Cribiforme (Gleason 4) - 98.4%" },
@@ -1580,7 +1580,7 @@
             gastrica: {
                 title: "Biopsia Gástrica Antral Endoscópica",
                 idBadge: "CASO: 26Q-GAS-512",
-                slideImg: "wsi_slides/biopsia_gastrica.webp",
+                slideImg: "wsi_slides/biopsia_gastrica.svg",
                 diagnosis: "Adenocarcinoma gástrico moderadamente diferenciado (tipo intestinal de Lauren), colonización por Helicobacter pylori positiva (+++/3), metaplasia intestinal incompleta de alto grado.",
                 annotations: [
                     { top: "22%", left: "25%", width: "18%", height: "20%", class: "ai-box-green", label: "H. pylori en moco foveolar - 99.1%" },
@@ -1606,7 +1606,7 @@
             renal: {
                 title: "Nefrectomía Parcial: Carcinoma Renal de Células Claras",
                 idBadge: "CASO: 26Q-REN-190",
-                slideImg: "wsi_slides/corte_quirurgico_renal.webp",
+                slideImg: "wsi_slides/corte_quirurgico_renal.svg",
                 diagnosis: "Carcinoma Renal de Células Claras (ccRCC), Grado Nuclear OMS/ISUP 2 (Fuhrman 2). Red sinusoidal vascular fina típica, márgenes quirúrgicos libres de neoplasia.",
                 annotations: [
                     { top: "30%", left: "30%", width: "24%", height: "28%", class: "ai-box-amber", label: "Citoplasma Claro Rico en Glucógeno - 98.9%" },

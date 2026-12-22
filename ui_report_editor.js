@@ -50,11 +50,11 @@ window.procesarSolicitudEnEditorConOcrYReniec = async function(base64Data) {
 
                     `http://${host}:8010/api/cortana/analizar-orden-imagen`,
 
-                    `http://127.0.0.1:8010/api/cortana/analizar-orden-imagen`,
+                    (((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))?((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))+'/api/cortana/analizar-orden-imagen':''),
 
                     `http://${host}:8010/webhook/analizar-orden-imagen`,
 
-                    `http://127.0.0.1:8010/webhook/analizar-orden-imagen`
+                    (((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))?((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))+'/webhook/analizar-orden-imagen':'')
 
                 ];
 

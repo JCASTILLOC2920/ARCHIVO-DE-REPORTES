@@ -984,7 +984,7 @@ function initScriptApp() {
 
             try {
 
-                const resp8010 = await fetch('http://127.0.0.1:8010/api/reniec/' + dni, { method: 'GET' });
+                const _bR=((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''));const resp8010=_bR?await fetch(_bR+'/api/reniec/'+dni,{method:'GET'}):{ok:false};
 
                 if (resp8010.ok) {
 
