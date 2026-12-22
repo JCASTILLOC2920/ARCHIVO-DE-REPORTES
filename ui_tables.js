@@ -72,9 +72,9 @@ function parseAtencionSortKey(cod) {
 
 
 
-import { patientDatabase, correctPapanicolaouSpelling, cleanCodeFunc, searchPatientsFromSupabase, sortPatientArray, parseCodAtencionForSort, getCorrelativeWindow, matchPatientSmartSound, levenshteinSimilarity } from './db_service.js?v=20261216_unico';
+import { patientDatabase, correctPapanicolaouSpelling, cleanCodeFunc, searchPatientsFromSupabase, sortPatientArray, parseCodAtencionForSort, getCorrelativeWindow, matchPatientSmartSound, levenshteinSimilarity } from './db_service.js?v=20261222_fix12';
 
-import { toTitleCase, formatDisplayDate, escapeHtml } from './utils.js?v=20261105_v674';
+import { toTitleCase, formatDisplayDate, escapeHtml } from './utils.js?v=20261222_fix12';
 
 export { toTitleCase, formatDisplayDate, escapeHtml, getCorrelativeWindow, matchPatientSmartSound };
 

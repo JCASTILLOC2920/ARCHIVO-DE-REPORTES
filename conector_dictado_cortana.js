@@ -18,40 +18,48 @@
 
     const CORTANA_API_URL = 'http://127.0.0.1:8799/api/conversar';
 
-    const KRYPTON_PARSER_URL = (((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))?((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))+'/cortana/ask':'');
+const KRYPTON_PARSER_URL = (((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))?((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))+'/cortana/ask':'');
 
-
+    async function d_fetch_fallback(url, options = {}) {
+        try {
+            const response = await fetch(url, options);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return await response.json();
+        } catch (error) {
+            console.warn(`[d_fetch_fallback] Fetch failed for ${url}: ${error.message}. Falling back to local reports.`);
+            try {
+                const localResponse = await fetch('informes/reportes_local.json');
+                if (!localResponse.ok) throw new Error(`Local fetch failed: ${localResponse.status}`);
+                const localData = await localResponse.json();
+                
+                // Desempaquetar data_json si existe
+                if (localData && localData.data_json) {
+                    return typeof localData.data_json === 'string' ? JSON.parse(localData.data_json) : localData.data_json;
+                }
+                return localData;
+            } catch (localError) {
+                console.error(`[d_fetch_fallback] Local fallback also failed: ${localError.message}`);
+                throw new Error("Both remote and local data sources failed.");
+            }
+        }
+    }
 
     let isRecording = false;
 
     let recognitionInstance = null;
 
-
-
     function initDictadoCortana() {
 
         const btnDictado = document.getElementById('btnLlenadoDictado') || document.querySelector('[data-action="dictado-cortana"]');
 
-        
-
         if (!btnDictado) {
-
-            // Si el botón no existe aún en el DOM, creamos un observador o salimos ordenadamente
-
             return;
-
         }
 
-
-
         btnDictado.addEventListener('click', function(e) {
-
             e.preventDefault();
-
             toggleDictado(btnDictado);
-
         });
-
     }
 
 
@@ -425,4 +433,3 @@
 
 
 })();
-

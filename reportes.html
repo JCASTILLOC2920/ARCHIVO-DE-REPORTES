@@ -2612,7 +2612,7 @@ if (!currentUser) {
 
 
 
-    <!-- Activo cuando body tiene la clase .role-urology (inyectada en main.js?v=20261222_fix11"urology-theme-styles">
+    <!-- Activo cuando body tiene la clase .role-urology (inyectada en main.js?v=20261222_fix13"urology-theme-styles">
 
 
 
@@ -7639,6 +7639,20 @@ html body .connection-status.online {
 
 
 
+
+/* Fix e: Contraste CSS nitido de .sede/subtitulo en fila resaltada */
+.report-table tr.highlighted td .sede,
+.report-table tr.highlighted td .subtitulo,
+.report-table tr.selected td .sede,
+.report-table tr.selected td .subtitulo {
+    color: #ffffff !important;
+    background-color: #000000 !important;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.8) !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    border: 1px solid #555555 !important;
+}
 
 html body .services-tabs .tab-btn {
   font-family: var(--jc-font) !important;
@@ -15522,7 +15536,25 @@ html body .report-editor-container {
 
 
 
-                        <div class="table-responsive-wrapper">
+                        <div id="apiSyncBanner" style="display:none;margin:8px 16px;padding:10px 14px;border-radius:8px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-size:13px;align-items:center;justify-content:space-between;gap:12px;">
+  <span id="apiSyncBannerMsg"></span>
+  <span style="display:inline-flex;gap:8px;">
+    <a href="login.html" style="padding:4px 10px;border-radius:6px;background:#b45309;color:#fff;text-decoration:none;font-weight:600;">Iniciar sesión en servidor</a>
+    <button type="button" onclick="window.obtenerPacientes && window.obtenerPacientes({backgroundSync:true})" style="padding:4px 10px;border-radius:6px;border:1px solid #b45309;background:#fff;color:#78350f;cursor:pointer;">Reintentar conexión</button>
+  </span>
+</div>
+<script>
+window.updateApiSyncBanner = function() {
+  var el = document.getElementById('apiSyncBanner');
+  var msg = document.getElementById('apiSyncBannerMsg');
+  var st = window.__API_SYNC_STATUS || {};
+  if (!el || !msg) return;
+  if (!st.state || st.state === 'OK' || st.state === 'INIT') { el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  msg.textContent = '[' + st.state + '] ' + (st.message || '') + ' (en caché: ' + (st.count || 0) + ' filas)';
+};
+</script>
+<div class="table-responsive-wrapper">
 
 
 
@@ -28272,16 +28304,16 @@ html body .report-editor-container {
 
 
 
-    <script src="script.js?v=20261222_fix11" defer></script>
+    <script src="script.js?v=20261222_fix13" defer></script>
 
     <!-- Script de Lógica del Listado -->
-    <script type="module" src="main.js?v=20261222_fix11"></script>
+    <script type="module" src="main.js?v=20261222_fix13"></script>
 
 
 
 
 
-    <!-- NOTA: mobile_report_reader.js?v=20261108_elite_soberano ya está importado dentro de main.js?v=20261222_fix11"help_guide.js?v=20261108_elite_soberano" defer></script>
+    <!-- NOTA: mobile_report_reader.js?v=20261108_elite_soberano ya está importado dentro de main.js?v=20261222_fix13"help_guide.js?v=20261108_elite_soberano" defer></script>
 
 
 
@@ -40335,7 +40367,6 @@ window.cortanaFiltrar = function(tipo) {
 
 
 </html>
-
 
 
 

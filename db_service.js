@@ -11709,6 +11709,41 @@ if (typeof window !== 'undefined') {
 
 if (typeof window !== 'undefined' && typeof window.SUPABASE_SOVEREIGN_MODE === 'undefined') { window.SUPABASE_SOVEREIGN_MODE = true; }
 const _jcB=()=>String(((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''))||'').replace(/\/+$/,'');const _jcW=p=>{const b=_jcB();return b?b+p:'';};
+
+let _resolvedApiPromise = null;
+export function resolveApiBaseUrl() {
+    if (_resolvedApiPromise) return _resolvedApiPromise;
+    _resolvedApiPromise = (async () => {
+        if (typeof location !== 'undefined' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+            const localBase = 'http://127.0.0.1:8010';
+            if (typeof window !== 'undefined') window.API_BASE_URL = localBase;
+            return localBase;
+        }
+        try {
+            const r = await fetch(`./api_url.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (r.ok) {
+                const j = await r.json();
+                const u = String((j && j.url) || '').trim().replace(/\/+$/, '');
+                if (u.startsWith('https://') || u.startsWith('http://127.0.0.1') || u.startsWith('http://localhost')) {
+                    if (typeof window !== 'undefined') window.API_BASE_URL = u;
+                    return u;
+                }
+            }
+        } catch (e) {}
+        const fb = (typeof window !== 'undefined' && (window.API_BASE_URL || (window.LOCAL_DB_CONFIG && window.LOCAL_DB_CONFIG.apiBase))) || '';
+        const cleanFb = String(fb || '').trim().replace(/\/+$/, '');
+        if ((cleanFb.startsWith('https://') && !cleanFb.includes('github.io')) || cleanFb.startsWith('http://127.0.0.1') || cleanFb.startsWith('http://localhost')) {
+            return cleanFb;
+        }
+        return '';
+    })();
+    return _resolvedApiPromise;
+}
+if (typeof window !== 'undefined') {
+    window.resolveApiBaseUrl = resolveApiBaseUrl;
+    window.__API_SYNC_STATUS = window.__API_SYNC_STATUS || { state: 'INIT', httpStatus: 0, count: 0, message: '', updatedAt: '' };
+}
+
 export const N8N_SOVEREIGN_CONFIG={get baseUrl(){return _jcB();},enabled:true,timeoutMs:10000,webhooks:{get guardarPaciente(){return _jcW('/webhook/guardar-paciente');},get guardarReporte(){return _jcW('/webhook/guardar-informe');},get obtenerPacientes(){return _jcW('/webhook/obtener-pacientes');},get eliminarPaciente(){return _jcW('/webhook/eliminar-paciente');},get syncGeneral(){return _jcW('/webhook/sync-general');}}};
 
 
@@ -11803,13 +11838,38 @@ export function obtenerPacientes(options = {}) {
 
         const limitParam = options.limit || 2000;
 
-        fetch(`${(N8N_SOVEREIGN_CONFIG && N8N_SOVEREIGN_CONFIG.webhooks && N8N_SOVEREIGN_CONFIG.webhooks.obtenerPacientes) ? N8N_SOVEREIGN_CONFIG.webhooks.obtenerPacientes : '/webhook/obtener-pacientes'}?limit=${limitParam}`, {
-
-            method: 'GET',
-
-            headers: (() => { const tok = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) || ''; return tok ? { 'Accept': 'application/json', 'X-Reportes-Token': tok } : { 'Accept': 'application/json' }; })()
-
-        }).then(r => r.json()).then(res => {
+        resolveApiBaseUrl().then(apiBase => {
+            if (!apiBase) {
+                window.__API_SYNC_STATUS = { state: 'TUNNEL_DOWN', httpStatus: 0, count: patientDatabase.length, message: 'Sin URL de servidor activa en api_url.json', updatedAt: new Date().toISOString() };
+                if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
+                return null;
+            }
+            const tok = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) || '';
+            if (!tok) {
+                window.__API_SYNC_STATUS = { state: 'AUTH_REQUIRED', httpStatus: 401, count: patientDatabase.length, message: 'Requiere iniciar sesion en servidor', updatedAt: new Date().toISOString() };
+                if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
+                return null;
+            }
+            return fetch(`${apiBase}/webhook/obtener-pacientes?limit=${limitParam}`, {
+                method: 'GET',
+                headers: { 'Accept': 'application/json', 'X-Reportes-Token': tok }
+            }).then(async r => {
+                if (r.status === 401 || r.status === 403) {
+                    window.__API_SYNC_STATUS = { state: 'AUTH_REQUIRED', httpStatus: r.status, count: patientDatabase.length, message: 'Sesion expirada o no autorizada', updatedAt: new Date().toISOString() };
+                    if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
+                    return null;
+                }
+                if (!r.ok) {
+                    window.__API_SYNC_STATUS = { state: 'TUNNEL_DOWN', httpStatus: r.status, count: patientDatabase.length, message: `HTTP ${r.status}`, updatedAt: new Date().toISOString() };
+                    if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
+                    return null;
+                }
+                return r.json();
+            });
+        }).then(res => {
+            if (!res) return;
+            window.__API_SYNC_STATUS = { state: 'OK', httpStatus: 200, count: (res.pacientes || []).length, message: 'Sincronizado', updatedAt: new Date().toISOString() };
+            if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
 
             const rawList = res && (Array.isArray(res.pacientes) ? res.pacientes : (Array.isArray(res) ? res : []));
 
@@ -11894,6 +11954,10 @@ export function obtenerPacientes(options = {}) {
 
         }).catch(err => {
 
+            const msg = String((err && err.message) || err || 'Error de red/CORS');
+            const stName = msg.toLowerCase().includes('abort') || msg.toLowerCase().includes('timeout') ? 'TUNNEL_DOWN' : 'CORS_OR_NETWORK';
+            window.__API_SYNC_STATUS = { state: stName, httpStatus: 0, count: patientDatabase.length, message: msg, updatedAt: new Date().toISOString() };
+            if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
             console.warn('[n8n Sync] Consulta a Docker n8n completada con fallback local:', err);
 
         });

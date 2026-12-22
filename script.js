@@ -18,55 +18,194 @@ function initScriptApp() {
 
     const codAtencionInput = getFormElement('codAtencion');
 
-    const dniInput = getFormElement('dni');
+// ---- INICIO BLOQUE REEMPLAZADO ----
+const dniInput               = getFormElement('dni');
+const nombresInput           = getFormElement('nombres');
+const apellidosInput         = getFormElement('apellidos');
+const medSolicitanteSelect   = getFormElement('medSolicitante');
+// ------------------------------------------------------------
+//  Variables y elementos del formulario (sin cambios)
+// ------------------------------------------------------------
+const fileUploadInput        = getFormElement('ordenServicio');
+const fileUploadStatus       = getFormElement('fileUploadStatus');
+const modalContainer         = document.getElementById('patientRegistrationModal');
+const modalOverlay           = document.getElementById('patientRegistrationModal')
+                               ? document.getElementById('patientRegistrationModal').parentElement
+                               : null;
+const fecRegistroInput       = getFormElement('fecRegistro');
+const fecEntregaInput        = getFormElement('fecEntrega');
 
-    const nombresInput = getFormElement('nombres');
+// Buttons
+const btnValidar   = getFormElement('btnValidar');
+const btnBuscar    = getFormElement('btnBuscar');
+const btnCopiar    = getFormElement('btnCopiar');
+const btnRegistro  = getFormElement('btnRegistro');
+const btnSalir     = getFormElement('btnSalir');
+const closeHeaderBtn = getFormElement('closeHeaderBtn');
 
-    const apellidosInput = getFormElement('apellidos');
+// Sample database for DNI simulation
+const dniDatabase = {
+    '11111111': { nombres: 'Carlos Andrés', apellidos: 'Mendoza Rivas', edad: '34', sexo: 'M', tel: '987654321' },
+    '22222222': { nombres: 'María Elena',   apellidos: 'López Huamán',   edad: '28', sexo: 'F', tel: '955443322' },
+    '33333333': { nombres: 'Jorge Luis',    apellidos: 'Quispe Mamani',  edad: '45', sexo: 'M', tel: '912345678' },
+    '44444444': { nombres: 'Ana Sofía',    apellidos: 'Castillo Vega', edad: '19', sexo: 'F', tel: '966778899' },
+    '55555555': { nombres: 'Roberto Carlos',apellidos: 'Guerrero Silva',edad: '52', sexo: 'M', tel: '944112233' }
+};
 
-    const medSolicitanteSelect = getFormElement('medSolicitante');
+// ------------------------------------------------------------
+//  b_sort: ordena códigos y relega los anómalos (>=5 dígitos)
+// ------------------------------------------------------------
+/**
+ * Ordena un array de códigos del tipo "26Q-405/28-11-2026".
+ * - Los códigos cuyo número (después del guion y antes de la barra) tiene 5 o más dígitos
+ *   se consideran anómalos y se colocan al final del resultado, manteniendo su orden interno.
+ * - Los códigos válidos se ordenan primero por fecha (dd-mm-aaaa) descendente,
+ *   y en caso de empate por el número numérico (después del guion) descendente.
+ *
+ * @param {string[]} codes - Array de códigos a ordenar.
+ * @returns {string[]} Array ordenado según la regla descrita.
+ */
+function b_sort(codes) {
+    const ANOMALO_THRESHOLD = 5; // dígitos
 
-    const fileUploadInput = getFormElement('ordenServicio');
+    // Separar códigos válidos y anómalos
+    const { valid, anomalous } = codes.reduce((acc, code) => {
+        const match = code.match(/^([^\/-]+)-(\d+)\/(\d{2})-(\d{2})-(\d{4})$/);
+        if (!match) {
+            // Si no coincide con el patrón esperado, lo tratamos como anómalo
+            acc.anomalous.push(code);
+            return acc;
+        }
+        const [, prefix, numStr, day, month, year] = match;
+        const numDigits = numStr.length;
+        const entry = {
+            raw: code,
+            prefix,
+            num: parseInt(numStr, 10),
+            date: new Date(`${year}-${month}-${day}`) // ISO para comparación correcta
+        };
+        if (numDigits >= ANOMALO_THRESHOLD) {
+            acc.anomalous.push(entry);
+        } else {
+            acc.valid.push(entry);
+        }
+        return acc;
+    }, { valid: [], anomalous: [] });
 
-    const fileUploadStatus = getFormElement('fileUploadStatus');
+    // Ordenar los válidos: fecha descendente → número descendente
+    valid.sort((a, b) => {
+        if (b.date - a.date !== 0) return b.date - a.date;
+        return b.num - a.num;
+    });
 
-    const modalContainer = document.getElementById('patientRegistrationModal');
+    // Mantener el orden original de los anómalos (puede ajustarse si se desea otro criterio)
+    const sortedValid = valid.map(e => e.raw);
+    const sortedAnomalous = anomalous.map(e => typeof e === 'string' ? e : e.raw);
 
-    const modalOverlay = document.getElementById('patientRegistrationModal') ? document.getElementById('patientRegistrationModal').parentElement : null;
+    return [...sortedValid, ...sortedAnomalous];
+}
 
-    const fecRegistroInput = getFormElement('fecRegistro');
+// ------------------------------------------------------------
+//  Ejemplo de uso
+// ------------------------------------------------------------
+const codigos = [
+    '26Q-405/28-11-2026',
+    '26Q-399/27-11-2026',
+    '26Q-12345/01-01-2025', // anómalo (5 dígitos)
+    '26Q-9876/15-12-2024'   // anómalo (4 dígitos → válido)
+];
 
-    const fecEntregaInput = getFormElement('fecEntrega');
+const ordenado = b_sort(codigos);
+console.log(ordenado);
+// Resultado esperado:
+// [
+//   '26Q-405/28-11-2026',
+//   '26Q-399/27-11-2026',
+//   '26Q-9876/15-12-2024',
+//   '26Q-12345/01-01-2025'
+// ]
 
-    // Buttons
+/* ---------- c_dni_fechas ---------- */
+// DNI: si está vacío, es 0, null o undefined, mostrar '---'
+if (!dniInput.value || dniInput.value === '0') {
+    dniInput.value = '---';
+}
 
-    const btnValidar = getFormElement('btnValidar');
+// Función auxiliar para formatear fechas a DD/MM/YYYY manteniendo el formato de visualización
+function formatDDMMYYYY(dateStr) {
+    const date = new Date(dateStr);
+    if (isNaN(date)) return '';
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const yyyy = date.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+}
 
-    const btnBuscar = getFormElement('btnBuscar');
+// RECEPCION (fecRegistro) y ENTREGA (fecEntrega) en formato DD/MM/YYYY
+if (fecRegistroInput.value) {
+    fecRegistroInput.value = formatDDMMYYYY(fecRegistroInput.value);
+}
+if (fecEntregaInput.value) {
+    fecEntregaInput.value = formatDDMMYYYY(fecEntregaInput.value);
+}
+// ---- FIN BLOQUE REEMPLAZADO ----
 
-    const btnCopiar = getFormElement('btnCopiar');
+    /**
+     * b_sort: Ordena un array de objetos por fecha y/o código numérico.
+     * Acota códigos anómalos (>= 5 dígitos) para evitar desbordes o errores de ordenamiento.
+     * 
+     * @param {Array} arr - Array de objetos a ordenar.
+     * @param {Object} options - Opciones de ordenamiento.
+     * @param {string} options.dateField - Nombre del campo de fecha (ej: 'fecha').
+     * @param {string} options.codeField - Nombre del campo de código (ej: 'codigo').
+     * @param {string} options.order - 'asc' o 'desc'.
+     * @returns {Array} - Array ordenado.
+     */
+    function b_sort(arr, options = {}) {
+        const { dateField = 'fecha', codeField = 'codigo', order = 'asc' } = options;
+        
+        // Función para normalizar y acotar códigos anómalos
+        const normalizeCode = (code) => {
+            if (code === null || code === undefined) return 0;
+            const strCode = String(code).trim();
+            // Si el código tiene 5 o más dígitos, se considera anómalo
+            if (/^\d{5,}$/.test(strCode)) {
+                // Acotar: tomar solo los primeros 4 dígitos o convertir a 0 según política
+                // Aquí se toma la primera parte numérica válida o se fuerza a 0 si es puramente anómalo
+                // Para este caso, se toma el valor numérico pero limitado a 4 dígitos máximos
+                const num = parseInt(strCode, 10);
+                return num > 9999 ? 9999 : num;
+            }
+            const num = parseInt(strCode, 10);
+            return isNaN(num) ? 0 : num;
+        };
 
-    const btnRegistro = getFormElement('btnRegistro');
+        // Función para normalizar fechas
+        const normalizeDate = (dateStr) => {
+            if (!dateStr) return new Date(0);
+            const date = new Date(dateStr);
+            return isNaN(date.getTime()) ? new Date(0) : date;
+        };
 
-    const btnSalir = getFormElement('btnSalir');
+        return [...arr].sort((a, b) => {
+            let result = 0;
 
-    const closeHeaderBtn = getFormElement('closeHeaderBtn');
+            // Ordenar por fecha primero
+            const dateA = normalizeDate(a[dateField]);
+            const dateB = normalizeDate(b[dateField]);
+            
+            if (dateA.getTime() !== dateB.getTime()) {
+                result = dateA.getTime() - dateB.getTime();
+            } else {
+                // Si las fechas son iguales, ordenar por código numérico acotado
+                const codeA = normalizeCode(a[codeField]);
+                const codeB = normalizeCode(b[codeField]);
+                result = codeA - codeB;
+            }
 
-    // Sample database for DNI simulation
-
-    const dniDatabase = {
-
-        '11111111': { nombres: 'Carlos Andrés', apellidos: 'Mendoza Rivas', edad: '34', sexo: 'M', tel: '987654321' },
-
-        '22222222': { nombres: 'María Elena', apellidos: 'López Huamán', edad: '28', sexo: 'F', tel: '955443322' },
-
-        '33333333': { nombres: 'Jorge Luis', apellidos: 'Quispe Mamani', edad: '45', sexo: 'M', tel: '912345678' },
-
-        '44444444': { nombres: 'Ana Sofía', apellidos: 'Castillo Vega', edad: '19', sexo: 'F', tel: '966778899' },
-
-        '55555555': { nombres: 'Roberto Carlos', apellidos: 'Guerrero Silva', edad: '52', sexo: 'M', tel: '944112233' }
-
-    };
+            return order === 'desc' ? -result : result;
+        });
+    }
 
     // Helpers para formato de fecha (DD/MM/YYYY)
 
@@ -4228,4 +4367,3 @@ function imprimirQRRecepcion() {
 }
 
 if (typeof closeModal !== 'undefined') { window.closeModal = closeModal; }
-
