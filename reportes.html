@@ -40294,7 +40294,7 @@ window.cortanaFiltrar = function(tipo) {
     var limit = 30;
     var tok = localStorage.getItem('jc_api_token') || '';
     if (!tok) { showApiLoginBar(tb, apiUrl, provider); return; }
-    var hdrs = { 'Authorization': 'Bearer ' + tok, 'tunnl-skip-browser-warning': '1' };
+    var hdrs = { 'Authorization': 'Bearer ' + tok }; if (provider === 'tunnl') hdrs['tunnl-skip-browser-warning'] = '1';
     if (provider === 'localtunnel') hdrs['Bypass-Tunnel-Reminder'] = '1';
     fetch(apiUrl.replace(/\/$/, '') + '/api/reportes?limit=' + limit + '&offset=' + offset, { headers: hdrs, cache: 'no-store' })
       .then(function (r) {
