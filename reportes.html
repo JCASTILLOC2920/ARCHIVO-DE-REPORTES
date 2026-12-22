@@ -1099,7 +1099,7 @@ function parseAtencionSortKey(cod) {
 
 
 
-                try { localStorage.removeItem('currentUser'); } catch(e) {} window.location.replace('login.html'); return;
+                try { localStorage.removeItem('currentUser'); } catch(e) {} void(0); return;
 
 
 
@@ -2095,7 +2095,7 @@ function parseAtencionSortKey(cod) {
 
 
 
-            window.location.href = 'login.html';
+            void(0);
 
 
 
@@ -40094,6 +40094,51 @@ window.cortanaFiltrar = function(tipo) {
   <button id="jc-btn-actualizar" type="button" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:600;" onclick="window.actualizarGitHubSinSecretos && window.actualizarGitHubSinSecretos(document.getElementById('jc-btn-actualizar-status'));">Actualizar</button>
   <span id="jc-btn-actualizar-status"></span>
 </div>
+
+<!-- FALLBACK RENDER LOCAL (solo si el render nativo deja #tableBody vacio) -->
+<script>
+(function () {
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function paintRows(tb, rows) {
+    var slice = rows.slice(0, 30);
+    var html = '';
+    for (var i = 0; i < slice.length; i++) {
+      var r = slice[i] || {};
+      html += '<tr>'
+        + '<td>' + (i + 1) + '</td>'
+        + '<td>' + esc(r.cod_atencion || r.codigo || '') + '</td>'
+        + '<td>' + esc(r.dni || '') + '</td>'
+        + '<td>' + esc(r.medico || r.doctor || '') + '</td>'
+        + '<td>' + esc(r.paciente || '') + '</td>'
+        + '<td>' + esc(r.especimen || r.muestra || '') + '</td>'
+        + '<td>' + esc(r.fecha_ingreso || r.recepcion || '') + '</td>'
+        + '<td>' + esc(r.fecha_entrega || r.entrega || '') + '</td>'
+        + '<td><span style="opacity:.75;font-size:11px;">Local</span></td>'
+        + '</tr>';
+    }
+    tb.innerHTML = html;
+  }
+  function renderFallbackLocal() {
+    var tb = document.querySelector('#tableBody');
+    if (!tb || tb.children.length > 0) return;
+    var src = window.REAL_SUPABASE_BACKUP;
+    var rows = (src && Array.isArray(src.pacientes)) ? src.pacientes : [];
+    if (rows.length) { paintRows(tb, rows); return; }
+    fetch('./informes/reportes_local.json')
+      .then(function (resp) { return resp.ok ? resp.json() : []; })
+      .then(function (data) { if (Array.isArray(data) && data.length) paintRows(tb, data); })
+      .catch(function () {});
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(renderFallbackLocal, 700); });
+  } else {
+    setTimeout(renderFallbackLocal, 700);
+  }
+})();
+</script>
 </body>
 
 

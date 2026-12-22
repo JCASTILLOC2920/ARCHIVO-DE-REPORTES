@@ -87,3 +87,5 @@ data/goliath_core.db
 *.sqlite-shm
 *.sqlite
 .env
+informes/
+
