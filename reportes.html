@@ -40106,7 +40106,11 @@ window.cortanaFiltrar = function(tipo) {
     var slice = rows.slice(0, 30);
     var html = '';
     for (var i = 0; i < slice.length; i++) {
-      var r = slice[i] || {};
+      var raw = slice[i] || {};
+      var r = raw;
+      if (typeof raw.data_json === 'string' && raw.data_json) {
+        try { r = Object.assign({}, raw, JSON.parse(raw.data_json)); } catch (_) {}
+      }
       html += '<tr>'
         + '<td>' + (i + 1) + '</td>'
         + '<td>' + esc(r.cod_atencion || r.codigo || '') + '</td>'
