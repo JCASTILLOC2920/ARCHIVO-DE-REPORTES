@@ -1429,7 +1429,7 @@ export function renderTable(data = patientDatabase) {
 
             item.service = 'I';
 
-        } else if (!s || (s !== 'C' && s !== 'Q' && s !== 'I')) {
+        } else if (!s || (s !== 'C' && s !== 'Q' && s !== 'I') || /^\d{2,4}[QCI]-/i.test(codeUpper)) {
 
             // 1. Detección por patrón de código (24C-, 25C-, 26C-, C-01, 24C01, etc.)
 
@@ -6126,3 +6126,15 @@ if (typeof document !== 'undefined') {
 
 })();
 
+
+function compareCodAtencionDesc(a, b) {
+  const pa = String(a || '').toUpperCase().match(/^(\d{2,4})([QCI])-(\d+)/);
+  const pb = String(b || '').toUpperCase().match(/^(\d{2,4})([QCI])-(\d+)/);
+  if (pa && pb) {
+    const ya = parseInt(pa[1], 10), yb = parseInt(pb[1], 10);
+    if (ya !== yb) return yb - ya;
+    const na = parseInt(pa[3], 10), nb = parseInt(pb[3], 10);
+    if (na !== nb) return nb - na;
+  }
+  return String(b || '').localeCompare(String(a || ''));
+}
