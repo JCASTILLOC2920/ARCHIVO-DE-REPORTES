@@ -40095,7 +40095,7 @@ window.cortanaFiltrar = function(tipo) {
       }
       var cod = r.cod_atencion || r.codAtencion || r.codigo || r.code || raw.id || '---';
       var dni = r.dni || r.documento || '---';
-      var med = r.medico || r.doctor || r.medico_remitente || r.medicoRemitente || r.clinica || r.sede || r.empresa || '---';
+      var med = r.medico || r.doctor || r.medico_remitente || r.medicoRemitente || r.clinica || r.sede || r.empresa || '---'; /* JC_CLEAN_MED */ med = String(med || '').replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '').replace(/\(\s*[\/\-|,\s]*\)/g, '').trim() || '---';
       var pac = r.paciente || r.nombre_paciente || r.nombrePaciente || r.nombre || '---';
       var esp = r.especimen || r.muestra || r.estudio || r.organo || r.tipo_muestra || '---';
       var rec = r.fecha_ingreso || r.fechaIngreso || r.recepcion || r.fecha_recepcion || r.fecha || '---';

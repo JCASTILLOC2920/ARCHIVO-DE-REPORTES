@@ -3557,7 +3557,7 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                     if (patient.fecEntrega) setDomVal('lblInforme', patient.fecEntrega);
 
-                    if (patient.medSolicitante) setDomVal('lblIndicacion', patient.medSolicitante.toUpperCase());
+                    if (patient.medSolicitante) setDomVal('lblIndicacion', String(patient.medSolicitante).replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '').replace(/\(\s*[\/\-|,\s]*\)/g, '').trim().toUpperCase()); /* JC_CLEAN_MED */
 
                     if (patient.macroDesc) {
 

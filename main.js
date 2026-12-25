@@ -632,7 +632,7 @@ function initMainApp() {
 
 
 
-                var medName = String(p.medSolicitante || p.doctor || p.medico || '---').trim();
+                var medName = String(p.medSolicitante || p.doctor || p.medico || '---').replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '').replace(/\(\s*[\/\-|,\s]*\)/g, '').trim() || '---'; /* JC_CLEAN_MED */
 
                 var clinicaName = String(p.clinica || p.institucion || p.sede || p.procedencia || '').trim();
 
