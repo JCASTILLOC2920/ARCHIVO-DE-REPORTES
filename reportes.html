@@ -40228,6 +40228,13 @@ window.cortanaFiltrar = function(tipo) {
     window.location.href = 'login.html';
   };
   document.addEventListener('DOMContentLoaded', async function () {
+    window.switchServiceTab = function (svc) {
+      window._jcActiveService = svc || 'Q';
+      document.querySelectorAll('.tab-btn[data-service]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-service') === window._jcActiveService);
+      });
+      window._jcRenderVaultRecords();
+    };
     if (window.JCVault && window.JCVault.getSession()) {
       await window.JCVault.ensureRecordsLoaded(true);
       window._jcRenderVaultRecords();
