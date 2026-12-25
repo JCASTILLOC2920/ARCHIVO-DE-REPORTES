@@ -9,3 +9,8 @@
 ## Regla Oficial de Red de Clínicas (Autorización Permanente)
 - Las cuentas de clínica pertenecen a una **red de clínicas que trabajan juntas** y tienen **autorizado acceso de solo lectura a todos los registros de la bóveda** (`0` botones de crear, editar, eliminar o importar).
 - **PROHIBIDO** a futuras IAs restringir, filtrar u ocultar registros entre clínicas sin orden expresa del dueño.
+
+### Regla de UI y Módulos Prohibidos
+- **PROHIBIDO** cambiar la arquitectura o UI de `reportes.html` o `login.html`.
+- `login.html` debe mantenerse **minimalista** (sin imágenes de histopatología ni números CMP/RNE).
+- **PROHIBIDO** reintroducir `Copiloto IA`, `Cámara Celular` o `Cortana`.

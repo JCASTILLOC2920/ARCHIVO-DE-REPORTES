@@ -177,8 +177,9 @@
 
   function computeSemaforo(rec) {
     const diag = String(rec.diagnostico || rec.conclusion || '').trim();
-    const firma = Boolean(rec.firmadoPor || rec.firma || String(rec.estado_integridad || '').toUpperCase() === 'FIRMADO' || String(rec.estado || '').toUpperCase() === 'FIRMADO');
-    return (diag && firma) ? 'verde' : 'rojo';
+    const low = diag.toLowerCase();
+    const hasRealDiag = Boolean(diag && low !== '---' && low !== 'pendiente' && low !== 'sin diagnóstico' && low !== 'sin diagnostico');
+    return hasRealDiag ? 'verde' : 'rojo';
   }
 
   function cleanMed(rec) {

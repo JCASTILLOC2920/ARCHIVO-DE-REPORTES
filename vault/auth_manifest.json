@@ -178,5 +178,6 @@
       "salt_hex": "a7c8afdab488a4788ac73cca9091cc09",
       "iterations": 600000
     }
-  }
+  },
+  "total_records": 1290
 }

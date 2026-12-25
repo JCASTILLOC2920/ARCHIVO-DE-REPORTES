@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <script src="vault_client.js?v=20261225_optA13"></script>
     <meta charset="UTF-8">
     <script>
         (function() {
@@ -24,9 +23,7 @@
                         { perfil: 'Usuario', nombres: 'CLÍNICA SAN CLEMENTE', usuario: 'sanclemente', clave: '112603' },
                         { perfil: 'Usuario', nombres: 'CLÍNICA ALFA PREVENIR', usuario: 'alfaprevenir', clave: 'alfa2026' },
                         { perfil: 'Usuario', nombres: 'CLÍNICA CARRIÓN VENTANILLA', usuario: 'carrionventanilla', clave: '212523' },
-                        { perfil: 'Usuario', nombres: 'CLÍNICA LA LUZ', usuario: 'clinicalaluz', clave: 'luz2026', clinica: 'CLÍNICA LA LUZ' },
-                        { perfil: 'Usuario', nombres: 'UROSERV - CENTRO UROLÓGICO ESPECIALIZADO', usuario: 'uroserv', clave: 'uroserv2026', clinica: 'UROSERV' },
-                        { perfil: 'Usuario', nombres: 'DR. JHON VILCA', usuario: 'drjhonvilca', clave: 'jhon2026', clinica: 'CLÍNICA LA LUZ' },
+                        { perfil: 'Usuario', nombres: 'DR. JHON VILCA', usuario: 'drjhonvilca', clave: 'jhon2026' },
                         { perfil: 'Usuario', nombres: 'DR. JORGE ALBERTO MUÑANTE ARZAPALO', usuario: 'drjorgemunante', clave: 'munante2026' },
                         { perfil: 'Usuario', nombres: 'DR. JAIME VICTOR BECERRA ULFE', usuario: 'drjaimebecerra', clave: 'becerra2026' },
                         { perfil: 'Usuario', nombres: 'DR. VICTOR CASTAÑEDA ROBLES', usuario: 'drvictorcastaneda', clave: 'castaneda2026' },
@@ -51,7 +48,6 @@
             let currentUser = null;
             try {
                 currentUser = JSON.parse(localStorage.getItem('currentUser'));
-                if (currentUser && currentUser.usuario === 'admin') { localStorage.removeItem('currentUser'); currentUser = null; }
             } catch (e) {
                 currentUser = null;
             }
@@ -74,17 +70,13 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
     <link rel="icon" type="image/png" href="favicon.png">
-    <script src="pwa_init.js?v=20261225_optA13" defer></script>
+    <script src="pwa_init.js?v=20261225_optA14" defer></script>
     <!-- Google Fonts Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    </noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Escalador Matemático de Pantalla y Zoom (No Bloqueante) -->
-    <script src="responsive_scaler.js?v=20261225_optA13" defer></script>
+    <script src="responsive_scaler.js?v=20261225_optA14" defer></script>
     
     <style>
         :root {
@@ -311,18 +303,17 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: left center;
             display: block;
             pointer-events: none;
             transition: transform 0.3s ease;
         }
 
-        /* Capa DESPUÉS (Fondo general): Morfología Digital con IA y Detección de Pleomorfismo */
+        /* Capa DESPUÉS (Fondo general): Patología digital calibrada con alta definición y saturación óptima */
         .morph-after {
             z-index: 1;
         }
         .morph-after .morph-img {
-            /* Imagen con análisis computacional y heatmap de pleomorfismo en alta fidelidad */
+            filter: saturate(1.32) contrast(1.18) brightness(1.03);
         }
 
         /* Capa ANTES (Panel izquierdo recortado por ancho porcentual) */
@@ -336,7 +327,7 @@
         .morph-before .morph-img {
             width: 100%;
             min-width: 100%;
-            /* Histopatología H&E óptica pura original */
+            filter: saturate(0.85) contrast(0.92) brightness(0.95);
         }
 
         /* Badges flotantes Dentro del Visor */
@@ -730,31 +721,7 @@
                 padding: 24px 18px 32px 18px;
             }
         }
-            #username, #password { text-transform: none !important; }
     </style>
-  <!-- JC_SW_CACHE_KILLSWITCH -->
-  <style>
-    #jc-api-user, #jc-api-pass, #username, #password, input[name="username"], input[name="password"] {
-      text-transform: none !important;
-    }
-  </style>
-  <script>
-    (function () {
-      try {
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.getRegistrations().then(function (regs) {
-            regs.forEach(function (r) { r.unregister(); });
-          });
-        }
-        if ('caches' in window) {
-          caches.keys().then(function (keys) {
-            keys.forEach(function (k) { caches.delete(k); });
-          });
-        }
-      } catch (_) {}
-    })();
-  </script>
-<style>@media(max-width:600px){.login-container,form{width:95vw!important;max-width:95vw!important;padding:18px!important;box-sizing:border-box;}}</style>
 </head>
 <body>
     <div class="login-card-container">
@@ -795,29 +762,29 @@
                 </div>
 
                 <!-- Marco Interactivo Antes y Después con la imagen histológica -->
-                <div class="morph-split-frame" id="morphSplitFrame" title="Arrastre el divisor o mueva el cursor para comparar Histología H&E vs Detección de Pleomorfismo IA">
-                    <!-- Capa DESPUÉS (Fondo): Morfología Digital con IA y Mapeo de Pleomorfismo -->
+                <div class="morph-split-frame" id="morphSplitFrame" title="Arrastre el divisor o mueva el cursor para comparar Antes y Después">
+                    <!-- Capa DESPUÉS (Fondo): Morfología Digital con IA, calibrada en alta resolución -->
                     <div class="morph-layer morph-after">
-                        <img src="morfologia_ia_pleomorfismo.webp" alt="Después - Análisis Morfológico y Detección de Pleomorfismo IA" class="morph-img" id="morphImgAfter" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='morfologia_ia_pleomorfismo.jpg';">
+                        <img src="morfologia_antes_despues.jpg" alt="Después - Morfología Digital IA" class="morph-img" id="morphImgAfter">
                         <div class="morph-corner-badge badge-after">
-                            <span>✨ ANÁLISIS MORFOLÓGICO: DETECCIÓN DE PLEOMORFISMO IA</span>
+                            <span>✨ DESPUÉS: MORFOLOGÍA DIGITAL IA</span>
                         </div>
                     </div>
 
-                    <!-- Capa ANTES (Recorte): Histopatología H&E Convencional estándar -->
+                    <!-- Capa ANTES (Recorte): Morfología H&E Convencional estándar -->
                     <div class="morph-layer morph-before" id="morphBeforeLayer">
-                        <img src="morfologia_he_original.webp" alt="Antes - Histología H&E Óptica Estándar" class="morph-img" id="morphImgBefore" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='morfologia_he_original.jpg';">
+                        <img src="morfologia_antes_despues.jpg" alt="Antes - Morfología Convencional" class="morph-img" id="morphImgBefore">
                         <div class="morph-corner-badge badge-before">
-                            <span>🔬 HISTOPATOLOGÍA H&E ESTÁNDAR</span>
+                            <span>🔬 ANTES: H&E ESTÁNDAR</span>
                         </div>
                     </div>
 
                     <!-- Divisor Central con Handle Interactivo -->
                     <div class="morph-divider" id="morphDivider">
                         <div class="morph-handle">
-                            <span>◀ H&E ÓPTICO</span>
+                            <span>◀ ANTES</span>
                             <span>|</span>
-                            <span>IA PLEOMORFISMO ▶</span>
+                            <span>DESPUÉS ▶</span>
                         </div>
                     </div>
 
@@ -825,8 +792,8 @@
                     <div class="morph-hud-bar">
                         <div class="hud-item"><span class="hud-scale-line"></span> 500 µm</div>
                         <div class="hud-item"><i class="fa-solid fa-arrows-rotate"></i> Rotación: 0°</div>
-                        <div class="hud-item"><i class="fa-solid fa-check-double"></i> Mapeo Cuantitativo de Atipia</div>
-                        <div class="hud-item" style="color: #34d399;"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> Detección IA Activa</div>
+                        <div class="hud-item"><i class="fa-solid fa-check-double"></i> Calibración Micrométrica 100%</div>
+                        <div class="hud-item" style="color: #34d399;"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> Segmentación IA Activa</div>
                     </div>
                 </div>
 
@@ -835,22 +802,22 @@
                     <div class="m-feature-card">
                         <div class="m-feat-icon">🧬</div>
                         <div class="m-feat-text">
-                            <strong>Detección de Pleomorfismo</strong>
-                            <span>Zonas de mayor atipia celular y anisocariosis</span>
+                            <strong>Segmentación Celular</strong>
+                            <span>Glándula y estroma de alta precisión</span>
                         </div>
                     </div>
                     <div class="m-feature-card">
                         <div class="m-feat-icon">⚡</div>
                         <div class="m-feat-text">
-                            <strong>Morfología Computacional</strong>
-                            <span>Identificación de nidos tumorales y densidad nuclear</span>
+                            <strong>Diagnóstico Dinámico</strong>
+                            <span>Corte histológico digitalizado al instante</span>
                         </div>
                     </div>
                     <div class="m-feature-card">
                         <div class="m-feat-icon">🎯</div>
                         <div class="m-feat-text">
-                            <strong>Telepatología Digital WSI</strong>
-                            <span>Cortes digitalizados en alta resolución 40X</span>
+                            <strong>Resolución 40X Ultra HD</strong>
+                            <span>Normalización cromática estándar CAP</span>
                         </div>
                     </div>
                 </div>
@@ -1019,36 +986,9 @@
         const alertMessage = document.getElementById('alertMessage');
         const btnSpinner = document.getElementById('btnSpinner');
         const btnText = document.getElementById('btnText');
-        const btnInstallApp = document.getElementById('btnInstallApp');
 
         const svgEye = `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>`;
         const svgEyeOff = `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>`;
-
-        // PWA Installation prompt bridge
-        let deferredPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            if (btnInstallApp) {
-                btnInstallApp.style.display = 'flex';
-            }
-        });
-
-        if (btnInstallApp) {
-            btnInstallApp.addEventListener('click', async () => {
-                if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    const { outcome } = await deferredPrompt.userChoice;
-                    if (outcome === 'accepted') {
-                        console.log('[PWA] Usuario aceptó la instalación.');
-                    }
-                    deferredPrompt = null;
-                    btnInstallApp.style.display = 'none';
-                } else {
-                    alert('Para instalar la aplicación, pulse el menú de su navegador (Chrome/Safari) y seleccione "Agregar a la pantalla principal".');
-                }
-            });
-        }
 
         // Función nativa para cálculo de Hash Criptográfico SHA-256
         async function computeSHA256(str) {
@@ -1063,52 +1003,66 @@
         }
 
         // Toggle password visibility
-        if (togglePassword && passwordInput && eyeIcon) {
-            togglePassword.addEventListener('click', () => {
-                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-                passwordInput.setAttribute('type', type);
-                eyeIcon.innerHTML = type === 'password' ? svgEye : svgEyeOff;
-            });
-        }
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            eyeIcon.innerHTML = type === 'password' ? svgEye : svgEyeOff;
+        });
 
         // Form Submit Handler con Autenticación Criptográfica SHA-256
-        async function resolveLoginApiBase() {
-            if (window.API_BASE_URL && String(window.API_BASE_URL).trim()) {
-                return String(window.API_BASE_URL).trim().replace(/\/+$/, '');
-            }
-            if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
-                return 'http://127.0.0.1:8010';
-            }
-            try {
-                const r = await fetch('./api_url.json?_=' + Date.now(), { cache: 'no-store' });
-                if (r.ok) {
-                    const j = await r.json();
-                    if (j && j.url) return String(j.url).trim().replace(/\/+$/, '');
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Ocultar alerta previa
+            alertError.style.display = 'none';
+            
+            // Mostrar spinner
+            btnSpinner.style.display = 'inline-block';
+            btnText.textContent = 'Verificando...';
+            
+            const user = usernameInput.value.trim();
+            const pass = passwordInput.value.trim();
+            const inputHash = await computeSHA256(pass);
+            
+            setTimeout(() => {
+                const match = usersDatabase.find(u => {
+                    const matchUser = (u.usuario || '').toLowerCase() === user.toLowerCase();
+                    if (!matchUser) return false;
+                    if (u.claveHash && inputHash) {
+                        return u.claveHash === inputHash;
+                    }
+                    return u.clave === pass;
+                });
+                
+                if (match) {
+                    // Guardar usuario en localStorage con tolerancia de fallo para Safari iOS incógnito
+                    try {
+                        localStorage.setItem('currentUser', JSON.stringify(match));
+                    } catch (eStorage) {
+                        try {
+                            sessionStorage.setItem('currentUser', JSON.stringify(match));
+                        } catch (eSession) {}
+                    }
+                    
+                    // Redirigir según perfil o parámetro
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const targetRedirect = urlParams.get('redirect');
+                    if (targetRedirect === 'index' || targetRedirect === 'index.html' || (match.perfil === 'Administrador' && !targetRedirect)) {
+                        window.location.href = 'index.html';
+                    } else {
+                        window.location.href = 'reportes.html';
+                    }
+                } else {
+                    // Resetear spinner
+                    btnSpinner.style.display = 'none';
+                    btnText.textContent = 'Iniciar Sesión';
+                    
+                    // Mostrar alerta de error
+                    alertMessage.textContent = 'Usuario o contraseña incorrectos.';
+                    alertError.style.display = 'flex';
                 }
-            } catch (_) {}
-            return '';
-        }
-
-        /* JCVAULT_LOGIN_DIRECT */
-        if (loginForm) {
-            loginForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                if (alertError) alertError.style.display = 'none';
-                if (btnSpinner) btnSpinner.style.display = 'inline-block';
-                if (btnText) btnText.textContent = 'Descifrando bóveda...';
-                const user = usernameInput ? usernameInput.value.trim() : '';
-                const pass = passwordInput ? passwordInput.value : '';
-                try {
-                    await window.JCVault.login(user, pass);
-                    window.location.href = 'reportes.html';
-                } catch (err) {
-                    if (btnSpinner) btnSpinner.style.display = 'none';
-                    if (btnText) btnText.textContent = 'Iniciar Sesión';
-                    if (alertMessage) alertMessage.textContent = (err && err.message) ? err.message : 'Usuario o contraseña incorrectos.';
-                    if (alertError) alertError.style.display = 'flex';
-                }
-            });
-        }
+            }, 600);
+        });
     </script>
 
     <!-- ============================================================
@@ -1139,7 +1093,7 @@
                             });
                         }
                         // Recarga forzada sin caché
-                        setTimeout(function() { /* JC_NO_AUTO_RELOAD */ void(0); }, 500);
+                        setTimeout(function() { window.location.reload(true); }, 500);
                     } else {
                         sessionStorage.removeItem('_sw_fix_applied');
                     }
@@ -1148,5 +1102,34 @@
         })();
     </script>
 
+<script src="vault_client.js?v=20261225_optA14"></script>
+<script>
+(function(){
+  try {
+    var s = JSON.parse(sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1') || 'null');
+    if (s && (!s.username || (!s.raw_kek_b64 && !s.dek_b64))) {
+      sessionStorage.removeItem('jc_vault_session_v1');
+      localStorage.removeItem('jc_vault_session_v1');
+    }
+  } catch(_) {}
+  document.addEventListener('DOMContentLoaded', function(){
+    var form = document.querySelector('form');
+    if (!form) return;
+    form.addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      var u = (document.querySelector('#username, input[name="username"], input[type="text"]') || {}).value || '';
+      var p = (document.querySelector('#password, input[name="password"], input[type="password"]') || {}).value || '';
+      var alertEl = document.getElementById('alertMessage') || document.querySelector('.alert, [role="alert"]');
+      try {
+        await window.JCVault.login(u, p);
+        window.location.replace('reportes.html');
+      } catch (err) {
+        if (alertEl) { alertEl.textContent = err.message || 'Usuario o contraseña incorrectos.'; alertEl.style.display = 'block'; }
+      }
+    }, true);
+  });
+})();
+</script>
 </body>
 </html>
