@@ -1207,5 +1207,27 @@
             });
         })();
     </script>
+<script>
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    var f = document.querySelector('form');
+    if (!f || f.dataset.jcVaultLogin) return;
+    f.dataset.jcVaultLogin = '1';
+    f.addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      var u = (document.getElementById('username') || document.querySelector('input[type="text"]') || {}).value || '';
+      var p = (document.getElementById('password') || document.querySelector('input[type="password"]') || {}).value || '';
+      try {
+        await window.JCVault.login(u, p);
+        window.location.href = 'reportes.html';
+      } catch (err) {
+        var m = document.getElementById('errorMsg') || document.getElementById('loginError') || document.querySelector('.error-message');
+        if (m) { m.textContent = (err && err.message) ? err.message : 'Credenciales inválidas.'; m.style.display = 'block'; }
+      }
+    }, true);
+  });
+})();
+</script>
 </body>
 </html>

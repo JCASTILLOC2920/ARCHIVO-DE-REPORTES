@@ -1,0 +1,338 @@
+// JC Path Lab - Motor Cifrado 24/7 (AES-256-GCM + PBKDF2-SHA256 + GitHub Contents API)
+(function (global) {
+  'use strict';
+  const REPO_OWNER = 'jcastilloc2920';
+  const REPO_NAME = 'ARCHIVO-DE-REPORTES';
+  const SESS_KEY = 'jc_vault_session_v1';
+  const SLUG_TO_NAME = {
+    jc_path_lab: 'JC Path Lab',
+    clinica_carrion: 'Clínica Carrión',
+    clinica_carrion_ventanilla: 'Clínica Carrión Ventanilla',
+    clinica_alfa_prevenir: 'Clínica Alfa Prevenir',
+    clinica_la_mujer: 'Clínica La Mujer',
+    clinica_la_luz: 'Clínica La Luz',
+    clinica_san_clemente: 'Clínica San Clemente',
+    uroserv: 'Uroserv',
+    essalud: 'EsSalud',
+    particular: 'Particular',
+    sr_junco: 'Sr. Junco'
+  };
+
+  function normSlug(s) {
+    const t = String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    if (!t) return '';
+    if (t.includes('jc path') || t.includes('jcpath')) return 'jc_path_lab';
+    if (t.includes('ventanilla')) return 'clinica_carrion_ventanilla';
+    if (t.includes('carrion')) return 'clinica_carrion';
+    if (t.includes('alfa') && t.includes('prevenir')) return 'clinica_alfa_prevenir';
+    if (t.includes('mujer')) return 'clinica_la_mujer';
+    if (t.includes('luz') || t.includes('vilca')) return 'clinica_la_luz';
+    if (t.includes('clemente')) return 'clinica_san_clemente';
+    if (t.includes('uroserv')) return 'uroserv';
+    return t.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+  }
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function bytesToB64(bytes) {
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+
+  async function deriveAesKey(password, saltHex, iterations) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: hexToBytes(saltHex), iterations: iterations || 600000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      true,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function importRawAesKey(rawB64) {
+    return crypto.subtle.importKey('raw', b64ToBytes(rawB64), { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  }
+
+  async function decryptJson(key, encObj) {
+    const iv = b64ToBytes(encObj.iv_b64);
+    const ct = b64ToBytes(encObj.ct_b64);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  async function encryptJson(key, obj) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, raw);
+    return { iv_b64: bytesToB64(iv), ct_b64: bytesToB64(new Uint8Array(ctBuf)) };
+  }
+
+  async function fetchVaultFile(relPath, ghToken) {
+    const ts = Date.now();
+    if (ghToken) {
+      try {
+        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/vault/${relPath}?ref=main&t=${ts}`;
+        const r = await fetch(apiUrl, {
+          cache: 'no-store',
+          headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github.raw+json' }
+        });
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    const localUrl = `./vault/${relPath}?t=${ts}`;
+    const r2 = await fetch(localUrl, { cache: 'no-store' });
+    if (r2.ok) return await r2.json();
+    const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/vault/${relPath}?t=${ts}`;
+    const r3 = await fetch(rawUrl, { cache: 'no-store' });
+    if (!r3.ok) throw new Error('No se pudo cargar bóveda: ' + relPath);
+    return await r3.json();
+  }
+
+  function purgeStaleLocalCaches() {
+    try {
+      global.REAL_SUPABASE_PATIENTS = [];
+      ['patientDatabaseLocal', 'patientDatabase', 'pendingSyncWrites'].forEach(k => localStorage.removeItem(k));
+      if (global.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase('ClinicaReportesDB');
+    } catch (_) {}
+  }
+
+  function parseCod(cod) {
+    const m = String(cod || '').trim().toUpperCase().match(/^(\d{2})([A-Z]+)-(\d+)/);
+    return m ? [parseInt(m[1], 10), m[2], parseInt(m[3], 10)] : [0, '', 0];
+  }
+
+  function sortRecordsDesc(arr) {
+    return (arr || []).slice().sort((a, b) => {
+      const ca = String(a.codAtencion || a.cod_atencion || a.id || '');
+      const cb = String(b.codAtencion || b.cod_atencion || b.id || '');
+      const [ya, , na] = parseCod(ca);
+      const [yb, , nb] = parseCod(cb);
+      if (yb !== ya) return yb - ya;
+      if (nb !== na) return nb - na;
+      return cb.localeCompare(ca);
+    });
+  }
+
+  function computeSemaforo(rec) {
+    const diag = String(rec.diagnostico || rec.conclusion || '').trim();
+    const firma = Boolean(rec.firmadoPor || rec.firma || String(rec.estado_integridad || '').toUpperCase() === 'FIRMADO' || String(rec.estado || '').toUpperCase() === 'FIRMADO');
+    return (diag && firma) ? 'verde' : 'rojo';
+  }
+
+  function cleanMed(rec) {
+    const raw = String(rec.medSolicitante || rec.med_solicitante || rec.medico_solicitante || '').trim();
+    const cleaned = raw.replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '').replace(/\(\s*[/\-|,\s]*\)/g, '').trim();
+    if (/josehp|castillo\s+cuenca|anatomopat/i.test(cleaned)) return '---';
+    return cleaned || '---';
+  }
+
+  function cleanClinica(rec) {
+    const raw = String(rec.clinica || rec.sede || rec.institucion || '').trim();
+    if (raw && !raw.includes('_')) return raw;
+    const slug = String(rec.clinica_id || raw || '').trim();
+    if (!slug) return '---';
+    return SLUG_TO_NAME[slug] || slug.replace(/_/g, ' ');
+  }
+
+  async function login(username, password) {
+    purgeStaleLocalCaches();
+    const uNorm = String(username || '').trim().toLowerCase();
+    const manifest = await fetchVaultFile('auth_manifest.json');
+    const accKey = Object.keys(manifest.accounts || {}).find(k => k.toLowerCase() === uNorm);
+    if (!accKey) throw new Error('Credenciales inválidas.');
+    const acc = manifest.accounts[accKey];
+    const kek = await deriveAesKey(password, acc.salt_hex, acc.iterations || 600000);
+    const vobj = await fetchVaultFile(acc.vault_file);
+
+    let sessionData;
+    if (acc.rol === 'admin') {
+      const plain = await decryptJson(kek, vobj.data);
+      const rawKekB64 = bytesToB64(new Uint8Array(await crypto.subtle.exportKey('raw', kek)));
+      sessionData = {
+        username: accKey,
+        rol: 'admin',
+        clinica_id: '*',
+        clinica_nombre: acc.clinica_nombre || 'JC Path Lab',
+        vault_file: acc.vault_file,
+        raw_kek_b64: rawKekB64,
+        clinic_deks: plain.clinic_deks || {},
+        github_token: plain.github_token || '',
+        records: sortRecordsDesc(plain.records || [])
+      };
+    } else {
+      const wDek = await decryptJson(kek, vobj.wrapped_deks[accKey]);
+      const dekKey = await importRawAesKey(wDek.dek_b64);
+      const plain = await decryptJson(dekKey, vobj.data);
+      sessionData = {
+        username: accKey,
+        rol: 'clinica',
+        clinica_id: acc.clinica_id,
+        clinica_nombre: acc.clinica_nombre || cleanClinica({ clinica_id: acc.clinica_id }),
+        vault_file: acc.vault_file,
+        records: sortRecordsDesc(plain.records || [])
+      };
+    }
+
+    sessionStorage.setItem(SESS_KEY, JSON.stringify(sessionData));
+    try {
+      const cu = { username: accKey, role: sessionData.rol, rol: sessionData.rol, clinica_id: sessionData.clinica_id, name: sessionData.clinica_nombre };
+      sessionStorage.setItem('currentUser', JSON.stringify(cu));
+      localStorage.setItem('currentUser', JSON.stringify(cu));
+      localStorage.setItem('reportes_api_user', JSON.stringify(cu));
+      sessionStorage.setItem('reportes_api_token', 'vault_session_' + accKey);
+    } catch (_) {}
+    return sessionData;
+  }
+
+  function getSession() {
+    try {
+      return JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function refreshFromGitHub() {
+    const sess = getSession();
+    if (!sess) return null;
+    const manifest = await fetchVaultFile('auth_manifest.json', sess.github_token);
+    const acc = manifest.accounts[sess.username];
+    const vobj = await fetchVaultFile(acc.vault_file, sess.github_token);
+    if (sess.rol === 'admin') {
+      const kek = await importRawAesKey(sess.raw_kek_b64);
+      const plain = await decryptJson(kek, vobj.data);
+      sess.records = sortRecordsDesc(plain.records || []);
+      sess.clinic_deks = plain.clinic_deks || sess.clinic_deks;
+    } else {
+      // For clinic user, re-fetch requires decrypting with stored session? Keep existing dek or fetch
+      // Clinic vault wrapped_deks requires user password; prompt or keep current if no password stored
+      return sess.records;
+    }
+    sessionStorage.setItem(SESS_KEY, JSON.stringify(sess));
+    return sess.records;
+  }
+
+  async function putGitHubFile(relPath, contentObj, token, message) {
+    const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/vault/${relPath}`;
+    let sha = undefined;
+    const g = await fetch(url + '?ref=main&t=' + Date.now(), {
+      cache: 'no-store',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+    });
+    if (g.ok) {
+      const info = await g.json();
+      sha = info.sha;
+    }
+    const bodyBytes = new TextEncoder().encode(JSON.stringify(contentObj));
+    const putBody = { message, content: bytesToB64(bodyBytes), branch: 'main' };
+    if (sha) putBody.sha = sha;
+    const p = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(putBody)
+    });
+    if (!p.ok) {
+      const errTxt = await p.text();
+      throw new Error(`GitHub PUT ${relPath} (${p.status}): ${errTxt.slice(0, 120)}`);
+    }
+    return await p.json();
+  }
+
+  async function syncClinicAndAdminVaults(sess, affectedCid, message) {
+    if (affectedCid && sess.clinic_deks[affectedCid]) {
+      const clinicVaultName = `clinica_${affectedCid}.enc.json`;
+      const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token);
+      const dekKey = await importRawAesKey(sess.clinic_deks[affectedCid]);
+      const cRecs = sess.records.filter(r => r.clinica_id === affectedCid);
+      curClinicVault.data = await encryptJson(dekKey, { clinica_id: affectedCid, records: cRecs });
+      await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
+    }
+    const kek = await importRawAesKey(sess.raw_kek_b64);
+    const encAdmin = await encryptJson(kek, {
+      records: sess.records,
+      clinic_deks: sess.clinic_deks,
+      github_token: sess.github_token
+    });
+    await putGitHubFile(sess.vault_file, { v: 1, data: encAdmin }, sess.github_token, message);
+  }
+
+  async function saveRecord(incoming) {
+    const sess = getSession();
+    if (!sess || sess.rol !== 'admin' || !sess.github_token) throw new Error('Solo admin puede guardar');
+    const cod = String(incoming.codAtencion || incoming.cod_atencion || incoming.id || '').trim().toUpperCase();
+    if (!cod) throw new Error('Código de atención requerido');
+    const [ca, ct, cn] = parseCod(cod);
+    const cliName = cleanClinica(incoming);
+    const cid = String(incoming.clinica_id || normSlug(cliName) || '').trim();
+    const rec = Object.assign({}, incoming, {
+      id: cod,
+      codAtencion: cod,
+      cod_atencion: cod,
+      cod_anio: ca,
+      cod_tipo: ct,
+      cod_num: cn,
+      clinica: cliName === '---' ? '' : cliName,
+      clinica_id: cid,
+      service: ct || incoming.service || (cod.includes('C-') ? 'C' : 'Q'),
+      area: ct || incoming.area || (cod.includes('C-') ? 'C' : 'Q'),
+      updated_at: new Date().toISOString()
+    });
+    rec.semaforo = computeSemaforo(rec);
+
+    const idx = sess.records.findIndex(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
+    if (idx >= 0) sess.records[idx] = Object.assign({}, sess.records[idx], rec);
+    else sess.records.unshift(rec);
+    sess.records = sortRecordsDesc(sess.records);
+    sessionStorage.setItem(SESS_KEY, JSON.stringify(sess));
+
+    await syncClinicAndAdminVaults(sess, cid, `Vault update ${cod}`);
+    return rec;
+  }
+
+  async function deleteRecord(codAtencion) {
+    const sess = getSession();
+    if (!sess || sess.rol !== 'admin' || !sess.github_token) throw new Error('Solo admin puede eliminar');
+    const cod = String(codAtencion || '').trim().toUpperCase();
+    const prev = sess.records.find(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
+    const cid = prev ? prev.clinica_id : '';
+    sess.records = sess.records.filter(r => String(r.codAtencion || r.id || '').toUpperCase() !== cod);
+    sessionStorage.setItem(SESS_KEY, JSON.stringify(sess));
+    await syncClinicAndAdminVaults(sess, cid, `Vault delete ${cod}`);
+    return true;
+  }
+
+  global.JCVault = {
+    login,
+    getSession,
+    getRecords: () => (getSession()?.records || []),
+    getRecord: (cod) => (getSession()?.records || []).find(r => String(r.codAtencion || r.id || '').toUpperCase() === String(cod || '').trim().toUpperCase()) || null,
+    refreshFromGitHub,
+    saveRecord,
+    deleteRecord,
+    computeSemaforo,
+    cleanMed,
+    cleanClinica,
+    purgeStaleLocalCaches
+  };
+})(window);

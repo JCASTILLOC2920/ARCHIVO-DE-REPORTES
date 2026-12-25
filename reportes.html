@@ -13195,7 +13195,7 @@ html body .report-editor-container {
       .modal-content, .editor-modal-content { width: 95vw !important; max-width: 95vw !important; max-height: 90vh; overflow-y: auto; }
     }
   </style>
-  <script>/* JC_PURGE_STALE_LOCAL */ try{window.REAL_SUPABASE_PATIENTS=[];['patientDatabaseLocal','patientDatabase','pendingSyncWrites','jc_data_ver'].forEach(function(k){localStorage.removeItem(k);});if(window.indexedDB&&indexedDB.deleteDatabase){indexedDB.deleteDatabase('ClinicaReportesDB');}}catch(_e){}</script>
+  <script>/* JC_PURGE_STALE_LOCAL */ try{window.REAL_SUPABASE_PATIENTS=[];['patientDatabaseLocal','patientDatabase','pendingSyncWrites'].forEach(function(k){localStorage.removeItem(k);});if(window.indexedDB&&indexedDB.deleteDatabase){indexedDB.deleteDatabase('ClinicaReportesDB');}}catch(_e){}</script>
   <style>
     #jc-api-user, #jc-api-pass, #username, #password, input[name="username"], input[name="password"] {
       text-transform: none !important;
@@ -40205,7 +40205,7 @@ window.cortanaFiltrar = function(tipo) {
       if (srv === 'C') return /^\d{2}C-/i.test(c);
       return true;
     });
-    var tb = document.getElementById('patientsTableBody');
+    var tb = document.getElementById('tableBody');
     if (tb) paintRows(tb, filtered);
     var info = document.getElementById('patientsTableInfo');
     if (info) info.textContent = 'Mostrando 1 - ' + Math.min(30, filtered.length) + ' de ' + filtered.length + ' registros (Total bóveda: ' + recs.length + ')';
@@ -40226,7 +40226,7 @@ window.cortanaFiltrar = function(tipo) {
     if (window.JCVault && window.JCVault.getSession()) {
       window._jcRenderVaultRecords();
     } else {
-      var tb = document.getElementById('patientsTableBody');
+      var tb = document.getElementById('tableBody');
       showApiLoginBar(tb, '', 'github_vault');
     }
     // Hook savePatientBtn if present
