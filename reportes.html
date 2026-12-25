@@ -13184,6 +13184,7 @@ html body .report-editor-container {
 </script>
 <link rel="stylesheet" href="estilos_diseno_elite_modal.css"><!-- real_local_db_backup.js retirado (Fase 6: SQLite API unica) -->
   <!-- JC_SW_CACHE_KILLSWITCH -->
+  <script>/* JC_PURGE_STALE_LOCAL */ try{window.REAL_SUPABASE_PATIENTS=[];['patientDatabaseLocal','patientDatabase','pendingSyncWrites','jc_data_ver'].forEach(function(k){localStorage.removeItem(k);});if(window.indexedDB&&indexedDB.deleteDatabase){indexedDB.deleteDatabase('ClinicaReportesDB');}}catch(_e){}</script>
   <style>
     #jc-api-user, #jc-api-pass, #username, #password, input[name="username"], input[name="password"] {
       text-transform: none !important;
@@ -27758,7 +27759,7 @@ window.updateApiSyncBanner = function() {
                           var dni = (item.dni && String(item.dni).trim() !== '' && String(item.dni).trim() !== '0' && String(item.dni).trim() !== '---') ? String(item.dni).trim() : '---';
 
 
-                          var med = item.medSolicitante || item.med_solicitante || item.medico_solicitante || item.doctor || item.medico || '---';
+                          var med = item.medSolicitante || item.med_solicitante || item.medico_solicitante || '---';
 
 
                           var pac = item.paciente || ((item.apellidos || '') + ', ' + (item.nombres || '')) || '---';
@@ -40068,7 +40069,7 @@ window.cortanaFiltrar = function(tipo) {
       + '<button type="button" onclick="document.getElementById(\'jc-api-detail-modal\').remove()" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;">✕</button>'
       + '</div>'
       + '<p><b>Paciente:</b> ' + e(r.paciente || r.nombre_paciente || '---') + ' | <b>DNI:</b> ' + e(r.dni || '---') + '</p>'
-      + '<p><b>Médico / Sede:</b> ' + e(r.medico || r.doctor || '---') + ' / ' + e(r.clinica || r.sede || '---') + '</p>'
+      + '<p><b>Médico / Sede:</b> ' + e(r.medSolicitante || r.med_solicitante || '---') + ' / ' + e(r.clinica || r.sede || '---') + '</p>'
       + '<p><b>Espécimen:</b> ' + e(r.especimen || r.muestra || '---') + '</p>'
       + '<p><b>Macroscopía:</b><br>' + e(r.macro || r.macroscopia || r.descripcion_macro || '---') + '</p>'
       + '<p><b>Microscopía:</b><br>' + e(r.micro || r.microscopia || r.descripcion_micro || '---') + '</p>'
