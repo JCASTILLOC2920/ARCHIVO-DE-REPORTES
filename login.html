@@ -1089,84 +1089,24 @@
             return '';
         }
 
+        /* JCVAULT_LOGIN_DIRECT */
         if (loginForm) {
             loginForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (alertError) alertError.style.display = 'none';
                 if (btnSpinner) btnSpinner.style.display = 'inline-block';
-                if (btnText) btnText.textContent = 'Verificando...';
-
+                if (btnText) btnText.textContent = 'Descifrando bóveda...';
                 const user = usernameInput ? usernameInput.value.trim() : '';
-                const pass = passwordInput ? passwordInput.value.trim() : '';
-                const inputHash = await computeSHA256(pass);
-                const matchMeta = usersDatabase.find(u => (u.usuario || '').toLowerCase() === user.toLowerCase());
-                const matchLocal = usersDatabase.find(u => {
-                    const matchUser = (u.usuario || '').toLowerCase() === user.toLowerCase();
-                    if (!matchUser) return false;
-                    if (u.claveHash && inputHash) return u.claveHash === inputHash;
-                    return u.clave === pass;
-                });
-
-                let apiResult = null;
-                let apiNetworkError = false;
+                const pass = passwordInput ? passwordInput.value : '';
                 try {
-                    const apiBase = await resolveLoginApiBase();
-                    if (apiBase) {
-                        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-                        const tid = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
-                        const res = await fetch(apiBase + '/api/login', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ username: user, password: pass }),
-                            signal: ctrl ? ctrl.signal : undefined
-                        });
-                        if (tid) clearTimeout(tid);
-                        apiResult = await res.json().catch(() => ({ ok: false }));
-                    } else {
-                        apiNetworkError = true;
-                    }
-                } catch (_) {
-                    apiNetworkError = true;
-                }
-
-                if (apiResult && apiResult.ok && apiResult.token) {
-                    const isAdm = (apiResult.rol === 'admin');
-                    const baseMeta = matchMeta ? Object.assign({}, matchMeta) : {};
-                    delete baseMeta.clave;
-                    delete baseMeta.claveHash;
-                    const safeUser = Object.assign({
-                        usuario: apiResult.username || user,
-                        nombres: apiResult.clinica_id || user,
-                        clinica: apiResult.clinica_id || ''
-                    }, baseMeta, {
-                        usuario: apiResult.username || baseMeta.usuario || user,
-                        perfil: isAdm ? 'Administrador' : (baseMeta.perfil || 'Usuario'),
-                        apiRole: apiResult.rol,
-                        clinica_id: apiResult.clinica_id || ''
-                    });
-                    try { sessionStorage.setItem('reportes_api_token', apiResult.token); } catch (_) {}
-                    try { localStorage.setItem('jc_api_token', apiResult.token); } catch (_) {}
-                    try { localStorage.setItem('reportes_api_user', JSON.stringify({ username: safeUser.usuario, rol: apiResult.rol, clinica_id: safeUser.clinica_id })); } catch (_) {}
-                    try { localStorage.setItem('currentUser', JSON.stringify(safeUser)); } catch (_) {}
-                    try { sessionStorage.setItem('currentUser', JSON.stringify(safeUser)); } catch (_) {}
+                    await window.JCVault.login(user, pass);
                     window.location.href = 'reportes.html';
-                    return;
+                } catch (err) {
+                    if (btnSpinner) btnSpinner.style.display = 'none';
+                    if (btnText) btnText.textContent = 'Iniciar Sesión';
+                    if (alertMessage) alertMessage.textContent = (err && err.message) ? err.message : 'Usuario o contraseña incorrectos.';
+                    if (alertError) alertError.style.display = 'flex';
                 }
-
-                if (apiNetworkError && matchLocal) {
-                    const safeLocal = Object.assign({}, matchLocal);
-                    delete safeLocal.clave;
-                    delete safeLocal.claveHash;
-                    try { localStorage.setItem('currentUser', JSON.stringify(safeLocal)); } catch (_) {}
-                    try { sessionStorage.setItem('currentUser', JSON.stringify(safeLocal)); } catch (_) {}
-                    window.location.href = 'reportes.html';
-                    return;
-                }
-
-                if (btnSpinner) btnSpinner.style.display = 'none';
-                if (btnText) btnText.textContent = 'Iniciar Sesión';
-                if (alertMessage) alertMessage.textContent = 'Usuario o contraseña incorrectos.';
-                if (alertError) alertError.style.display = 'flex';
             });
         }
     </script>
@@ -1207,27 +1147,6 @@
             });
         })();
     </script>
-<script>
-(function(){
-  document.addEventListener('DOMContentLoaded', function(){
-    var f = document.querySelector('form');
-    if (!f || f.dataset.jcVaultLogin) return;
-    f.dataset.jcVaultLogin = '1';
-    f.addEventListener('submit', async function(ev){
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      var u = (document.getElementById('username') || document.querySelector('input[type="text"]') || {}).value || '';
-      var p = (document.getElementById('password') || document.querySelector('input[type="password"]') || {}).value || '';
-      try {
-        await window.JCVault.login(u, p);
-        window.location.href = 'reportes.html';
-      } catch (err) {
-        var m = document.getElementById('errorMsg') || document.getElementById('loginError') || document.querySelector('.error-message');
-        if (m) { m.textContent = (err && err.message) ? err.message : 'Credenciales inválidas.'; m.style.display = 'block'; }
-      }
-    }, true);
-  });
-})();
-</script>
+
 </body>
 </html>

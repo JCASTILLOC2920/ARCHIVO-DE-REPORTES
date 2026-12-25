@@ -40222,12 +40222,17 @@ window.cortanaFiltrar = function(tipo) {
     await window.JCVault.deleteRecord(cod);
     window._jcRenderVaultRecords();
   };
+  /* JC_SESSION_GUARD_AND_LOGOUT */
+  window.logout = window.cerrarSesion = function () {
+    try { sessionStorage.removeItem('jc_vault_session_v1'); sessionStorage.removeItem('currentUser'); localStorage.removeItem('currentUser'); } catch (_) {}
+    window.location.href = 'login.html';
+  };
   document.addEventListener('DOMContentLoaded', function () {
     if (window.JCVault && window.JCVault.getSession()) {
       window._jcRenderVaultRecords();
     } else {
-      var tb = document.getElementById('tableBody');
-      showApiLoginBar(tb, '', 'github_vault');
+      window.location.replace('login.html');
+      return;
     }
     // Hook savePatientBtn if present
     var saveBtn = document.getElementById('savePatientBtn');
