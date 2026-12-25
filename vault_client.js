@@ -111,7 +111,20 @@
         }
       } catch (_) {}
     }
-    // 2. Direct raw.githubusercontent.com (no 1MB limit, no-store)
+    // 2. Commit-SHA immutable URL (bypasses 5-min GitHub/CDN cache in real time)
+    try {
+      const hdrs = ghToken ? { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' } : { Accept: 'application/vnd.github+json' };
+      const cr = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/main?t=${ts}`, { cache: 'no-store', headers: hdrs });
+      if (cr.ok) {
+        const cObj = await cr.json();
+        if (cObj && cObj.sha) {
+          const shaUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${cObj.sha}/vault/${relPath}`;
+          const rSha = await fetch(shaUrl, { cache: 'no-store' });
+          if (rSha.ok) return await rSha.json();
+        }
+      }
+    } catch (_) {}
+    // 2b. Direct raw.githubusercontent.com fallback
     try {
       const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/vault/${relPath}?t=${ts}`;
       const rRaw = await fetch(rawUrl, { cache: 'no-store' });
@@ -275,16 +288,21 @@
 
   async function syncClinicAndAdminVaults(sess, affectedCid, message) {
     const recs = _memRecords || [];
-    if (affectedCid && sess.clinic_deks[affectedCid]) {
-      const clinicVaultName = `clinica_${affectedCid}.enc.json`;
-      const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token);
-      const dekKey = await importRawAesKey(sess.clinic_deks[affectedCid]);
-      curClinicVault.data = await encryptJson(dekKey, { clinica_id: affectedCid, records: recs });
-      await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
-    }
+    const deks = sess.clinic_deks || {};
     const kek = await importRawAesKey(sess.raw_kek_b64);
-    const encAdmin = await encryptJson(kek, { records: recs, clinic_deks: sess.clinic_deks, github_token: sess.github_token });
+    const encAdmin = await encryptJson(kek, { records: recs, clinic_deks: deks, github_token: sess.github_token });
     await putGitHubFile(sess.vault_file, { v: 1, data: encAdmin }, sess.github_token, message);
+    const cids = Object.keys(deks);
+    for (let i = 0; i < cids.length; i++) {
+      const cid = cids[i];
+      const clinicVaultName = `clinica_${cid}.enc.json`;
+      try {
+        const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token);
+        const dekKey = await importRawAesKey(deks[cid]);
+        curClinicVault.data = await encryptJson(dekKey, { clinica_id: cid, records: recs });
+        await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
+      } catch (_e) {}
+    }
   }
 
   async function saveRecord(incoming) {

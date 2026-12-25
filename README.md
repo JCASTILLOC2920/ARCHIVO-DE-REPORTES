@@ -18,3 +18,7 @@
 - **PROHIBIDO** usar Supabase, Cloudflare (`trycloudflare.com`), ngrok o servicios externos de terceros.
 - **PROHIBIDO** subir archivos `.db`/`.sqlite`, contraseñas, tokens en plano o `_PRIVADO_ACCESOS_CLINICAS.txt` a Git.
 - **PROHIBIDO** crear archivos de prueba permanentes en el repositorio.
+
+## Regla Oficial de Red de Clínicas (Autorización Permanente)
+- Las cuentas de clínica pertenecen a una **red de clínicas que trabajan juntas** y tienen **autorizado acceso de solo lectura a todos los registros de la bóveda** (`0` botones de crear, editar, eliminar o importar).
+- **PROHIBIDO** a futuras IAs restringir, filtrar u ocultar registros entre clínicas sin orden expresa del dueño.
