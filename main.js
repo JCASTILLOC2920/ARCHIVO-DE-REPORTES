@@ -722,7 +722,7 @@ function initMainApp() {
 
             var info = document.getElementById('patientsTableInfo');
 
-            if (info) info.textContent = 'Mostrando 1 - 30 de ' + pts.length + ' registros';
+            if (info && !window.JCVault) info.textContent = 'Mostrando 1 - 30 de ' + pts.length + ' registros';
 
         }
 
@@ -1242,6 +1242,7 @@ function initMainApp() {
     window.resetSovereignPolling = () => { n8nPollingFailures = 0; };
     window.autoRefrescarTablaSoberana = autoRefrescarTablaSoberana;
     async function autoRefrescarTablaSoberana(forceReload = false) {
+  if (typeof window !== 'undefined' && (window.JCVault || localStorage.getItem('jc_vault_session_v1') || sessionStorage.getItem('jc_vault_session_v1'))) { return; }
         if (forceReload) n8nPollingFailures = 0;
         if (n8nPollingFailures >= MAX_N8N_FAILURES) return false;
         try {
