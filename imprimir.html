@@ -3,7 +3,7 @@
 <html>
 
 <head>
-  <script src="vault_client.js?v=20261225_optA14"></script>
+  <script src="vault_client.js?v=20261225_optA25"></script>
 
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 
@@ -79,7 +79,7 @@
 
     <meta name="color-scheme" content="dark">
 
-    <script src="pwa_init.js?v=20261225_optA14"></script>
+    <script src="pwa_init.js?v=20261225_optA25"></script>
 
     <!-- SDK de Supabase -->
 
@@ -87,11 +87,11 @@
 
     <!-- Configuración de Supabase -->
 
-    <script src="supabase_config.js?v=20261225_optA14"></script>
+    <script src="supabase_config.js?v=20261225_optA25"></script>
 
     <!-- Respaldo Maestro de Informes -->
 
-    <script src="real_supabase_backup.js?v=20261225_optA14"></script>
+    <script src="real_supabase_backup.js?v=20261225_optA25"></script>
 
     <!-- Scripts obsoletos media_blobs_seed.js y reportes.js removidos (0 errores 404) -->
 
@@ -101,7 +101,7 @@
 
     <!-- Librería QRCode para Verificación Institucional (PMC13645536) -->
 
-    <script src="qrcode.min.js?v=20261225_optA14"></script>
+    <script src="qrcode.min.js?v=20261225_optA25"></script>
 
     <meta charset="utf-8">
 
@@ -2099,7 +2099,7 @@
       .pv-toolbar { flex-wrap: wrap; gap: 6px; }
     }
 </style>
-  <script src="config_local.js?v=20261225_optA14"></script>
+  <script src="config_local.js?v=20261225_optA25"></script>
 <style>@media screen and (max-width:768px){body,.page,.report-sheet{width:100%!important;max-width:100vw!important;overflow-x:auto;padding:8px!important;box-sizing:border-box;}}</style>
 </head>
 <body>
@@ -3652,19 +3652,14 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
 
                 const formattedDate = (d) => {
-
-                    if (!d) return '';
-
-                    const parts = d.split('-');
-
-                    if (parts.length === 3) {
-
-                        return `${parts[2]}/${parts[1]}/${parts[0]}`;
-
-                    }
-
-                    return d;
-
+                    if (d == null) return '';
+                    const s = String(d).replace(/\s*-\s*/g, '-').trim();
+                    if (!s || s === '---' || s === 'null') return '';
+                    const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+                    if (mIso) return `${mIso[3].padStart(2, '0')}/${mIso[2].padStart(2, '0')}/${mIso[1]}`;
+                    const mLat = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+                    if (mLat) return `${mLat[1].padStart(2, '0')}/${mLat[2].padStart(2, '0')}/${mLat[3]}`;
+                    return s;
                 };
 
                 
@@ -3709,9 +3704,9 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                 const code = pat.codAtencion || pat.cod_atencion || pat.codigo || paramCodAtencion || '---';
 
-                const dateRecepcion = formattedDate(pat.fecRegistro || pat.fec_registro || pat.fecha_recepcion || '');
+                const dateRecepcion = formattedDate(pat.fecRecepcion || pat.fechaRecepcion || pat.fecRegistro || pat.fec_registro || pat.fecha_recepcion || pat.fecha_ingreso || pat.fechaIngreso || '');
 
-                const dateInforme = formattedDate(pat.fecEntrega || pat.fec_entrega || pat.fecha_informe || pat.fecInforme || pat.fec_informe || '');
+                const dateInforme = formattedDate(pat.fecEntrega || pat.fechaEntrega || pat.fec_entrega || pat.fecha_informe || pat.fecInforme || pat.fec_informe || '');
 
                 
 
@@ -6135,7 +6130,7 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
     <!-- Motor Visor Macroscópico 360° Quirúrgico Móvil (Boceto 2) -->
 
-    <script type="module" src="macro_viewer_360.js?v=20261225_optA14"></script>
+    <script type="module" src="macro_viewer_360.js?v=20261225_optA25"></script>
 
 </body>
 
