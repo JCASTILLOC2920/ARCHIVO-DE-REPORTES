@@ -13183,6 +13183,28 @@ html body .report-editor-container {
   };
 </script>
 <link rel="stylesheet" href="estilos_diseno_elite_modal.css"><!-- real_local_db_backup.js retirado (Fase 6: SQLite API unica) -->
+  <!-- JC_SW_CACHE_KILLSWITCH -->
+  <style>
+    #jc-api-user, #jc-api-pass, #username, #password, input[name="username"], input[name="password"] {
+      text-transform: none !important;
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { r.unregister(); });
+          });
+        }
+        if ('caches' in window) {
+          caches.keys().then(function (keys) {
+            keys.forEach(function (k) { caches.delete(k); });
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body>
 <div class="app-container" id="appContainer">
