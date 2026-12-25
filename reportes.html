@@ -3083,7 +3083,10 @@ if (!currentUser) {
 
 
 
-    </style>
+    
+#jc-api-user, #jc-api-pass, input[data-no-uppercase="1"] { text-transform: none !important; }
+body.jc-role-clinica .edit-btn, body.jc-role-clinica .delete-btn, body.jc-role-clinica button[title="Modificar"], body.jc-role-clinica button[title="Editar"], body.jc-role-clinica button[title="Eliminar"] { display: none !important; }
+</style>
 
 
 
@@ -40054,6 +40057,7 @@ window.cortanaFiltrar = function(tipo) {
     document.body.appendChild(m);
   };
   function paintRows(tb, rows) {
+    try { document.body.classList.toggle('jc-role-clinica', !(window._jcEsAdminActual && window._jcEsAdminActual())); } catch (_e) {}
     var slice = rows.slice(0, 30);
     var html = '';
     for (var i = 0; i < slice.length; i++) {
@@ -40110,32 +40114,26 @@ window.cortanaFiltrar = function(tipo) {
   }
   function showApiLoginBar(tb, apiUrl, provider) {
     if (document.getElementById('jc-api-login-overlay')) return;
+    if (!document.getElementById('jc-api-login-case-css')) {
+      var st = document.createElement('style');
+      st.id = 'jc-api-login-case-css';
+      st.textContent = '#jc-api-login-overlay input, #jc-api-user, #jc-api-pass { text-transform: none !important; }';
+      document.head.appendChild(st);
+    }
     var bar = document.createElement('div');
     bar.id = 'jc-api-login-overlay';
     bar.style.cssText = 'position:fixed;inset:0;background:rgba(3,7,18,.88);z-index:999999;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;';
     bar.innerHTML = '<form id="jc-api-login-form" style="background:#0f172a;border:1px solid #334155;border-radius:16px;padding:38px 36px;width:min(92vw,620px);box-sizing:border-box;color:#f8fafc;box-shadow:0 16px 48px rgba(0,0,0,.65);font-size:18px;">'
       + '<h3 style="margin:0 0 22px;font-size:26px;text-align:center;">Iniciar sesión — JC Path Lab</h3>'
-      + '<input id="jc-api-user" type="text" placeholder="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required style="width:100%;box-sizing:border-box;padding:15px 16px;margin-bottom:16px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:18px;text-transform:none !important;">'
+      + '<input id="jc-api-user" data-no-uppercase="1" type="text" placeholder="Usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required style="width:100%;box-sizing:border-box;padding:15px 16px;margin-bottom:16px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:18px;text-transform:none !important;">'
       + '<div style="position:relative;margin-bottom:20px;">'
-      + '<input id="jc-api-pass" type="password" placeholder="Contraseña" autocomplete="current-password" required style="width:100%;box-sizing:border-box;padding:15px 52px 15px 16px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:18px;text-transform:none !important;">'
+      + '<input id="jc-api-pass" data-no-uppercase="1" type="password" placeholder="Contraseña" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required style="width:100%;box-sizing:border-box;padding:15px 52px 15px 16px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:18px;text-transform:none !important;">'
       + '<button id="jc-api-toggle-pass" type="button" title="Mostrar/ocultar contraseña" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:#cbd5e1;cursor:pointer;font-size:22px;padding:4px 8px;">👁</button>'
       + '</div>'
       + '<button type="submit" style="width:100%;padding:16px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-size:19px;font-weight:700;cursor:pointer;">Entrar</button>'
       + '<div id="jc-api-login-msg" style="margin-top:14px;font-size:15px;color:#f87171;text-align:center;"></div>'
       + '</form>';
     document.body.appendChild(bar);
-    var userInput = document.getElementById('jc-api-user');
-    if (userInput) {
-      userInput.addEventListener('input', function (ev) {
-        ev.stopImmediatePropagation();
-        var s = this.selectionStart, e = this.selectionEnd;
-        var low = this.value.toLowerCase();
-        if (this.value !== low) {
-          this.value = low;
-          try { this.setSelectionRange(s, e); } catch (_) {}
-        }
-      }, true);
-    }
     var toggleBtn = document.getElementById('jc-api-toggle-pass');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', function () {
@@ -40144,42 +40142,56 @@ window.cortanaFiltrar = function(tipo) {
         passInput.type = (passInput.type === 'password') ? 'text' : 'password';
       });
     }
-    document.getElementById('jc-api-login-form').addEventListener('submit', function (ev) {
+    document.getElementById('jc-api-login-form').addEventListener('submit', async function (ev) {
       ev.preventDefault();
-      var u = document.getElementById('jc-api-user').value.trim().toLowerCase();
+      var u = document.getElementById('jc-api-user').value.trim();
       var p = document.getElementById('jc-api-pass').value;
       var msg = document.getElementById('jc-api-login-msg');
       msg.textContent = 'Validando...';
-      var hdrs = { 'Content-Type': 'application/json' };
-      fetch(apiUrl.replace(/\/$/, '') + '/api/login', {
-        method: 'POST', headers: hdrs, body: JSON.stringify({ username: u, password: p })
-      }).then(function (r) {
-        return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
-      }).then(function (res) {
-        if (!res.ok || !res.body || !res.body.token) {
+      try {
+        var resolvedBase = '';
+        if (typeof window.resolveApiBaseUrl === 'function') {
+          try { resolvedBase = await window.resolveApiBaseUrl(); } catch (_e) {}
+        }
+        var targetBase = (resolvedBase || apiUrl || '').replace(/\/+$/, '');
+        var r = await fetch(targetBase + '/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p })
+        });
+        var j = await r.json().catch(function () { return {}; });
+        if (!r.ok || !j || !j.token) {
           msg.textContent = 'Credenciales inválidas.';
           return;
         }
-        localStorage.setItem('jc_api_token', res.body.token);
-        try { sessionStorage.setItem('reportes_api_token', res.body.token); } catch(_e){}
+        localStorage.setItem('jc_api_token', j.token);
+        try { sessionStorage.setItem('reportes_api_token', j.token); } catch (_e) {}
         try {
-          var apiMeta = { username: res.body.username || u, rol: res.body.rol || 'clinica', clinica_id: res.body.clinica_id || '' };
+          var apiMeta = { username: j.username || u.toLowerCase(), rol: j.rol || 'clinica', clinica_id: j.clinica_id || '' };
           localStorage.setItem('reportes_api_user', JSON.stringify(apiMeta));
           var cuPrev = {};
-          try { cuPrev = JSON.parse(localStorage.getItem('currentUser') || '{}') || {}; } catch(_e){}
+          try { cuPrev = JSON.parse(localStorage.getItem('currentUser') || '{}') || {}; } catch (_e) {}
           cuPrev.usuario = apiMeta.username;
           cuPrev.apiRole = apiMeta.rol;
           cuPrev.clinica_id = apiMeta.clinica_id;
           if (apiMeta.rol === 'admin') cuPrev.perfil = 'Administrador';
           localStorage.setItem('currentUser', JSON.stringify(cuPrev));
           sessionStorage.setItem('currentUser', JSON.stringify(cuPrev));
-        } catch(_e){}
-        if (typeof window.autoRefrescarTablaSoberana === 'function') { try { window.autoRefrescarTablaSoberana(); } catch(_e){} }
+        } catch (_e) {}
+        window.__API_SYNC_STATUS = { state: 'OK', httpStatus: 200, count: 0, message: 'Sesión activa', updatedAt: new Date().toISOString() };
+        if (typeof window.updateApiSyncBanner === 'function') { try { window.updateApiSyncBanner(); } catch (_e) {} }
+        if (typeof window.resetSovereignPolling === 'function') { try { window.resetSovereignPolling(); } catch (_e) {} }
+        var pSync = null;
+        if (typeof window.obtenerPacientes === 'function') {
+          try { pSync = window.obtenerPacientes({ backgroundSync: true, limit: 7000, forceReplace: true, returnPromise: true }); } catch (_e) {}
+        }
+        var pAuto = (typeof window.autoRefrescarTablaSoberana === 'function') ? window.autoRefrescarTablaSoberana(true).catch(function(){}) : Promise.resolve();
+        await Promise.all([pSync || Promise.resolve(), pAuto]).catch(function(){});
+        await loadFromApi(tb, targetBase, provider, 0);
         bar.remove();
-        loadFromApi(tb, apiUrl, provider);
-      }).catch(function () {
+      } catch (_err) {
         msg.textContent = 'No se pudo conectar al servidor. Reintenta en ~1 min.';
-      });
+      }
     });
   }
   function renderApiPagination(tb, apiUrl, provider, total, limit, offset) {
@@ -40218,7 +40230,7 @@ window.cortanaFiltrar = function(tipo) {
       anchor.parentNode.appendChild(nav);
     }
   }
-  window._jcEsAdminActual = window._jcEsAdminActual || function () {
+  window._jcEsAdminActual = function () {
     try {
       var cu = JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'null');
       if (cu && (cu.perfil === 'Administrador' || cu.role === 'Administrador' || cu.apiRole === 'admin')) return true;
@@ -40258,7 +40270,7 @@ window.cortanaFiltrar = function(tipo) {
     var hdrs = { 'Authorization': 'Bearer ' + tok, 'X-Reportes-Token': tok };
     if (provider === 'tunnl') hdrs['tunnl-skip-browser-warning'] = '1';
     if (provider === 'localtunnel') hdrs['Bypass-Tunnel-Reminder'] = '1';
-    fetch(apiUrl.replace(/\/$/, '') + '/api/reportes?limit=' + limit + '&offset=' + offset, { headers: hdrs, cache: 'no-store' })
+    return fetch(apiUrl.replace(/\/$/, '') + '/api/reportes?limit=' + limit + '&offset=' + offset, { headers: hdrs, cache: 'no-store' })
       .then(function (r) {
         if (r.status === 401 || r.status === 403) {
           localStorage.removeItem('jc_api_token');

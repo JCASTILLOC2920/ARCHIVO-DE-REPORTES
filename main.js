@@ -702,7 +702,7 @@ function initMainApp() {
 
                         '<div class="action-hybrid-wrapper" style="display:inline-flex;gap:4px;">' +
 
-                            '<button type="button" class="action-btn edit-btn" data-cod="' + cod + '" data-action="editar|pdf|descargar_pdf" onclick="window.handleAction(\'editar\',\'' + cod + '\', event)" title="Modificar"><i class="fa-solid fa-pencil"></i></button>' +
+                            ((typeof window !== 'undefined' && window._jcEsAdminActual && window._jcEsAdminActual()) ? ('<button type="button" class="action-btn edit-btn" data-cod="' + cod + '" data-action="editar|pdf|descargar_pdf" onclick="window.handleAction(\'editar\',\'' + cod + '\', event)" title="Modificar"><i class="fa-solid fa-pencil"></i></button>') : '') +
                             '<button type="button" class="action-btn preview-pdf-btn" data-cod="' + cod + '" data-action="editar|pdf|descargar_pdf" onclick="window.handleAction(\'pdf\',\'' + cod + '\', event)" title="Ver PDF"><i class="fa-solid fa-eye"></i></button>' +
                             '<button type="button" class="action-btn download-pdf-btn" data-cod="' + cod + '" data-action="editar|pdf|descargar_pdf" onclick="window.handleAction(\'descargar_pdf\',\'' + cod + '\', event)" title="Descargar PDF"><i class="fa-solid fa-download"></i></button>' +
 
@@ -1239,156 +1239,100 @@ function initMainApp() {
 
 
 
+    window.resetSovereignPolling = () => { n8nPollingFailures = 0; };
     window.autoRefrescarTablaSoberana = autoRefrescarTablaSoberana;
-    async function autoRefrescarTablaSoberana() {
-
-        if (n8nPollingFailures >= MAX_N8N_FAILURES) return;
-
+    async function autoRefrescarTablaSoberana(forceReload = false) {
+        if (forceReload) n8nPollingFailures = 0;
+        if (n8nPollingFailures >= MAX_N8N_FAILURES) return false;
         try {
+            const _tok = ((typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) || (typeof localStorage !== 'undefined' && localStorage.getItem('jc_api_token')) || '').trim();
+            if (!_tok) return false;
+
+            let _uMB = ((typeof window !== 'undefined' && (window.API_BASE_URL || (window.LOCAL_DB_CONFIG && window.LOCAL_DB_CONFIG.apiBase))) || ((typeof location !== 'undefined' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) ? 'http://127.0.0.1:8010' : ''));
+            if (!_uMB && typeof window !== 'undefined' && typeof window.resolveApiBaseUrl === 'function') {
+                try { _uMB = await window.resolveApiBaseUrl(); } catch (_e) {}
+            }
+            const _uMain = (_uMB && _tok) ? String(_uMB).replace(/\/+$/, '') + '/webhook/obtener-pacientes?limit=7000' : '';
+            if (!_uMain) return false;
 
             const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-
-            const timeoutId = controller ? setTimeout(() => controller.abort(), 2000) : null;
-
-            const _nHost = (typeof window !== 'undefined' && window.location && window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') ? window.location.hostname : '127.0.0.1';
-
-            const _uMB=((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''));const _tok=((typeof sessionStorage!=='undefined'&&sessionStorage.getItem('reportes_api_token'))||(typeof localStorage!=='undefined'&&localStorage.getItem('jc_api_token'))||'').trim();const _uMain=(_uMB&&_tok)?String(_uMB).replace(/\/+$/,'')+'/webhook/obtener-pacientes?limit=7000':'';
-            const res=_uMain?await fetch(_uMain, {
-
+            const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+            const res = await fetch(_uMain, {
                 method: 'GET',
-
                 headers: { 'Accept': 'application/json', 'X-Reportes-Token': _tok, 'Authorization': 'Bearer ' + _tok },
-
                 signal: controller ? controller.signal : undefined
-
-            }).catch(() => null):null;
-
+            }).catch(() => null);
             if (timeoutId) clearTimeout(timeoutId);
 
-
+            if (res && (res.status === 401 || res.status === 403)) {
+                return false;
+            }
 
             if (res && res.ok) {
-
                 n8nPollingFailures = 0;
-
                 const data = await res.json();
-
-                if (data && Array.isArray(data.pacientes) && data.pacientes.length > 0) {
-
+                if (data && Array.isArray(data.pacientes)) {
                     let hayNovedades = false;
-
+                    const parsedList = [];
                     data.pacientes.forEach(raw => {
-
                         let p = raw;
-
                         if (raw.datos_json && typeof raw.datos_json === 'string') {
-                            try {
-                                const dj = JSON.parse(raw.datos_json);
-                                p = Object.assign({}, raw, dj);
-                            } catch(e) {}
+                            try { p = Object.assign({}, raw, JSON.parse(raw.datos_json)); } catch (e) {}
                         }
                         if (p.payload && typeof p.payload === 'string' && p.payload.trim().startsWith('{')) {
-                            try {
-                                const pj = JSON.parse(p.payload);
-                                p = Object.assign({}, pj, p);
-                            } catch(e) {}
+                            try { p = Object.assign({}, JSON.parse(p.payload), p); } catch (e) {}
                         }
-
-                        const cod = (p.codAtencion || p.cod_atencion || p.codigo || '').trim().toUpperCase();
-
-                        if (!cod) return;
-
-                        const idx = patientDatabase.findIndex(x => (x.codAtencion || x.cod_atencion || x.codigo || '').trim().toUpperCase() === cod);
-
-                        if (idx !== -1) {
-
-                            const actual = patientDatabase[idx];
-
-                            const actNom = String(actual.paciente || actual.nombres || '').toUpperCase();
-
-                            const esProvisional = actNom.includes('POR IDENTIFICAR') || actNom.includes('CASO ') || actNom.includes('SIN NOMBRE') || !actNom;
-
-                            const n8nNom = String(p.paciente || p.nombres || p.apellidos || '').trim();
-
-                            if ((esProvisional && n8nNom && !n8nNom.toUpperCase().includes('POR IDENTIFICAR')) || (p.diagnostico && p.diagnostico !== actual.diagnostico) || (!actual.especimen && p.especimen) || (!actual.fecRecepcion && p.fecRecepcion) || (!actual.dni && p.dni)) {
-                                Object.assign(actual, p);
-                                hayNovedades = true;
-                            }
-
-                        } else {
-
-                            patientDatabase.unshift(p);
-
-                            hayNovedades = true;
-
-                        }
-
+                        const rawCod = String(p.codAtencion || p.cod_atencion || p.codigo_atencion || p.codigo || p.id || '').trim();
+                        if (!rawCod) return;
+                        p.codAtencion = rawCod;
+                        parsedList.push(p);
                     });
 
-
+                    if (forceReload || patientDatabase.length <= 20) {
+                        patientDatabase.length = 0;
+                        parsedList.forEach(p => patientDatabase.push(p));
+                        hayNovedades = true;
+                    } else {
+                        parsedList.forEach(p => {
+                            const cod = (p.codAtencion || p.cod_atencion || p.codigo || '').trim().toUpperCase();
+                            const idx = patientDatabase.findIndex(x => (x.codAtencion || x.cod_atencion || x.codigo || '').trim().toUpperCase() === cod);
+                            if (idx !== -1) {
+                                const actual = patientDatabase[idx];
+                                const actNom = String(actual.paciente || actual.nombres || '').toUpperCase();
+                                const esProvisional = actNom.includes('POR IDENTIFICAR') || actNom.includes('CASO ') || actNom.includes('SIN NOMBRE') || !actNom;
+                                const n8nNom = String(p.paciente || p.nombres || p.apellidos || '').trim();
+                                if ((esProvisional && n8nNom && !n8nNom.toUpperCase().includes('POR IDENTIFICAR')) || (p.diagnostico && p.diagnostico !== actual.diagnostico) || (!actual.especimen && p.especimen) || (!actual.fecRecepcion && p.fecRecepcion) || (!actual.dni && p.dni)) {
+                                    Object.assign(actual, p);
+                                    hayNovedades = true;
+                                }
+                            } else {
+                                patientDatabase.unshift(p);
+                                hayNovedades = true;
+                            }
+                        });
+                    }
 
                     if (hayNovedades) {
-
                         sortPatientArray(patientDatabase);
-
                         safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(patientDatabase));
-
+                        if (typeof window !== 'undefined') window.__tableRenderGen = (window.__tableRenderGen || 0) + 1;
                         if (typeof window.refreshPatientTable === 'function') {
-
-                            window.refreshPatientTable(false);
-
+                            window.refreshPatientTable(forceReload);
                         } else if (typeof applyFilters === 'function') {
-
-                            applyFilters(false);
-
+                            applyFilters(forceReload);
                         }
-
-                        console.log('[Auto-Refresco Soberano n8n] Registros sincronizados en pantalla desde Docker n8n.');
-
                     }
-
+                    window.__API_SYNC_STATUS = { state: 'OK', httpStatus: 200, count: parsedList.length, message: 'Sincronizado', updatedAt: new Date().toISOString() };
+                    if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
+                    return true;
                 }
-
             } else {
-
                 n8nPollingFailures++;
-
-                if (n8nPollingFailures >= MAX_N8N_FAILURES) {
-
-                    console.info('[Circuit Breaker] Microservicio n8n no detectado en localhost:5678 tras 3 intentos. Polling detenido.');
-
-                    if (n8nPollingIntervalId) {
-
-                        clearInterval(n8nPollingIntervalId);
-
-                        n8nPollingIntervalId = null;
-
-                    }
-
-                }
-
             }
-
         } catch (e) {
-
             n8nPollingFailures++;
-
-            if (n8nPollingFailures >= MAX_N8N_FAILURES) {
-
-                console.info('[Circuit Breaker] Microservicio n8n no detectado en localhost:5678. Polling detenido.');
-
-                if (n8nPollingIntervalId) {
-
-                    clearInterval(n8nPollingIntervalId);
-
-                    n8nPollingIntervalId = null;
-
-                }
-
-            }
-
         }
-
+        return false;
     }
 
 

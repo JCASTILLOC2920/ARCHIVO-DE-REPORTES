@@ -270,7 +270,7 @@ export function safeSetLocalStorage(key, value, retryCount = 0) {
 
                         const store = tx.objectStore('pacientes_completos');
 
-                        store.put({ id: key, payload: value, updatedAt: new Date().toISOString() });
+                        /* omitido KV en store pacientes_completos (keyPath codAtencion) para evitar DataError y registros fantasma */
 
                     };
 
@@ -320,7 +320,7 @@ export function safeSetLocalStorage(key, value, retryCount = 0) {
 
                         const store = tx.objectStore('pacientes_completos');
 
-                        store.put({ id: key, payload: value, updatedAt: new Date().toISOString() });
+                        /* omitido KV en store pacientes_completos (keyPath codAtencion) para evitar DataError y registros fantasma */
 
                     };
 
@@ -1488,7 +1488,15 @@ export async function saveSurgicalCaseToLRU(patient) {
 
             const store = tx.objectStore(LRU_STORE_NAME);
 
-            try { store.put(caseData); } catch(_idbErr) {}
+            try {
+                if (caseData && typeof caseData === 'object') {
+                    if (!String(caseData.codAtencion || '').trim()) {
+                        const _fbCod = String(caseData.cod_atencion || caseData.codigo_atencion || caseData.codigo || caseData.id || '').trim();
+                        if (_fbCod) caseData.codAtencion = _fbCod;
+                    }
+                    if (String(caseData.codAtencion || '').trim()) { store.put(caseData); }
+                }
+            } catch (_idbErr) {}
 
             tx.oncomplete = () => resolve();
 
@@ -11339,7 +11347,7 @@ if (typeof window !== 'undefined') {
     window.__API_SYNC_STATUS = window.__API_SYNC_STATUS || { state: 'INIT', httpStatus: 0, count: 0, message: '', updatedAt: '' };
 }
 
-export const N8N_SOVEREIGN_CONFIG={get baseUrl(){return _jcB();},enabled:true,timeoutMs:10000,webhooks:{get guardarPaciente(){return _jcW('/webhook/guardar-paciente');},get guardarReporte(){return _jcW('/webhook/guardar-informe');},get obtenerPacientes(){return _jcW('/webhook/obtener-pacientes');},get eliminarPaciente(){return _jcW('/webhook/eliminar-paciente');},get syncGeneral(){return _jcW('/webhook/sync-general');}}};
+export const N8N_SOVEREIGN_CONFIG={get baseUrl(){return _jcB();},enabled:true,timeoutMs:12000,webhooks:{get guardarPaciente(){return _jcW('/webhook/guardar-paciente');},get guardarReporte(){return _jcW('/webhook/guardar-informe');},get obtenerPacientes(){return _jcW('/webhook/obtener-pacientes');},get eliminarPaciente(){return _jcW('/webhook/eliminar-paciente');},get syncGeneral(){return _jcW('/webhook/sync-general');}}};
 
 
 
@@ -11414,7 +11422,11 @@ export function obtenerPacientes(options = {}) {
 
         const limitParam = options.limit || 2000;
 
-        resolveApiBaseUrl().then(apiBase => {
+        if (options.forceReplace && Array.isArray(patientDatabase)) {
+            patientDatabase.length = 0;
+            patientMap.clear();
+        }
+        const _syncPromise = resolveApiBaseUrl().then(apiBase => {
             if (!apiBase) {
                 window.__API_SYNC_STATUS = { state: 'TUNNEL_DOWN', httpStatus: 0, count: patientDatabase.length, message: 'Sin URL de servidor activa en api_url.json', updatedAt: new Date().toISOString() };
                 if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
@@ -11426,10 +11438,14 @@ export function obtenerPacientes(options = {}) {
                 if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
                 return null;
             }
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const tid = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
             return fetch(`${apiBase}/webhook/obtener-pacientes?limit=${limitParam}`, {
                 method: 'GET',
-                headers: { 'Accept': 'application/json', 'X-Reportes-Token': tok, 'Authorization': 'Bearer ' + tok }
+                headers: { 'Accept': 'application/json', 'X-Reportes-Token': tok, 'Authorization': 'Bearer ' + tok },
+                signal: ctrl ? ctrl.signal : undefined
             }).then(async r => {
+                if (tid) clearTimeout(tid);
                 if (r.status === 401 || r.status === 403) {
                     window.__API_SYNC_STATUS = { state: 'AUTH_REQUIRED', httpStatus: r.status, count: patientDatabase.length, message: 'Sesion expirada o no autorizada', updatedAt: new Date().toISOString() };
                     if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
@@ -11481,7 +11497,7 @@ export function obtenerPacientes(options = {}) {
                     const _normCod = (v) => String(v || '').trim().replace(/\s*-\s*/g, '-');
                     const _normFec = (v) => String(v || '').trim().replace(/\s*([-/])\s*/g, '$1');
                     normalizeRecordSoberano(p);
-                    const _rawCod = p.codAtencion || '';
+                    const _rawCod = String(p.codAtencion || p.cod_atencion || p.codigo_atencion || p.codigo || p.id || '').trim();
                     if (_rawCod) { p.codAtencion = _rawCod; p.cod_atencion = _rawCod; }
                     const cCode = cleanCodeFunc(p.codAtencion || p.cod_atencion);
                     if (!cCode) return;
@@ -11506,7 +11522,16 @@ export function obtenerPacientes(options = {}) {
                 });
 
                 if (updated) {
-
+                    if (rawList.length > 0 && patientDatabase.length > rawList.length && patientDatabase.length <= rawList.length + 20) {
+                        const rawCodes = new Set(rawList.map(x => cleanCodeFunc(x.codAtencion || x.cod_atencion || x.codigo || x.id)));
+                        for (let i = patientDatabase.length - 1; i >= 0; i--) {
+                            const cc = cleanCodeFunc(patientDatabase[i].codAtencion || patientDatabase[i].cod_atencion || patientDatabase[i].codigo || patientDatabase[i].id);
+                            if (!rawCodes.has(cc)) {
+                                patientDatabase.splice(i, 1);
+                                patientMap.delete(cc);
+                            }
+                        }
+                    }
                     sortPatientArray(patientDatabase);
 
     try {
@@ -11537,10 +11562,9 @@ export function obtenerPacientes(options = {}) {
             console.warn('[n8n Sync] Consulta a Docker n8n completada con fallback local:', err);
 
         });
-
+        if (typeof window !== 'undefined') window.__LAST_SYNC_PROMISE = _syncPromise;
+        if (options.returnPromise) return _syncPromise;
     }
-
-    
 
     return list;
 
