@@ -279,8 +279,7 @@
       const clinicVaultName = `clinica_${affectedCid}.enc.json`;
       const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token);
       const dekKey = await importRawAesKey(sess.clinic_deks[affectedCid]);
-      const cRecs = recs.filter(r => r.clinica_id === affectedCid);
-      curClinicVault.data = await encryptJson(dekKey, { clinica_id: affectedCid, records: cRecs });
+      curClinicVault.data = await encryptJson(dekKey, { clinica_id: affectedCid, records: recs });
       await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
     }
     const kek = await importRawAesKey(sess.raw_kek_b64);

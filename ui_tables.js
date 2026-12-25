@@ -147,6 +147,7 @@ export let activePillFilter = 'all'; // 'all', 'proceso', 'listos', 'urgentes'
 // Inicializador de elementos
 
 export function initTableUI(bodyElementId) {
+  if (typeof window !== 'undefined' && (window.JCVault || sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1'))) return;
 
     tableBody = document.getElementById(bodyElementId);
 
@@ -1177,6 +1178,7 @@ window.toggleActionMenu = function(event, codAtencion) {
 
 
 export function renderTable(data = patientDatabase) {
+  if (typeof window !== 'undefined' && (window.JCVault || sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1'))) return;
     window.__tableRenderGen = (window.__tableRenderGen || 0) + 1;
     const _renderGen = window.__tableRenderGen;
     if (typeof window !== 'undefined' && window.__localMergeReady !== true) return;
@@ -3473,6 +3475,7 @@ export function normalizeClinicName(raw) {
 
 
 export async function applyFilters(resetPage = false) {
+  if (typeof window !== 'undefined' && (window.JCVault || sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1'))) return;
 
     if (resetPage === true) {
 

@@ -16,27 +16,27 @@ if (typeof window !== 'undefined' && !window._colmenaListenersInitialized) {
 
 
 
-import { initLocalDatabases, patientDatabase, loadDoctorsData, doctorsDatabase, categoriesDatabase, templatesDatabase, sortPatientArray, triggerAutomaticBackup, syncPatientsFromSupabase, syncTemplatesFromSupabase, syncCategoriesFromSupabase, subscribePatientsRealtime, savePatient, deletePatient, updateSyncStatusUI, fetchFullPatientDetails, fetchDeltaUpdates, processSyncQueue, uploadAllLocalReportsToSupabase, normalizeSexo, saveSurgicalCaseToLRU, getSurgicalCaseFromLRU, getRecentSurgicalCasesLRU, syncEngine } from './db_service.js?v=20261222_fix12';
+import { initLocalDatabases, patientDatabase, loadDoctorsData, doctorsDatabase, categoriesDatabase, templatesDatabase, sortPatientArray, triggerAutomaticBackup, syncPatientsFromSupabase, syncTemplatesFromSupabase, syncCategoriesFromSupabase, subscribePatientsRealtime, savePatient, deletePatient, updateSyncStatusUI, fetchFullPatientDetails, fetchDeltaUpdates, processSyncQueue, uploadAllLocalReportsToSupabase, normalizeSexo, saveSurgicalCaseToLRU, getSurgicalCaseFromLRU, getRecentSurgicalCasesLRU, syncEngine } from './db_service.js?v=20261225_optA7';
 
-import { initTableUI, renderTable, applyFilters, setCurrentService } from './ui_tables.js?v=20261222_fix12';
+import { initTableUI, renderTable, applyFilters, setCurrentService } from './ui_tables.js?v=20261225_optA7';
 
-import { initModalListeners, openModal, closeModal } from './ui_editor.js?v=20261222_fix12';
+import { initModalListeners, openModal, closeModal } from './ui_editor.js?v=20261225_optA7';
 
-import { openPrintWindow } from './pdf_engine.js?v=20261222_fix12';
+import { openPrintWindow } from './pdf_engine.js?v=20261225_optA7';
 
-import { initDictaphone, startDictation } from './dictaphone_core.js?v=20261222_fix12';
+import { initDictaphone, startDictation } from './dictaphone_core.js?v=20261225_optA7';
 
-import { initReportEditorLogic, populateEditorModal, openReportEditor } from './ui_report_editor.js?v=20261222_fix12';
+import { initReportEditorLogic, populateEditorModal, openReportEditor } from './ui_report_editor.js?v=20261225_optA7';
 
-import { initAdminUI, populateModalDoctorsSelect } from './ui_admin.js?v=20261222_fix12';
+import { initAdminUI, populateModalDoctorsSelect } from './ui_admin.js?v=20261225_optA7';
 
-import { initBoletasModule, getStoredEmpresas, getStoredBoletas, generateNextBoletaCode, generateBoletaPDF, renderEmpresasSelect, renderEmpresasTable, renderBoletasTable } from './boletas_manager.js?v=20261222_fix12';
+import { initBoletasModule, getStoredEmpresas, getStoredBoletas, generateNextBoletaCode, generateBoletaPDF, renderEmpresasSelect, renderEmpresasTable, renderBoletasTable } from './boletas_manager.js?v=20261225_optA7';
 
-import { openMobileReportReader, closeMobileReportReader } from './mobile_report_reader.js?v=20261222_fix12';
+import { openMobileReportReader, closeMobileReportReader } from './mobile_report_reader.js?v=20261225_optA7';
 
-import { initClientSimulator, openClientSimulatorModal, switchToClient, exitClientSimulation } from './client_simulator.js?v=20261222_fix12';
+import { initClientSimulator, openClientSimulatorModal, switchToClient, exitClientSimulation } from './client_simulator.js?v=20261225_optA7';
 
-import { initGroqCopilot, openGroqCopilotModal } from './groq_copilot.js?v=20261222_fix12';
+import { initGroqCopilot, openGroqCopilotModal } from './groq_copilot.js?v=20261225_optA7';
 
 
 
@@ -175,6 +175,7 @@ function initSidebarNavigation() {
 
 
 function initMainApp() {
+  if (typeof window !== 'undefined' && (window.JCVault || sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1'))) { console.log('[JCVault] main.js initMainApp disabled'); return; }
 
     initSidebarNavigation();
 
