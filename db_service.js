@@ -220,6 +220,7 @@ export function safeSetLocalStorage(key, value, retryCount = 0) {
 
         if (!value || value === '[]' || value === '{}' || value.length < 50) {
 
+            if (typeof window !== 'undefined' && (window.JCVault || sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1'))) { return; }
             if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) { console.error(`[Blindaje Soberano] Bloqueado intento destructivo de guardar base de datos vacía o nula en '${key}'. Los expedientes permanecen protegidos.`); }
 
             return;
@@ -11418,6 +11419,7 @@ export function obtenerPacientes(options = {}) {
 
     // Sincronización en segundo plano directamente contra Docker n8n (localhost:5678)
 
+    if (options.backgroundSync && typeof window !== 'undefined' && (window.JCVault || sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1'))) { window.__API_SYNC_STATUS = { state: 'OK', httpStatus: 200, count: (window.JCVault && window.JCVault.getRecords ? window.JCVault.getRecords().length : 0), message: 'Bóveda AES-GCM Activa', updatedAt: new Date().toISOString() }; if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner(); return Promise.resolve(list); }
     if (options.backgroundSync && typeof window !== 'undefined' && window.SUPABASE_SOVEREIGN_MODE) {
 
         const limitParam = options.limit || 2000;
