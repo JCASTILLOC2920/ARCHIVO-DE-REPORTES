@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "iterations": 600000,
+  "accounts": {
+    "clinica_1": {
+      "rol": "clinica",
+      "clinica_id": "clinica_1",
+      "clinica_nombre": "Clinica 1",
+      "vault_file": "clinica_clinica_1.enc.json",
+      "salt_hex": "d505a7afa0b1a604ced4df324ada2978",
+      "iterations": 600000
+    },
+    "clinica_2": {
+      "rol": "clinica",
+      "clinica_id": "clinica_2",
+      "clinica_nombre": "Clinica 2",
+      "vault_file": "clinica_clinica_2.enc.json",
+      "salt_hex": "f078da92cf21d920a6d93138ab3557fc",
+      "iterations": 600000
+    },
+    "alfaprevenir": {
+      "rol": "clinica",
+      "clinica_id": "clinica_alfa_prevenir",
+      "clinica_nombre": "Clínica Alfa Prevenir",
+      "vault_file": "clinica_clinica_alfa_prevenir.enc.json",
+      "salt_hex": "78087a793aec50b7d25cdba1a845c63a",
+      "iterations": 600000
+    },
+    "clinicacarrion": {
+      "rol": "clinica",
+      "clinica_id": "clinica_carrion",
+      "clinica_nombre": "Clínica Carrión",
+      "vault_file": "clinica_clinica_carrion.enc.json",
+      "salt_hex": "b36f525e7a86ef72ea38109a97e4cb38",
+      "iterations": 600000
+    },
+    "carrionventanilla": {
+      "rol": "clinica",
+      "clinica_id": "clinica_carrion_ventanilla",
+      "clinica_nombre": "Clínica Carrión Ventanilla",
+      "vault_file": "clinica_clinica_carrion_ventanilla.enc.json",
+      "salt_hex": "ddc53616d70927a8c8f03cf7eef14ac8",
+      "iterations": 600000
+    },
+    "clinicalaluz": {
+      "rol": "clinica",
+      "clinica_id": "clinica_la_luz",
+      "clinica_nombre": "Clínica La Luz",
+      "vault_file": "clinica_clinica_la_luz.enc.json",
+      "salt_hex": "3944821d18b77dcef3f89784068a1935",
+      "iterations": 600000
+    },
+    "drjhonvilca": {
+      "rol": "clinica",
+      "clinica_id": "clinica_la_luz",
+      "clinica_nombre": "Clínica La Luz",
+      "vault_file": "clinica_clinica_la_luz.enc.json",
+      "salt_hex": "555890fa2ff05a83fae6c4c32851fefc",
+      "iterations": 600000
+    },
+    "mujersegura": {
+      "rol": "clinica",
+      "clinica_id": "clinica_la_mujer",
+      "clinica_nombre": "Clínica La Mujer",
+      "vault_file": "clinica_clinica_la_mujer.enc.json",
+      "salt_hex": "65f517b2cfa3c5d4c12cf926b4f62bab",
+      "iterations": 600000
+    },
+    "sanclemente": {
+      "rol": "clinica",
+      "clinica_id": "clinica_san_clemente",
+      "clinica_nombre": "Clínica San Clemente",
+      "vault_file": "clinica_clinica_san_clemente.enc.json",
+      "salt_hex": "65d55abbfadd2ad932d93b4c764b0f1d",
+      "iterations": 600000
+    },
+    "dralejandroescalante": {
+      "rol": "clinica",
+      "clinica_id": "dr_alejandro_escalante_alvaro",
+      "clinica_nombre": "Dr Alejandro Escalante Alvaro",
+      "vault_file": "clinica_dr_alejandro_escalante_alvaro.enc.json",
+      "salt_hex": "aa2b2bd27d6442a93ab6804d47152632",
+      "iterations": 600000
+    },
+    "bryanflores": {
+      "rol": "clinica",
+      "clinica_id": "dr_bryan_flores_sierra",
+      "clinica_nombre": "Dr Bryan Flores Sierra",
+      "vault_file": "clinica_dr_bryan_flores_sierra.enc.json",
+      "salt_hex": "9af7b3ff3ec3f446f8fc233cf575cf43",
+      "iterations": 600000
+    },
+    "drdiegochungui": {
+      "rol": "clinica",
+      "clinica_id": "dr_diego_alonso_chungui_bravo",
+      "clinica_nombre": "Dr Diego Alonso Chungui Bravo",
+      "vault_file": "clinica_dr_diego_alonso_chungui_bravo.enc.json",
+      "salt_hex": "afd677d385d591a148b8c88b6a9bac9a",
+      "iterations": 600000
+    },
+    "drjaimebecerra": {
+      "rol": "clinica",
+      "clinica_id": "dr_jaime_victor_becerra_ulfe",
+      "clinica_nombre": "Dr Jaime Victor Becerra Ulfe",
+      "vault_file": "clinica_dr_jaime_victor_becerra_ulfe.enc.json",
+      "salt_hex": "f0495c7e4d34def6dbc300efce7ecfb4",
+      "iterations": 600000
+    },
+    "drjorgemunante": {
+      "rol": "clinica",
+      "clinica_id": "dr_jorge_alberto_munante_arzapalo",
+      "clinica_nombre": "Dr Jorge Alberto Munante Arzapalo",
+      "vault_file": "clinica_dr_jorge_alberto_munante_arzapalo.enc.json",
+      "salt_hex": "c1022f554852ba26f2b497f0f659c00c",
+      "iterations": 600000
+    },
+    "drmanuelsanchez": {
+      "rol": "clinica",
+      "clinica_id": "dr_manuel_renato_sanchez_orellana",
+      "clinica_nombre": "Dr Manuel Renato Sanchez Orellana",
+      "vault_file": "clinica_dr_manuel_renato_sanchez_orellana.enc.json",
+      "salt_hex": "d441bc70f23ed3606ae3a64feeaf3b2a",
+      "iterations": 600000
+    },
+    "drvictorcastaneda": {
+      "rol": "clinica",
+      "clinica_id": "dr_victor_castaneda_robles",
+      "clinica_nombre": "Dr Victor Castaneda Robles",
+      "vault_file": "clinica_dr_victor_castaneda_robles.enc.json",
+      "salt_hex": "bb0a0e257e6debec0d702e83188af2c2",
+      "iterations": 600000
+    },
+    "junco2026": {
+      "rol": "clinica",
+      "clinica_id": "sr_junco",
+      "clinica_nombre": "Sr. Junco",
+      "vault_file": "clinica_sr_junco.enc.json",
+      "salt_hex": "837834bad4047be1529aaff42f2c1ec9",
+      "iterations": 600000
+    },
+    "uroserv": {
+      "rol": "clinica",
+      "clinica_id": "uroserv",
+      "clinica_nombre": "Uroserv",
+      "vault_file": "clinica_uroserv.enc.json",
+      "salt_hex": "927563f6d9eeec301b3262daafb97678",
+      "iterations": 600000
+    },
+    "41457466": {
+      "rol": "admin",
+      "clinica_id": "*",
+      "clinica_nombre": "JC Path Lab (Admin)",
+      "vault_file": "admin_41457466.enc.json",
+      "salt_hex": "db6f7bb7bf94fd6f3b74f3075d78119b",
+      "iterations": 600000
+    },
+    "admin": {
+      "rol": "admin",
+      "clinica_id": "*",
+      "clinica_nombre": "JC Path Lab (Admin)",
+      "vault_file": "admin_admin.enc.json",
+      "salt_hex": "cb5e59300c9cccf4f34c84ea2bd85743",
+      "iterations": 600000
+    },
+    "josehp": {
+      "rol": "admin",
+      "clinica_id": "*",
+      "clinica_nombre": "JC Path Lab (Admin)",
+      "vault_file": "admin_josehp.enc.json",
+      "salt_hex": "e3cc15f923edb811830794a647c4e309",
+      "iterations": 600000
+    },
+    "viringo": {
+      "rol": "admin",
+      "clinica_id": "*",
+      "clinica_nombre": "JC Path Lab (Admin)",
+      "vault_file": "admin_viringo.enc.json",
+      "salt_hex": "a7c8afdab488a4788ac73cca9091cc09",
+      "iterations": 600000
+    }
+  }
+}

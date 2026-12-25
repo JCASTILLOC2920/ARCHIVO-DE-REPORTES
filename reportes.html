@@ -13184,6 +13184,17 @@ html body .report-editor-container {
 </script>
 <link rel="stylesheet" href="estilos_diseno_elite_modal.css"><!-- real_local_db_backup.js retirado (Fase 6: SQLite API unica) -->
   <!-- JC_SW_CACHE_KILLSWITCH -->
+  <script src="vault_client.js?v=20261225_optA"></script>
+  <style>
+    /* JC_RESPONSIVE_OPT_A */
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    .table-container, .table-responsive, #patientsTableWrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 768px) {
+      header, .header, .controls-bar, .filters-row, .tabs-bar { flex-wrap: wrap !important; gap: 8px !important; }
+      #jc-api-login-form { padding: 20px 16px !important; width: 95vw !important; max-height: 90vh; overflow-y: auto; }
+      .modal-content, .editor-modal-content { width: 95vw !important; max-width: 95vw !important; max-height: 90vh; overflow-y: auto; }
+    }
+  </style>
   <script>/* JC_PURGE_STALE_LOCAL */ try{window.REAL_SUPABASE_PATIENTS=[];['patientDatabaseLocal','patientDatabase','pendingSyncWrites','jc_data_ver'].forEach(function(k){localStorage.removeItem(k);});if(window.indexedDB&&indexedDB.deleteDatabase){indexedDB.deleteDatabase('ClinicaReportesDB');}}catch(_e){}</script>
   <style>
     #jc-api-user, #jc-api-pass, #username, #password, input[name="username"], input[name="password"] {
@@ -40113,7 +40124,7 @@ window.cortanaFiltrar = function(tipo) {
       window._apiRecordsByCod[cod] = r;
       var jsCod = safeCod.replace(/'/g, "\\'");
       html += '<tr>'
-        + '<td>' + (i + 1) + '</td>'
+        + '<td>' + (i + 1) + ' ' + ((window.JCVault && window.JCVault.computeSemaforo(r) === 'verde') ? '<span title="Finalizado y firmado">🟢</span>' : '<span title="Pendiente / sin firma">🔴</span>') + '</td>' /* JC_SEMAFORO_BADGE */
         + '<td><span class="code-badge-cassette" title="' + safeCod + '" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle;">' + safeCod + '</span></td>'
         + '<td>' + esc(dni) + '</td>'
         + '<td><div style="font-weight:600;color:#f8fafc;">' + esc(med) + '</div><div style="font-size:11px;color:#22d3ee;">' + esc(r.clinica || r.sede || r.empresa || '') + '</div></td>'
@@ -40165,185 +40176,84 @@ window.cortanaFiltrar = function(tipo) {
         passInput.type = (passInput.type === 'password') ? 'text' : 'password';
       });
     }
+    /* JCVAULT_UI_BRIDGE */
     document.getElementById('jc-api-login-form').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       var u = document.getElementById('jc-api-user').value.trim();
       var p = document.getElementById('jc-api-pass').value;
       var msg = document.getElementById('jc-api-login-msg');
-      msg.textContent = 'Validando...';
+      msg.textContent = 'Descifrando bóveda...';
       try {
-        var resolvedBase = '';
-        if (typeof window.resolveApiBaseUrl === 'function') {
-          try { resolvedBase = await window.resolveApiBaseUrl(); } catch (_e) {}
-        }
-        var targetBase = (resolvedBase || apiUrl || '').replace(/\/+$/, '');
-        var r = await fetch(targetBase + '/api/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: u, password: p })
-        });
-        var j = await r.json().catch(function () { return {}; });
-        if (!r.ok || !j || !j.token) {
-          msg.textContent = 'Credenciales inválidas.';
-          return;
-        }
-        localStorage.setItem('jc_api_token', j.token);
-        try { sessionStorage.setItem('reportes_api_token', j.token); } catch (_e) {}
-        try {
-          var apiMeta = { username: j.username || u.toLowerCase(), rol: j.rol || 'clinica', clinica_id: j.clinica_id || '' };
-          localStorage.setItem('reportes_api_user', JSON.stringify(apiMeta));
-          var cuPrev = {};
-          try { cuPrev = JSON.parse(localStorage.getItem('currentUser') || '{}') || {}; } catch (_e) {}
-          cuPrev.usuario = apiMeta.username;
-          cuPrev.apiRole = apiMeta.rol;
-          cuPrev.clinica_id = apiMeta.clinica_id;
-          if (apiMeta.rol === 'admin') cuPrev.perfil = 'Administrador';
-          localStorage.setItem('currentUser', JSON.stringify(cuPrev));
-          sessionStorage.setItem('currentUser', JSON.stringify(cuPrev));
-        } catch (_e) {}
-        window.__API_SYNC_STATUS = { state: 'OK', httpStatus: 200, count: 0, message: 'Sesión activa', updatedAt: new Date().toISOString() };
-        if (typeof window.updateApiSyncBanner === 'function') { try { window.updateApiSyncBanner(); } catch (_e) {} }
-        if (typeof window.resetSovereignPolling === 'function') { try { window.resetSovereignPolling(); } catch (_e) {} }
-        var pSync = null;
-        if (typeof window.obtenerPacientes === 'function') {
-          try { pSync = window.obtenerPacientes({ backgroundSync: true, limit: 7000, forceReplace: true, returnPromise: true }); } catch (_e) {}
-        }
-        var pAuto = (typeof window.autoRefrescarTablaSoberana === 'function') ? window.autoRefrescarTablaSoberana(true).catch(function(){}) : Promise.resolve();
-        await Promise.all([pSync || Promise.resolve(), pAuto]).catch(function(){});
-        await loadFromApi(tb, targetBase, provider, 0);
-        bar.remove();
-      } catch (_err) {
-        msg.textContent = 'No se pudo conectar al servidor. Reintenta en ~1 min.';
+        var sess = await window.JCVault.login(u, p);
+        var ov = document.getElementById('jc-api-login-overlay');
+        if (ov) ov.remove();
+        var authWarn = document.getElementById('authRequiredBanner');
+        if (authWarn) authWarn.style.display = 'none';
+        window._jcRenderVaultRecords();
+      } catch (err) {
+        msg.textContent = (err && err.message) ? err.message : 'Credenciales inválidas.';
       }
     });
   }
-  function renderApiPagination(tb, apiUrl, provider, total, limit, offset) {
-    var existing = document.getElementById('jc-api-pager');
-    if (existing) existing.remove();
-    var totalPages = Math.max(1, Math.ceil((total || 0) / limit));
-    if (totalPages <= 1) return;
-    var curPage = Math.floor(offset / limit) + 1;
-    var nav = document.createElement('div');
-    nav.id = 'jc-api-pager';
-    nav.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:14px 8px;font-family:system-ui,sans-serif;font-size:13px;';
-    function mkBtn(label, targetPage, active, disabled) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = label;
-      b.disabled = !!disabled;
-      b.style.cssText = 'min-width:34px;height:34px;padding:0 10px;border-radius:6px;border:1px solid ' + (active ? '#0ea5e9' : '#334155') + ';background:' + (active ? '#0ea5e9' : '#0f172a') + ';color:' + (disabled ? '#475569' : '#f8fafc') + ';cursor:' + (disabled ? 'default' : 'pointer') + ';font-weight:' + (active ? '700' : '500') + ';';
-      if (!disabled && !active) {
-        b.addEventListener('click', function () {
-          loadFromApi(tb, apiUrl, provider, (targetPage - 1) * limit);
-        });
-      }
-      return b;
-    }
-    nav.appendChild(mkBtn('« Anterior', curPage - 1, false, curPage <= 1));
-    var start = Math.max(1, curPage - 3);
-    var end = Math.min(totalPages, curPage + 3);
-    if (start > 1) nav.appendChild(mkBtn('1', 1, false, false));
-    for (var pg = start; pg <= end; pg++) {
-      nav.appendChild(mkBtn(String(pg), pg, pg === curPage, false));
-    }
-    if (end < totalPages) nav.appendChild(mkBtn(String(totalPages), totalPages, false, false));
-    nav.appendChild(mkBtn('Siguiente »', curPage + 1, false, curPage >= totalPages));
-    var anchor = tb.closest('table') || tb;
-    if (anchor && anchor.parentNode) {
-      anchor.parentNode.appendChild(nav);
-    }
-  }
-  window._jcEsAdminActual = function () {
-    try {
-      var cu = JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'null');
-      if (cu && (cu.perfil === 'Administrador' || cu.role === 'Administrador' || cu.apiRole === 'admin')) return true;
-      var au = JSON.parse(localStorage.getItem('reportes_api_user') || 'null');
-      if (au && au.rol === 'admin') return true;
-    } catch (_) {}
-    return false;
+  window._jcActiveService = window._jcActiveService || 'Q';
+  window._jcRenderVaultRecords = function () {
+    var recs = window.JCVault ? window.JCVault.getRecords() : [];
+    var srv = window._jcActiveService || 'Q';
+    var filtered = recs.filter(function (r) {
+      var c = String(r.codAtencion || r.cod_atencion || r.id || '').toUpperCase();
+      if (srv === 'Q') return !/^\d{2}C-/i.test(c);
+      if (srv === 'C') return /^\d{2}C-/i.test(c);
+      return true;
+    });
+    var tb = document.getElementById('patientsTableBody');
+    if (tb) paintRows(tb, filtered);
+    var info = document.getElementById('patientsTableInfo');
+    if (info) info.textContent = 'Mostrando 1 - ' + Math.min(30, filtered.length) + ' de ' + filtered.length + ' registros (Total bóveda: ' + recs.length + ')';
+  };
+  window.switchServiceTab = function (svc) {
+    window._jcActiveService = svc || 'Q';
+    document.querySelectorAll('.tab-btn[data-service]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-service') === window._jcActiveService);
+    });
+    window._jcRenderVaultRecords();
   };
   window._jcDeleteApiReport = async function (cod) {
-    if (!window._jcEsAdminActual()) { alert('Acceso denegado: solo el administrador puede eliminar informes.'); return; }
-    if (!confirm('¿Eliminar permanentemente el informe ' + cod + '?')) return;
-    var tok = (sessionStorage.getItem('reportes_api_token') || localStorage.getItem('jc_api_token') || '').trim();
-    var isLoc = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
-    var base = isLoc ? 'http://127.0.0.1:8010' : '';
-    if (!base) {
-      try { var cfg = await fetch('./api_url.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }); base = (cfg && cfg.url) ? cfg.url.replace(/\/$/, '') : ''; } catch(_) {}
-    }
-    if (!base || !tok) { alert('Sesión de API no activa.'); return; }
-    var res = await fetch(base + '/api/records?id=' + encodeURIComponent(cod), {
-      method: 'DELETE',
-      headers: { 'X-Reportes-Token': tok, 'Authorization': 'Bearer ' + tok }
-    });
-    var j = await res.json().catch(function(){ return { ok: false }; });
-    if (res.ok && j.ok) {
-      var tb = document.querySelector('#tableBody');
-      if (tb) loadFromApi(tb, base, isLoc ? 'local' : 'tunnel', 0);
-    } else {
-      alert('No se pudo eliminar: ' + (j.error || res.status));
-    }
+    if (!window.JCVault) return;
+    await window.JCVault.deleteRecord(cod);
+    window._jcRenderVaultRecords();
   };
-  function loadFromApi(tb, apiUrl, provider, offset) {
-    offset = offset || 0;
-    var limit = 30;
-    var tok = (sessionStorage.getItem('reportes_api_token') || localStorage.getItem('jc_api_token') || '').trim();
-    if (!tok) { showApiLoginBar(tb, apiUrl, provider); return; }
-    try { sessionStorage.setItem('reportes_api_token', tok); } catch(_) {}
-    var hdrs = { 'Authorization': 'Bearer ' + tok, 'X-Reportes-Token': tok };
-    if (provider === 'tunnl') hdrs['tunnl-skip-browser-warning'] = '1';
-    if (provider === 'localtunnel') hdrs['Bypass-Tunnel-Reminder'] = '1';
-    return fetch(apiUrl.replace(/\/$/, '') + '/api/reportes?limit=' + limit + '&offset=' + offset, { headers: hdrs, cache: 'no-store' })
-      .then(function (r) {
-        if (r.status === 401 || r.status === 403) {
-          localStorage.removeItem('jc_api_token');
-          try { sessionStorage.removeItem('reportes_api_token'); } catch(_) {}
-          showApiLoginBar(tb, apiUrl, provider);
-          return null;
-        }
-        return r.ok ? r.json() : null;
-      })
-      .then(function (payload) {
-        var rows = payload && (Array.isArray(payload.data) ? payload.data : (Array.isArray(payload.pacientes) ? payload.pacientes : []));
-        if (rows && rows.length) {
-          paintRows(tb, rows);
-          var tot = payload.total || rows.length;
-          var info = document.querySelector('#patientsTableInfo') || Array.from(document.querySelectorAll('div,span,p')).find(function (el) { return el.children.length === 0 && /Mostrando\s+\d+/i.test(el.textContent || ''); });
-          if (info) info.textContent = 'Mostrando ' + (offset + 1) + ' - ' + (offset + rows.length) + ' de ' + tot.toLocaleString('es-PE') + ' registros';
-          renderApiPagination(tb, apiUrl, provider, tot, limit, offset);
-        }
-      })
-      .catch(function () {});
-  }
-  function renderFallbackLocal() {
-    var tb = document.querySelector('#tableBody');
-    if (!tb) return;
-    var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
-    if (isLocal) {
-      var tokLoc = (sessionStorage.getItem('reportes_api_token') || localStorage.getItem('jc_api_token') || '').trim();
-      if (tokLoc) {
-        if (tb.children.length === 0) loadFromApi(tb, 'http://127.0.0.1:8010', 'local', 0);
-        return;
-      }
-      if (tb.children.length > 0) return;
-      fetch('./informes/reportes_local.json')
-        .then(function (resp) { return resp.ok ? resp.json() : []; })
-        .then(function (data) { if (Array.isArray(data) && data.length) paintRows(tb, data); })
-        .catch(function () {});
-      return;
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.JCVault && window.JCVault.getSession()) {
+      window._jcRenderVaultRecords();
+    } else {
+      var tb = document.getElementById('patientsTableBody');
+      showApiLoginBar(tb, '', 'github_vault');
     }
-    fetch('./api_url.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (cfg) {
-        if (cfg && cfg.url) loadFromApi(tb, cfg.url, cfg.provider || 'cloudflared', 0);
-      })
-      .catch(function () {});
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(renderFallbackLocal, 700); });
-  } else {
-    setTimeout(renderFallbackLocal, 700);
-  }
+    // Hook savePatientBtn if present
+    var saveBtn = document.getElementById('savePatientBtn');
+    if (saveBtn && !saveBtn.dataset.jcVaultBound) {
+      saveBtn.dataset.jcVaultBound = '1';
+      saveBtn.addEventListener('click', async function (ev) {
+        if (!window.JCVault || !window.JCVault.getSession() || window.JCVault.getSession().rol !== 'admin') return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var rec = {
+          codAtencion: (document.getElementById('m_codAtencion') || {}).value || '',
+          paciente: (document.getElementById('m_paciente') || {}).value || '',
+          dni: (document.getElementById('m_dni') || {}).value || '',
+          medSolicitante: (document.getElementById('m_medSolicitante') || {}).value || '',
+          clinica: (document.getElementById('m_clinica') || {}).value || '',
+          especimen: (document.getElementById('m_especimen') || {}).value || '',
+          diagnostico: (document.getElementById('m_diagnostico') || {}).value || '',
+          firmadoPor: (document.getElementById('m_firmadoPor') || {}).value || ''
+        };
+        await window.JCVault.saveRecord(rec);
+        var pm = document.getElementById('patientModal');
+        if (pm) pm.style.display = 'none';
+        window._jcRenderVaultRecords();
+      }, true);
+    }
+  });
 })();
 </script>
 </body>
