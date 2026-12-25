@@ -111,17 +111,31 @@
         }
       } catch (_) {}
     }
-    // 2. Commit-SHA immutable URL (bypasses 5-min GitHub/CDN cache in real time)
+    // 2. Commit-SHA immutable URL with 15s sessionStorage cache & 4s AbortController timeout
     try {
-      const hdrs = ghToken ? { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' } : { Accept: 'application/vnd.github+json' };
-      const cr = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/main?t=${ts}`, { cache: 'no-store', headers: hdrs });
-      if (cr.ok) {
-        const cObj = await cr.json();
-        if (cObj && cObj.sha) {
-          const shaUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${cObj.sha}/vault/${relPath}`;
-          const rSha = await fetch(shaUrl, { cache: 'no-store' });
-          if (rSha.ok) return await rSha.json();
+      let sha = null;
+      try {
+        const cached = JSON.parse(sessionStorage.getItem('jc_gh_sha_cache') || 'null');
+        if (cached && cached.sha && (ts - cached.ts) < 15000) sha = cached.sha;
+      } catch (_) {}
+      if (!sha) {
+        const hdrs = ghToken ? { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' } : { Accept: 'application/vnd.github+json' };
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+        const cr = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/main?t=${ts}`, { cache: 'no-store', headers: hdrs, signal: ctrl ? ctrl.signal : undefined });
+        if (tid) clearTimeout(tid);
+        if (cr.ok) {
+          const cObj = await cr.json();
+          if (cObj && cObj.sha) {
+            sha = cObj.sha;
+            try { sessionStorage.setItem('jc_gh_sha_cache', JSON.stringify({ sha, ts })); } catch (_) {}
+          }
         }
+      }
+      if (sha) {
+        const shaUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${sha}/vault/${relPath}`;
+        const rSha = await fetch(shaUrl, { cache: 'no-store' });
+        if (rSha.ok) return await rSha.json();
       }
     } catch (_) {}
     // 2b. Direct raw.githubusercontent.com fallback
