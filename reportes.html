@@ -5,7 +5,7 @@
 
 
 <head>
-  <script src="vault_client.js?v=20261225_optA2"></script>
+  <script src="vault_client.js?v=20261225_optA3"></script>
 <script>
 (function(){
   var V='20261218_2258';
@@ -40227,8 +40227,9 @@ window.cortanaFiltrar = function(tipo) {
     try { sessionStorage.removeItem('jc_vault_session_v1'); sessionStorage.removeItem('currentUser'); localStorage.removeItem('currentUser'); } catch (_) {}
     window.location.href = 'login.html';
   };
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', async function () {
     if (window.JCVault && window.JCVault.getSession()) {
+      await window.JCVault.ensureRecordsLoaded(true);
       window._jcRenderVaultRecords();
     } else {
       window.location.replace('login.html');

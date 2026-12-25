@@ -1,9 +1,11 @@
-// JC Path Lab - Motor Cifrado 24/7 (AES-256-GCM + PBKDF2-SHA256 + GitHub Contents API)
+// JC Path Lab - Motor Cifrado 24/7 (AES-256-GCM + PBKDF2-SHA256 + Sesion Ligera <10KB)
 (function (global) {
   'use strict';
   const REPO_OWNER = 'jcastilloc2920';
   const REPO_NAME = 'ARCHIVO-DE-REPORTES';
   const SESS_KEY = 'jc_vault_session_v1';
+  let _memRecords = null;
+
   const SLUG_TO_NAME = {
     jc_path_lab: 'JC Path Lab',
     clinica_carrion: 'Clínica Carrión',
@@ -33,7 +35,8 @@
   }
 
   function b64ToBytes(b64) {
-    const bin = atob(b64);
+    const clean = String(b64 || '').replace(/\s+/g, '');
+    const bin = atob(clean);
     const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
@@ -86,23 +89,38 @@
 
   async function fetchVaultFile(relPath, ghToken) {
     const ts = Date.now();
+    // 1. If admin token is available, read via Git Blobs API (supports >1MB with zero CDN cache lag)
     if (ghToken) {
       try {
-        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/vault/${relPath}?ref=main&t=${ts}`;
-        const r = await fetch(apiUrl, {
-          cache: 'no-store',
-          headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github.raw+json' }
-        });
-        if (r.ok) return await r.json();
+        const dirUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/vault?ref=main&t=${ts}`;
+        const dr = await fetch(dirUrl, { cache: 'no-store', headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' } });
+        if (dr.ok) {
+          const list = await dr.json();
+          const entry = Array.isArray(list) ? list.find(x => x.name === relPath) : null;
+          if (entry && entry.sha) {
+            const br = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/git/blobs/${entry.sha}`, {
+              cache: 'no-store',
+              headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' }
+            });
+            if (br.ok) {
+              const bObj = await br.json();
+              const bytes = b64ToBytes(bObj.content);
+              return JSON.parse(new TextDecoder().decode(bytes));
+            }
+          }
+        }
       } catch (_) {}
     }
-    const localUrl = `./vault/${relPath}?t=${ts}`;
-    const r2 = await fetch(localUrl, { cache: 'no-store' });
-    if (r2.ok) return await r2.json();
-    const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/vault/${relPath}?t=${ts}`;
-    const r3 = await fetch(rawUrl, { cache: 'no-store' });
-    if (!r3.ok) throw new Error('No se pudo cargar bóveda: ' + relPath);
-    return await r3.json();
+    // 2. Direct raw.githubusercontent.com (no 1MB limit, no-store)
+    try {
+      const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/vault/${relPath}?t=${ts}`;
+      const rRaw = await fetch(rawUrl, { cache: 'no-store' });
+      if (rRaw.ok) return await rRaw.json();
+    } catch (_) {}
+    // 3. Fallback local/GH Pages relative path
+    const rLocal = await fetch(`./vault/${relPath}?t=${ts}`, { cache: 'no-store' });
+    if (!rLocal.ok) throw new Error('No se pudo cargar bóveda: ' + relPath);
+    return await rLocal.json();
   }
 
   function purgeStaleLocalCaches() {
@@ -161,11 +179,12 @@
     const kek = await deriveAesKey(password, acc.salt_hex, acc.iterations || 600000);
     const vobj = await fetchVaultFile(acc.vault_file);
 
-    let sessionData;
+    let sessionMeta;
     if (acc.rol === 'admin') {
       const plain = await decryptJson(kek, vobj.data);
       const rawKekB64 = bytesToB64(new Uint8Array(await crypto.subtle.exportKey('raw', kek)));
-      sessionData = {
+      _memRecords = sortRecordsDesc(plain.records || []);
+      sessionMeta = {
         username: accKey,
         rol: 'admin',
         clinica_id: '*',
@@ -173,32 +192,33 @@
         vault_file: acc.vault_file,
         raw_kek_b64: rawKekB64,
         clinic_deks: plain.clinic_deks || {},
-        github_token: plain.github_token || '',
-        records: sortRecordsDesc(plain.records || [])
+        github_token: plain.github_token || ''
       };
     } else {
       const wDek = await decryptJson(kek, vobj.wrapped_deks[accKey]);
       const dekKey = await importRawAesKey(wDek.dek_b64);
       const plain = await decryptJson(dekKey, vobj.data);
-      sessionData = {
+      _memRecords = sortRecordsDesc(plain.records || []);
+      sessionMeta = {
         username: accKey,
         rol: 'clinica',
         clinica_id: acc.clinica_id,
         clinica_nombre: acc.clinica_nombre || cleanClinica({ clinica_id: acc.clinica_id }),
         vault_file: acc.vault_file,
-        records: sortRecordsDesc(plain.records || [])
+        dek_b64: wDek.dek_b64
       };
     }
 
-    sessionStorage.setItem(SESS_KEY, JSON.stringify(sessionData));
+    // Store ONLY lightweight metadata/keys (<10KB) — NEVER the 9MB records array!
+    sessionStorage.setItem(SESS_KEY, JSON.stringify(sessionMeta));
     try {
-      const cu = { username: accKey, role: sessionData.rol, rol: sessionData.rol, clinica_id: sessionData.clinica_id, name: sessionData.clinica_nombre };
+      const cu = { username: accKey, role: sessionMeta.rol, rol: sessionMeta.rol, clinica_id: sessionMeta.clinica_id, name: sessionMeta.clinica_nombre };
       sessionStorage.setItem('currentUser', JSON.stringify(cu));
       localStorage.setItem('currentUser', JSON.stringify(cu));
       localStorage.setItem('reportes_api_user', JSON.stringify(cu));
       sessionStorage.setItem('reportes_api_token', 'vault_session_' + accKey);
     } catch (_) {}
-    return sessionData;
+    return sessionMeta;
   }
 
   function getSession() {
@@ -209,47 +229,41 @@
     }
   }
 
-  async function refreshFromGitHub() {
+  async function ensureRecordsLoaded(forceRefresh) {
+    if (_memRecords && !forceRefresh) return _memRecords;
     const sess = getSession();
-    if (!sess) return null;
-    const manifest = await fetchVaultFile('auth_manifest.json', sess.github_token);
-    const acc = manifest.accounts[sess.username];
-    const vobj = await fetchVaultFile(acc.vault_file, sess.github_token);
+    if (!sess) return [];
+    const vobj = await fetchVaultFile(sess.vault_file, sess.github_token);
     if (sess.rol === 'admin') {
       const kek = await importRawAesKey(sess.raw_kek_b64);
       const plain = await decryptJson(kek, vobj.data);
-      sess.records = sortRecordsDesc(plain.records || []);
-      sess.clinic_deks = plain.clinic_deks || sess.clinic_deks;
+      _memRecords = sortRecordsDesc(plain.records || []);
     } else {
-      // For clinic user, re-fetch requires decrypting with stored session? Keep existing dek or fetch
-      // Clinic vault wrapped_deks requires user password; prompt or keep current if no password stored
-      return sess.records;
+      const dek = await importRawAesKey(sess.dek_b64);
+      const plain = await decryptJson(dek, vobj.data);
+      _memRecords = sortRecordsDesc(plain.records || []);
     }
-    sessionStorage.setItem(SESS_KEY, JSON.stringify(sess));
-    return sess.records;
+    return _memRecords;
+  }
+
+  async function getVaultSha(relPath, token) {
+    const dirUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/vault?ref=main&t=${Date.now()}`;
+    const dr = await fetch(dirUrl, { cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+    if (!dr.ok) return undefined;
+    const list = await dr.json();
+    const entry = Array.isArray(list) ? list.find(x => x.name === relPath) : null;
+    return entry ? entry.sha : undefined;
   }
 
   async function putGitHubFile(relPath, contentObj, token, message) {
     const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/vault/${relPath}`;
-    let sha = undefined;
-    const g = await fetch(url + '?ref=main&t=' + Date.now(), {
-      cache: 'no-store',
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-    });
-    if (g.ok) {
-      const info = await g.json();
-      sha = info.sha;
-    }
+    const sha = await getVaultSha(relPath, token);
     const bodyBytes = new TextEncoder().encode(JSON.stringify(contentObj));
     const putBody = { message, content: bytesToB64(bodyBytes), branch: 'main' };
     if (sha) putBody.sha = sha;
     const p = await fetch(url, {
       method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      },
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
       body: JSON.stringify(putBody)
     });
     if (!p.ok) {
@@ -260,51 +274,43 @@
   }
 
   async function syncClinicAndAdminVaults(sess, affectedCid, message) {
+    const recs = _memRecords || [];
     if (affectedCid && sess.clinic_deks[affectedCid]) {
       const clinicVaultName = `clinica_${affectedCid}.enc.json`;
       const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token);
       const dekKey = await importRawAesKey(sess.clinic_deks[affectedCid]);
-      const cRecs = sess.records.filter(r => r.clinica_id === affectedCid);
+      const cRecs = recs.filter(r => r.clinica_id === affectedCid);
       curClinicVault.data = await encryptJson(dekKey, { clinica_id: affectedCid, records: cRecs });
       await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
     }
     const kek = await importRawAesKey(sess.raw_kek_b64);
-    const encAdmin = await encryptJson(kek, {
-      records: sess.records,
-      clinic_deks: sess.clinic_deks,
-      github_token: sess.github_token
-    });
+    const encAdmin = await encryptJson(kek, { records: recs, clinic_deks: sess.clinic_deks, github_token: sess.github_token });
     await putGitHubFile(sess.vault_file, { v: 1, data: encAdmin }, sess.github_token, message);
   }
 
   async function saveRecord(incoming) {
     const sess = getSession();
     if (!sess || sess.rol !== 'admin' || !sess.github_token) throw new Error('Solo admin puede guardar');
+    await ensureRecordsLoaded(false);
     const cod = String(incoming.codAtencion || incoming.cod_atencion || incoming.id || '').trim().toUpperCase();
     if (!cod) throw new Error('Código de atención requerido');
     const [ca, ct, cn] = parseCod(cod);
     const cliName = cleanClinica(incoming);
     const cid = String(incoming.clinica_id || normSlug(cliName) || '').trim();
     const rec = Object.assign({}, incoming, {
-      id: cod,
-      codAtencion: cod,
-      cod_atencion: cod,
-      cod_anio: ca,
-      cod_tipo: ct,
-      cod_num: cn,
-      clinica: cliName === '---' ? '' : cliName,
-      clinica_id: cid,
+      id: cod, codAtencion: cod, cod_atencion: cod,
+      cod_anio: ca, cod_tipo: ct, cod_num: cn,
+      clinica: cliName === '---' ? '' : cliName, clinica_id: cid,
       service: ct || incoming.service || (cod.includes('C-') ? 'C' : 'Q'),
       area: ct || incoming.area || (cod.includes('C-') ? 'C' : 'Q'),
       updated_at: new Date().toISOString()
     });
     rec.semaforo = computeSemaforo(rec);
 
-    const idx = sess.records.findIndex(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
-    if (idx >= 0) sess.records[idx] = Object.assign({}, sess.records[idx], rec);
-    else sess.records.unshift(rec);
-    sess.records = sortRecordsDesc(sess.records);
-    sessionStorage.setItem(SESS_KEY, JSON.stringify(sess));
+    const idx = _memRecords.findIndex(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
+    if (idx >= 0) _memRecords[idx] = Object.assign({}, _memRecords[idx], rec);
+    else _memRecords.unshift(rec);
+    _memRecords = sortRecordsDesc(_memRecords);
 
     await syncClinicAndAdminVaults(sess, cid, `Vault update ${cod}`);
     return rec;
@@ -313,11 +319,11 @@
   async function deleteRecord(codAtencion) {
     const sess = getSession();
     if (!sess || sess.rol !== 'admin' || !sess.github_token) throw new Error('Solo admin puede eliminar');
+    await ensureRecordsLoaded(false);
     const cod = String(codAtencion || '').trim().toUpperCase();
-    const prev = sess.records.find(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
+    const prev = _memRecords.find(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
     const cid = prev ? prev.clinica_id : '';
-    sess.records = sess.records.filter(r => String(r.codAtencion || r.id || '').toUpperCase() !== cod);
-    sessionStorage.setItem(SESS_KEY, JSON.stringify(sess));
+    _memRecords = _memRecords.filter(r => String(r.codAtencion || r.id || '').toUpperCase() !== cod);
     await syncClinicAndAdminVaults(sess, cid, `Vault delete ${cod}`);
     return true;
   }
@@ -325,9 +331,10 @@
   global.JCVault = {
     login,
     getSession,
-    getRecords: () => (getSession()?.records || []),
-    getRecord: (cod) => (getSession()?.records || []).find(r => String(r.codAtencion || r.id || '').toUpperCase() === String(cod || '').trim().toUpperCase()) || null,
-    refreshFromGitHub,
+    ensureRecordsLoaded,
+    getRecords: () => (_memRecords || []),
+    getRecord: (cod) => (_memRecords || []).find(r => String(r.codAtencion || r.id || '').toUpperCase() === String(cod || '').trim().toUpperCase()) || null,
+    refreshFromGitHub: () => ensureRecordsLoaded(true),
     saveRecord,
     deleteRecord,
     computeSemaforo,
