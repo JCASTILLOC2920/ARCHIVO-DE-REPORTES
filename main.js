@@ -1105,10 +1105,26 @@ function initMainApp() {
 
 
         } else if (action === 'eliminar') {
-
-            if (typeof showToast === 'function') showToast("Modo solo lectura activo: edición/borrado protegidos en :8010.", "warning");
-            else alert("Modo solo lectura activo: edición/borrado protegidos en :8010.");
-
+            let isAdminUser = false;
+            try {
+                const cu = JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'null');
+                const au = JSON.parse(localStorage.getItem('reportes_api_user') || 'null');
+                isAdminUser = Boolean((cu && (cu.perfil === 'Administrador' || cu.role === 'Administrador' || cu.apiRole === 'admin')) || (au && au.rol === 'admin'));
+            } catch (_) {}
+            if (!isAdminUser) {
+                if (typeof showToast === 'function') showToast("Acceso denegado: solo el administrador puede eliminar.", "error");
+                else alert("Acceso denegado: solo el administrador puede eliminar.");
+                return;
+            }
+            if (!confirm(`¿Está seguro de eliminar permanentemente el informe ${cleanCod}?`)) return;
+            Promise.resolve(typeof deletePatient === 'function' ? deletePatient(cleanCod) : { ok: false })
+                .then(() => {
+                    if (typeof renderTable === 'function') renderTable();
+                    if (typeof showToast === 'function') showToast(`Informe ${cleanCod} eliminado correctamente.`, "success");
+                })
+                .catch(err => {
+                    if (typeof showToast === 'function') showToast(`Error al eliminar ${cleanCod}: ${err && err.message ? err.message : err}`, "error");
+                });
         } else if (action === 'solicitar_correccion') {
 
             const nuevoNombre = prompt("Ingrese el nombre corregido del paciente:");
@@ -1236,12 +1252,12 @@ function initMainApp() {
 
             const _nHost = (typeof window !== 'undefined' && window.location && window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') ? window.location.hostname : '127.0.0.1';
 
-            const _uMB=((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''));const _tok=(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('reportes_api_token'))||'';const _uMain=(_uMB&&_tok)?String(_uMB).replace(/\/+$/,'')+'/webhook/obtener-pacientes?limit=7000':'';
+            const _uMB=((typeof window!=='undefined'&&(window.API_BASE_URL||(window.LOCAL_DB_CONFIG&&window.LOCAL_DB_CONFIG.apiBase)))||((typeof location!=='undefined'&&(location.hostname==='127.0.0.1'||location.hostname==='localhost'))?'http://127.0.0.1:8010':''));const _tok=((typeof sessionStorage!=='undefined'&&sessionStorage.getItem('reportes_api_token'))||(typeof localStorage!=='undefined'&&localStorage.getItem('jc_api_token'))||'').trim();const _uMain=(_uMB&&_tok)?String(_uMB).replace(/\/+$/,'')+'/webhook/obtener-pacientes?limit=7000':'';
             const res=_uMain?await fetch(_uMain, {
 
                 method: 'GET',
 
-                headers: { 'Accept': 'application/json', 'X-Reportes-Token': _tok },
+                headers: { 'Accept': 'application/json', 'X-Reportes-Token': _tok, 'Authorization': 'Bearer ' + _tok },
 
                 signal: controller ? controller.signal : undefined
 

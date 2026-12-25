@@ -88,4 +88,7 @@ data/goliath_core.db
 *.sqlite
 .env
 informes/
-
+*.db-shm
+*.db-wal
+informes/*.db
+MAPA_ARQUITECTURA_WEB.json

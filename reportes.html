@@ -39,120 +39,15 @@
 
 
 
-function parseAtencionSortKey(cod) {
-
-
-
-
-
-  if (!cod) return 0;
-
-
-
-
-
-  var codStr = String(cod).trim().toUpperCase();
-
-
-
-
-
-  var serviceWeight = 3;
-
-
-
-
-
-  if (codStr.includes('C-') || /C[-_\s0-9]|^C\d|\dC\d/.test(codStr)) {
-
-
-
-
-
-    serviceWeight = 2;
-
-
-
-
-
-  } else if (codStr.includes('I-') || /I[-_\s0-9]|^I\d|\dI\d/.test(codStr)) {
-
-
-
-
-
-    serviceWeight = 1;
-
-
-
-
-
-  }
-
-
-
-
-
-  var m = codStr.match(/(?:20)?(\d{2})[^\d]*(\d+)([A-Z])?/);
-
-
-
-
-
-  if (m) {
-
-
-
-
-
-    var yr = parseInt(m[1], 10);
-
-
-
-
-
-    var num = parseInt(m[2], 10);
-
-
-
-
-
-    var sub = m[3] ? m[3].charCodeAt(0) - 64 : 0;
-
-
-
-
-
-return yr * 10000000000 + serviceWeight * 10000000 + num * 100 + sub;
-
-
-
-
-
-  }
-
-
-
-
-
-  var digits = codStr.replace(/\D/g, '');
-
-
-
-
-
-  return digits ? parseInt(digits, 10) : 0;
-
-
-
-
-
+function parseAtencionSortKey(item) {
+  const raw = String((item && (item.cod_atencion || item.codAtencion || item.codigo)) || item || '').toUpperCase().trim();
+  const match = raw.match(/^(\d{2,4})([QCI])-(\d+)/);
+  if (!match) return 0;
+  const anio = parseInt(match[1], 10) || 0;
+  const num = parseInt(match[3], 10) || 0;
+  if (num > 9999) return anio * 100000;
+  return anio * 1000000 + num;
 }
-
-
-
-
-
 </script>
 
 
@@ -40200,10 +40095,14 @@ window.cortanaFiltrar = function(tipo) {
         + '<td><span style="display:inline-block;padding:2px 8px;border-radius:10px;background:#1e293b;font-size:12px;">' + esc(rec) + '</span></td>'
         + '<td><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>' + esc(ent) + '</span></td>'
         + '<td><div style="display:flex;gap:4px;">'
-        + '<button type="button" title="Editar" onclick="window._jcOpenApiReport(\'' + jsCod + '\',\'edit\')" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">✎</button>'
+        + (window._jcEsAdminActual && window._jcEsAdminActual()
+            ? ('<button type="button" title="Editar" onclick="if(typeof window.handleAction===\x27function\x27){window.handleAction(\x27editar\x27,\'' + jsCod + '\');}else{window._jcOpenApiReport(\'' + jsCod + '\',\'edit\');}" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">✎</button>')
+            : '')
         + '<button type="button" title="Ver" onclick="window._jcOpenApiReport(\'' + jsCod + '\',\'view\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">👁</button>'
         + '<button type="button" title="PDF" onclick="window._jcOpenApiReport(\'' + jsCod + '\',\'pdf\')" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">⬇</button>'
-        + '<button type="button" title="Info" onclick="window._jcOpenApiReport(\'' + jsCod + '\',\'view\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">🗑</button>'
+        + (window._jcEsAdminActual && window._jcEsAdminActual()
+            ? ('<button type="button" title="Eliminar" onclick="if(typeof window.handleAction===\x27function\x27){window.handleAction(\x27eliminar\x27,\'' + jsCod + '\');}else if(window._jcDeleteApiReport){window._jcDeleteApiReport(\'' + jsCod + '\');}" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">🗑</button>')
+            : '')
         + '</div></td>'
         + '</tr>';
     }
@@ -40251,7 +40150,7 @@ window.cortanaFiltrar = function(tipo) {
       var p = document.getElementById('jc-api-pass').value;
       var msg = document.getElementById('jc-api-login-msg');
       msg.textContent = 'Validando...';
-      var hdrs = { 'Content-Type': 'text/plain' };
+      var hdrs = { 'Content-Type': 'application/json' };
       fetch(apiUrl.replace(/\/$/, '') + '/api/login', {
         method: 'POST', headers: hdrs, body: JSON.stringify({ username: u, password: p })
       }).then(function (r) {
@@ -40263,6 +40162,18 @@ window.cortanaFiltrar = function(tipo) {
         }
         localStorage.setItem('jc_api_token', res.body.token);
         try { sessionStorage.setItem('reportes_api_token', res.body.token); } catch(_e){}
+        try {
+          var apiMeta = { username: res.body.username || u, rol: res.body.rol || 'clinica', clinica_id: res.body.clinica_id || '' };
+          localStorage.setItem('reportes_api_user', JSON.stringify(apiMeta));
+          var cuPrev = {};
+          try { cuPrev = JSON.parse(localStorage.getItem('currentUser') || '{}') || {}; } catch(_e){}
+          cuPrev.usuario = apiMeta.username;
+          cuPrev.apiRole = apiMeta.rol;
+          cuPrev.clinica_id = apiMeta.clinica_id;
+          if (apiMeta.rol === 'admin') cuPrev.perfil = 'Administrador';
+          localStorage.setItem('currentUser', JSON.stringify(cuPrev));
+          sessionStorage.setItem('currentUser', JSON.stringify(cuPrev));
+        } catch(_e){}
         if (typeof window.autoRefrescarTablaSoberana === 'function') { try { window.autoRefrescarTablaSoberana(); } catch(_e){} }
         bar.remove();
         loadFromApi(tb, apiUrl, provider);
@@ -40307,28 +40218,63 @@ window.cortanaFiltrar = function(tipo) {
       anchor.parentNode.appendChild(nav);
     }
   }
+  window._jcEsAdminActual = window._jcEsAdminActual || function () {
+    try {
+      var cu = JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'null');
+      if (cu && (cu.perfil === 'Administrador' || cu.role === 'Administrador' || cu.apiRole === 'admin')) return true;
+      var au = JSON.parse(localStorage.getItem('reportes_api_user') || 'null');
+      if (au && au.rol === 'admin') return true;
+    } catch (_) {}
+    return false;
+  };
+  window._jcDeleteApiReport = async function (cod) {
+    if (!window._jcEsAdminActual()) { alert('Acceso denegado: solo el administrador puede eliminar informes.'); return; }
+    if (!confirm('¿Eliminar permanentemente el informe ' + cod + '?')) return;
+    var tok = (sessionStorage.getItem('reportes_api_token') || localStorage.getItem('jc_api_token') || '').trim();
+    var isLoc = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+    var base = isLoc ? 'http://127.0.0.1:8010' : '';
+    if (!base) {
+      try { var cfg = await fetch('./api_url.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }); base = (cfg && cfg.url) ? cfg.url.replace(/\/$/, '') : ''; } catch(_) {}
+    }
+    if (!base || !tok) { alert('Sesión de API no activa.'); return; }
+    var res = await fetch(base + '/api/records?id=' + encodeURIComponent(cod), {
+      method: 'DELETE',
+      headers: { 'X-Reportes-Token': tok, 'Authorization': 'Bearer ' + tok }
+    });
+    var j = await res.json().catch(function(){ return { ok: false }; });
+    if (res.ok && j.ok) {
+      var tb = document.querySelector('#tableBody');
+      if (tb) loadFromApi(tb, base, isLoc ? 'local' : 'tunnel', 0);
+    } else {
+      alert('No se pudo eliminar: ' + (j.error || res.status));
+    }
+  };
   function loadFromApi(tb, apiUrl, provider, offset) {
     offset = offset || 0;
     var limit = 30;
-    var tok = localStorage.getItem('jc_api_token') || '';
+    var tok = (sessionStorage.getItem('reportes_api_token') || localStorage.getItem('jc_api_token') || '').trim();
     if (!tok) { showApiLoginBar(tb, apiUrl, provider); return; }
-    var hdrs = { 'Authorization': 'Bearer ' + tok }; if (provider === 'tunnl') hdrs['tunnl-skip-browser-warning'] = '1';
+    try { sessionStorage.setItem('reportes_api_token', tok); } catch(_) {}
+    var hdrs = { 'Authorization': 'Bearer ' + tok, 'X-Reportes-Token': tok };
+    if (provider === 'tunnl') hdrs['tunnl-skip-browser-warning'] = '1';
     if (provider === 'localtunnel') hdrs['Bypass-Tunnel-Reminder'] = '1';
     fetch(apiUrl.replace(/\/$/, '') + '/api/reportes?limit=' + limit + '&offset=' + offset, { headers: hdrs, cache: 'no-store' })
       .then(function (r) {
-        if (r.status === 401) {
+        if (r.status === 401 || r.status === 403) {
           localStorage.removeItem('jc_api_token');
+          try { sessionStorage.removeItem('reportes_api_token'); } catch(_) {}
           showApiLoginBar(tb, apiUrl, provider);
           return null;
         }
         return r.ok ? r.json() : null;
       })
       .then(function (payload) {
-        if (payload && Array.isArray(payload.data) && payload.data.length) {
-          paintRows(tb, payload.data);
-          var tot = payload.total || payload.data.length;
+        var rows = payload && (Array.isArray(payload.data) ? payload.data : (Array.isArray(payload.pacientes) ? payload.pacientes : []));
+        if (rows && rows.length) {
+          paintRows(tb, rows);
+          var tot = payload.total || rows.length;
           var info = document.querySelector('#patientsTableInfo') || Array.from(document.querySelectorAll('div,span,p')).find(function (el) { return el.children.length === 0 && /Mostrando\s+\d+/i.test(el.textContent || ''); });
-          if (info) info.textContent = 'Mostrando ' + (offset + 1) + ' - ' + (offset + payload.data.length) + ' de ' + tot.toLocaleString('es-PE') + ' registros';
+          if (info) info.textContent = 'Mostrando ' + (offset + 1) + ' - ' + (offset + rows.length) + ' de ' + tot.toLocaleString('es-PE') + ' registros';
           renderApiPagination(tb, apiUrl, provider, tot, limit, offset);
         }
       })
@@ -40339,6 +40285,11 @@ window.cortanaFiltrar = function(tipo) {
     if (!tb) return;
     var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
     if (isLocal) {
+      var tokLoc = (sessionStorage.getItem('reportes_api_token') || localStorage.getItem('jc_api_token') || '').trim();
+      if (tokLoc) {
+        if (tb.children.length === 0) loadFromApi(tb, 'http://127.0.0.1:8010', 'local', 0);
+        return;
+      }
       if (tb.children.length > 0) return;
       fetch('./informes/reportes_local.json')
         .then(function (resp) { return resp.ok ? resp.json() : []; })
@@ -40349,7 +40300,7 @@ window.cortanaFiltrar = function(tipo) {
     fetch('./api_url.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (cfg) {
-        if (cfg && cfg.url) loadFromApi(tb, cfg.url, cfg.provider || 'tunnl.gg');
+        if (cfg && cfg.url) loadFromApi(tb, cfg.url, cfg.provider || 'cloudflared', 0);
       })
       .catch(function () {});
   }

@@ -9394,380 +9394,7 @@ if (typeof window !== 'undefined') {
 
 
 
-export async function syncPatientsFromSupabase(limit = null) {
-
-    // Zero-Shrink Guard aplicado
-
-
-
-    const supabase = window.supabase;
-
-    const usingSupabase = !!(supabase && typeof window.SUPABASE_CONFIG !== 'undefined' && typeof supabase.from === 'function');
-
-    if (!usingSupabase) {
-
-        if (typeof window !== 'undefined' && window.SUPABASE_SOVEREIGN_MODE) {
-
-            dispatchN8nWebhook('obtenerPacientes', { limit }).catch(() => {});
-
-        }
-
-        return;
-
-    }
-
-
-
-    // Borrado remoto permanente en la nube Supabase de registros fantasmas de la serie 700
-
-    try {
-
-        const ghostCodesCloud = ['26Q-778', '26Q-779', '26Q-782', '26q-778', '26q-779', '26q-782'];
-
-        supabase.from('pacientes').delete().in('cod_atencion', ghostCodesCloud).then(({ error: delErr }) => {
-
-            if (!delErr) {
-
-                console.log("[Supabase Clean Engine] Registros fantasmas borrados permanentemente de la nube Supabase.");
-
-            }
-
-        });
-
-    } catch(e) {}
-
-
-
-    try {
-
-        console.log(limit ? `[Supabase] Sincronizando últimos ${limit} pacientes...` : "[Supabase] Iniciando recuperación completa por lotes...");
-
-
-
-        let allData = [];
-
-        if (limit) {
-
-            const { data, error } = await supabase
-
-                .from('pacientes')
-
-                .select(LIGHT_COLUMNS)
-
-                .order('id', { ascending: false })
-
-                .limit(limit);
-
-            if (!error && data) allData = data;
-
-        } else {
-
-            // GARANTÍA MILITAR: Recuperación completa por lotes de 1000 para superar el límite por defecto de PostgREST
-
-            let fromRow = 0;
-
-            const batchSize = 1000;
-
-            let keepFetching = true;
-
-            while (keepFetching) {
-
-                const { data, error } = await supabase
-
-                    .from('pacientes')
-
-                    .select(LIGHT_COLUMNS)
-
-                    .order('id', { ascending: false })
-
-                    .range(fromRow, fromRow + batchSize - 1);
-
-                
-
-                if (error || !data || data.length === 0) {
-
-                    keepFetching = false;
-
-                } else {
-
-                    allData.push(...data);
-
-                    if (data.length < batchSize) {
-
-                        keepFetching = false;
-
-                    } else {
-
-                        fromRow += batchSize;
-
-                    }
-
-                }
-
-            }
-
-        }
-
-
-
-        const data = allData;
-
-
-
-        if (data && data.length > 0) {
-
-            const ghostCodesFilter = ['26q-778', '26q-779', '26q-782'];
-
-            const cleanData = data.filter(d => !ghostCodesFilter.includes(cleanCodeFunc(d.cod_atencion || d.codAtencion)));
-
-            const parsedPatients = cleanData.map(mapDbToPatient);
-
-            const queue = getPendingSyncQueue();
-
-            const unsyncedCodes = new Set(queue.map(item => cleanCodeFunc(item.codAtencion)));
-
-            
-
-            // 1. Identificar y PRESERVAR todos los pacientes locales creados en el sistema
-
-            const unsyncedPatients = patientDatabase.filter(local => {
-
-                const isMatch = parsedPatients.some(db => cleanCodeFunc(db.codAtencion || db.cod_atencion || db.codigo) === cleanCodeFunc(local.codAtencion || local.cod_atencion || local.codigo));
-
-                if (isMatch) return false;
-
-                console.log(`[Sync Engine] Preservando paciente local creado: ${local.codAtencion}`);
-
-                return true;
-
-            });
-
-
-
-            // 2. Fusión inteligente para preservar descripciones y fotos locales que vinieron vacías
-
-            const mergedPatients = parsedPatients.map(db => {
-
-                const dbClean = cleanCodeFunc(db.codAtencion);
-
-                const local = patientDatabase.find(l => cleanCodeFunc(l.codAtencion) === dbClean);
-
-                if (local) {
-
-                    // Si el paciente tiene escrituras pendientes en la cola local, preservar el objeto local completo!
-
-                    if (unsyncedCodes.has(dbClean)) {
-
-                        console.log(`[Sync Engine] Preservando cambios locales no sincronizados para ${db.codAtencion}`);
-
-                        return local;
-
-                    }
-
-                    // MERGE PROTEGIDO NO DESTRUCTIVO EN SINCRONIZACIÓN COMPLETA
-
-                    const mergedResult = safeMergePatientRecords(local, db);
-
-                    const slaStatus = getPatientSlaStatus(mergedResult);
-
-                    mergedResult.firmado = slaStatus.isFirmado;
-
-                    mergedResult.modificado = slaStatus.isModificado;
-
-                    mergedResult.estado = slaStatus.estado;
-
-
-
-                    // AUTO-CURACIÓN DE NUBE: Si local tiene diagnóstico o macro pero Supabase estaba vacío, subirlo automáticamente a la nube
-
-                    const cleanDiagDb = String(db.diagnostico || db.diag || '').replace(/<[^>]*>/g, '').trim();
-
-                    const cleanDiagLocal = String(local.diagnostico || local.diag || '').replace(/<[^>]*>/g, '').trim();
-
-                    if ((!cleanDiagDb || cleanDiagDb === '---') && (cleanDiagLocal && cleanDiagLocal !== '---')) {
-
-                        console.log(`[Auto-Cloud Sync] Diagnóstico local detectado para ${db.codAtencion}. Auto-sincronizando a la nube Supabase...`);
-
-                        syncSinglePatientToCloud(mergedResult);
-
-                    }
-
-
-
-                    return mergedResult;
-
-                }
-
-                return db;
-
-            });
-
-
-
-            // 3. Fusión en la base de datos de memoria
-
-            if (limit) {
-
-                // Sincronización incremental: Actualizar quirúrgicamente los registros en el array existente
-
-                mergedPatients.forEach(p => {
-
-                    const idx = patientDatabase.findIndex(local => cleanCodeFunc(local.codAtencion) === cleanCodeFunc(p.codAtencion));
-
-                    if (idx !== -1) {
-
-                        patientDatabase[idx] = p;
-
-                    } else {
-
-                        patientDatabase.unshift(p);
-
-                    }
-
-                });
-
-                // ¡GARANTÍA ZERO-DATA-LOSS! Preservar siempre pacientes locales no sincronizados en la sincronización incremental
-
-                unsyncedPatients.forEach(p => {
-
-                    const idx = patientDatabase.findIndex(local => cleanCodeFunc(local.codAtencion) === cleanCodeFunc(p.codAtencion));
-
-                    if (idx === -1) {
-
-                        console.log(`[Sync Engine] Inserción de respaldo local incremental para ${p.codAtencion}`);
-
-                        patientDatabase.push(p);
-
-                    }
-
-                });
-
-            } else {
-
-                // Sincronización completa ZERO-LOSS: Jamás vaciar patientDatabase si tiene los 1,252 registros soberanos
-
-                if (Array.isArray(mergedPatients) && mergedPatients.length >= patientDatabase.length && mergedPatients.length >= 1252) {
-
-                    patientDatabase.length = 0;
-
-                    mergedPatients.forEach(p => patientDatabase.push(p));
-
-                } else if (Array.isArray(mergedPatients) && mergedPatients.length > 0) {
-
-                    mergedPatients.forEach(p => {
-
-                        const idx = patientDatabase.findIndex(local => cleanCodeFunc(local.codAtencion || local.cod_atencion) === cleanCodeFunc(p.codAtencion || p.cod_atencion));
-
-                        if (idx !== -1) patientDatabase[idx] = p;
-
-                        else patientDatabase.push(p);
-
-                    });
-
-                }
-
-                
-
-                // Agregar los no sincronizados para evitar pérdida de datos
-
-                unsyncedPatients.forEach(p => {
-
-                    const idx = patientDatabase.findIndex(local => cleanCodeFunc(local.codAtencion) === cleanCodeFunc(p.codAtencion));
-
-                    if (idx === -1) {
-
-                        patientDatabase.push(p);
-
-                    }
-
-                    // Subir asíncronamente a la nube mediante el motor indestructible de transmisión
-
-                    console.log(`[Supabase] Auto-sincronizando paciente local creado fuera de línea: ${p.codAtencion}`);
-
-                    syncSinglePatientToCloud(p);
-
-                });
-
-
-
-                // Incorporar cualquier registro de contingencia de REAL_SUPABASE_PATIENTS no presente en la nube
-
-                const contingencyList = getRealSupabasePatients();
-
-                if (Array.isArray(contingencyList)) {
-
-                    contingencyList.forEach(cp => {
-
-                        const cleanCode = cleanCodeFunc(cp.codAtencion || cp.cod_atencion);
-
-                        const idx = patientDatabase.findIndex(local => cleanCodeFunc(local.codAtencion || local.cod_atencion) === cleanCode);
-
-                        if (idx === -1) {
-
-                            patientDatabase.push(JSON.parse(JSON.stringify(cp)));
-
-                        }
-
-                    });
-
-                }
-
-            }
-
-
-
-            // Ordenar numéricamente descendente por código (ej: 26Q-235 arriba de 26Q-232)
-
-            sortPatientArray(patientDatabase);
-
-    try {
-        const lightSave = patientDatabase.map(({ img01, img02, macro360, solicitudInforme, ...l }) => l);
-        safeSetLocalStorage('patientDatabaseLocal', JSON.stringify(lightSave));
-    } catch(e) {}
-
-
-
-            // Sincronizar patientMap en O(1) con clave canónica
-
-            patientMap.clear();
-
-            patientDatabase.forEach(p => {
-
-                if (p && (p.codAtencion || p.cod_atencion)) {
-
-                    patientMap.set(cleanCodeFunc(p.codAtencion || p.cod_atencion), p);
-
-                }
-
-            });
-
-
-
-            // Guardar localmente
-
-            triggerAutomaticBackup();
-
-            
-
-            console.log(limit ? `[Supabase] Sincronización incremental completada (${parsedPatients.length} procesados).` : `[Supabase] Sincronizados ${parsedPatients.length} pacientes desde la nube, manteniendo ${unsyncedPatients.length} registros locales pendientes.`);
-
-        }
-
-
-
-        if (typeof window.refreshPatientTable === 'function') {
-
-            window.refreshPatientTable();
-
-        }
-
-    } catch (e) {
-
-        console.error("Error en syncPatientsFromSupabase:", e);
-
-    }
-
-}
+export async function syncPatientsFromSupabase() { /* LOCAL_SOVEREIGN_NOOP */ return { success: true, ok: true, skipped: true }; }
 
 
 
@@ -11459,27 +11086,7 @@ export async function savePatient(patient) {
 
     
 
-    // GARANTÍA MILITAR DE NUBE: Sincronización inmediata e indestructible a Supabase
-
-    syncSinglePatientToCloud(patient).then(res => {
-
-        if (!res || !res.success) {
-
-            queueSyncWrite('SAVE', patient.codAtencion);
-
-            processSyncQueue();
-
-        }
-
-    }).catch(err => {
-
-        console.warn("[Supabase Cloud] Fallo de red en sincronización inmediata, encolando offline:", err);
-
-        queueSyncWrite('SAVE', patient.codAtencion);
-
-        processSyncQueue();
-
-    });
+    // Sincronización exclusiva contra servidor local soberano (:8010)
 
 
 
@@ -11539,24 +11146,12 @@ export async function deletePatient(codAtencion) {
 
     
 
-    // Despacho no bloqueante a n8n en modo soberano
-
-    if (typeof window !== 'undefined' && window.SUPABASE_SOVEREIGN_MODE) {
-
-        if (typeof dispatchN8nWebhook === 'function') {
-
-            dispatchN8nWebhook('eliminarPaciente', { codAtencion }).catch(() => {});
-
+    // Despacho autenticado hacia backend soberano (:8010 /webhook/eliminar-paciente)
+    if (typeof window !== 'undefined' && window.SUPABASE_SOVEREIGN_MODE && typeof dispatchN8nWebhook === 'function') {
+        const resDel = await dispatchN8nWebhook('eliminarPaciente', { codAtencion });
+        if (resDel && !resDel.success && !resDel.offline && resDel.status && resDel.status !== 404) {
+            throw new Error((resDel.data && resDel.data.error) || ('HTTP ' + resDel.status));
         }
-
-    } else {
-
-        // Encolar y procesar sync si no está en modo soberano
-
-        queueSyncWrite('DELETE', codAtencion);
-
-        processSyncQueue();
-
     }
 
     
@@ -11757,71 +11352,52 @@ if (typeof window !== 'undefined') {
 
 
 export async function dispatchN8nWebhook(endpointKey, payload, options = {}) {
-
     if (typeof window === 'undefined' || !window.SUPABASE_SOVEREIGN_MODE || !N8N_SOVEREIGN_CONFIG.enabled) {
-
         return { success: false, reason: 'Sovereign backend dispatch disabled or inactive' };
-
     }
-
-
 
     const timeout = options.timeoutMs || N8N_SOVEREIGN_CONFIG.timeoutMs;
-
-    const n8nUrl = N8N_SOVEREIGN_CONFIG.webhooks[endpointKey] || `${N8N_SOVEREIGN_CONFIG.baseUrl}/webhook/${endpointKey}`;
-
+    const base = await resolveApiBaseUrl();
+    const pathMap = {
+        guardarPaciente: '/webhook/guardar-paciente',
+        guardarInforme: '/webhook/guardar-informe',
+        obtenerPacientes: '/webhook/obtener-pacientes',
+        eliminarPaciente: '/webhook/eliminar-paciente',
+        syncGeneral: '/webhook/sync-general'
+    };
+    const relPath = pathMap[endpointKey] || `/webhook/${endpointKey}`;
+    const targetUrl = base ? `${base}${relPath}` : (N8N_SOVEREIGN_CONFIG.webhooks[endpointKey] || `${N8N_SOVEREIGN_CONFIG.baseUrl}/webhook/${endpointKey}`);
+    const tok = ((typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) || (typeof localStorage !== 'undefined' && localStorage.getItem('jc_api_token')) || '').trim();
+    const headers = {
+        'Content-Type': 'application/json',
+        'X-Source': 'JC_PATH_LAB_SOVEREIGN_UI'
+    };
+    if (tok) {
+        headers['X-Reportes-Token'] = tok;
+        headers['Authorization'] = 'Bearer ' + tok;
+    }
     const controller = new AbortController();
-
     const timer = setTimeout(() => controller.abort(), timeout);
 
-
-
     try {
-
-        const response = await fetch(n8nUrl, {
-
+        const response = await fetch(targetUrl, {
             method: 'POST',
-
-            headers: {
-
-                'Content-Type': 'application/json',
-
-                'X-Source': 'JC_PATH_LAB_SOVEREIGN_UI'
-
-            },
-
-            body: JSON.stringify(payload),
-
+            headers,
+            body: JSON.stringify(payload || {}),
             signal: controller.signal
-
         });
-
         clearTimeout(timer);
-
+        let data = null;
+        try { data = await response.json(); } catch (e) {}
         if (response.ok) {
-
-            let data = null;
-
-            try { data = await response.json(); } catch(e) {}
-
             return { success: true, status: response.status, data };
-
         }
-
-        return { success: false, status: response.status };
-
+        return { success: false, status: response.status, data };
     } catch (err) {
-
         clearTimeout(timer);
-
-        // Fallback instantáneo al almacenamiento local (< 2ms)
-
-        return { success: false, offline: true, error: err.name || 'n8n_unreachable' };
-
+        return { success: false, offline: true, error: err && err.name ? err.name : 'api_unreachable' };
     }
-
 }
-
 
 
 export function obtenerPacientes(options = {}) {
@@ -11844,7 +11420,7 @@ export function obtenerPacientes(options = {}) {
                 if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
                 return null;
             }
-            const tok = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) || '';
+            const tok = ((typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reportes_api_token')) || (typeof localStorage !== 'undefined' && localStorage.getItem('jc_api_token')) || '').trim();
             if (!tok) {
                 window.__API_SYNC_STATUS = { state: 'AUTH_REQUIRED', httpStatus: 401, count: patientDatabase.length, message: 'Requiere iniciar sesion en servidor', updatedAt: new Date().toISOString() };
                 if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
@@ -11852,7 +11428,7 @@ export function obtenerPacientes(options = {}) {
             }
             return fetch(`${apiBase}/webhook/obtener-pacientes?limit=${limitParam}`, {
                 method: 'GET',
-                headers: { 'Accept': 'application/json', 'X-Reportes-Token': tok }
+                headers: { 'Accept': 'application/json', 'X-Reportes-Token': tok, 'Authorization': 'Bearer ' + tok }
             }).then(async r => {
                 if (r.status === 401 || r.status === 403) {
                     window.__API_SYNC_STATUS = { state: 'AUTH_REQUIRED', httpStatus: r.status, count: patientDatabase.length, message: 'Sesion expirada o no autorizada', updatedAt: new Date().toISOString() };
@@ -12296,98 +11872,13 @@ export class MultiClinicSyncEngine {
 
         this.connectSupabaseRealtime();
 
-
-
-        // 2. Polling adaptativo cada 8-10s con visibilitychange
-
-        this.startAdaptivePolling();
-
-
-
-        // 3. Listener de visibilidad de pestaña para sincronización instantánea al volver
-
-        if (typeof document !== 'undefined') {
-
-            document.addEventListener('visibilitychange', () => {
-
-                if (document.visibilityState === 'visible') {
-
-                    console.log('[MultiClinicSyncEngine] Pestaña visible de nuevo. Sincronización instantánea activada.');
-
-                    this.triggerImmediateSync();
-
-                }
-
-            });
-
-        }
-
     }
 
 
 
     connectSupabaseRealtime() {
-
-        const client = window.supabaseClient || window.supabase;
-
-        if (!client || typeof client.channel !== 'function') {
-
-            console.warn('[MultiClinicSyncEngine] Cliente Supabase no disponible para Realtime WebSocket. Operando en modo local/polling.');
-
-            return;
-
-        }
-
-
-
-        try {
-
-            if (this.supabaseSubscription) {
-
-                client.removeChannel(this.supabaseSubscription);
-
-            }
-
-
-
-            this.supabaseSubscription = client
-
-                .channel('public:pacientes_multiclinica')
-
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'pacientes' }, (payload) => {
-
-                    console.log('[MultiClinicSyncEngine] Evento Realtime recibido de Supabase:', payload);
-
-                    this.handleRemotePayload(payload);
-
-                })
-
-                .subscribe((status, err) => {
-
-                    if (status === 'SUBSCRIBED') {
-
-                        console.log('[MultiClinicSyncEngine] Conectado exitosamente al canal Realtime de Supabase.');
-
-                        this.backoffDelay = 1000;
-
-                    } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
-
-                        console.warn('[MultiClinicSyncEngine] Canal Realtime cerrado o con error. Reintentando con backoff...', err);
-
-                        this.scheduleReconnection();
-
-                    }
-
-                });
-
-        } catch (e) {
-
-            console.error('[MultiClinicSyncEngine] Error al conectar Realtime:', e);
-
-            this.scheduleReconnection();
-
-        }
-
+        /* LOCAL_SOVEREIGN_NOOP */
+        return false;
     }
 
 
@@ -12703,209 +12194,15 @@ if (typeof window !== 'undefined') {
 
 
 
-export async function enviarMensajeChat(remitente, rol, clinica, mensaje, codAtencion = null) {
+export async function enviarMensajeChat() { /* LOCAL_SOVEREIGN_NOOP */ return { success: true, ok: true, skipped: true }; }
 
-    const client = window.supabaseClient || window.supabase;
 
-    if (!client || typeof client.from !== 'function') {
 
-        console.warn("[Chat Realtime] Cliente Supabase no disponible. Mensaje simulado en memoria local.");
+export async function obtenerHistorialChat() { /* LOCAL_SOVEREIGN_NOOP */ return []; }
 
-        return { success: false, error: "Supabase no configurado" };
 
-    }
 
-
-
-    try {
-
-        const { data, error } = await client
-
-            .from('mensajes_chat_clinicas')
-
-            .insert([
-
-                {
-
-                    remitente: remitente || 'Anónimo',
-
-                    rol_remitente: rol || 'doctor',
-
-                    clinica_id: clinica || 'General',
-
-                    mensaje: mensaje || '',
-
-                    cod_atencion: codAtencion || null,
-
-                    leido: false
-
-                }
-
-            ])
-
-            .select();
-
-
-
-        if (error) {
-
-            console.error("[Chat Realtime] Error al enviar mensaje:", error);
-
-            return { success: false, error: error.message };
-
-        }
-
-
-
-        return { success: true, data: data ? data[0] : null };
-
-    } catch (err) {
-
-        console.error("[Chat Realtime] Excepción al enviar mensaje:", err);
-
-        return { success: false, error: err.message };
-
-    }
-
-}
-
-
-
-export async function obtenerHistorialChat(clinica, limite = 50) {
-
-    const client = window.supabaseClient || window.supabase;
-
-    if (!client || typeof client.from !== 'function') {
-
-        console.warn("[Chat Realtime] Cliente Supabase no disponible. Retornando historial vacío.");
-
-        return [];
-
-    }
-
-
-
-    try {
-
-        let query = client
-
-            .from('mensajes_chat_clinicas')
-
-            .select('*')
-
-            .order('created_at', { ascending: true })
-
-            .limit(limite);
-
-
-
-        if (clinica && clinica !== 'TODAS' && clinica !== 'GENERAL') {
-
-            query = query.eq('clinica_id', clinica);
-
-        }
-
-
-
-        const { data, error } = await query;
-
-
-
-        if (error) {
-
-            console.error("[Chat Realtime] Error al obtener historial:", error);
-
-            return [];
-
-        }
-
-
-
-        return data || [];
-
-    } catch (err) {
-
-        console.error("[Chat Realtime] Excepción al obtener historial:", err);
-
-        return [];
-
-    }
-
-}
-
-
-
-export function suscribirCanalChat(clinica, onMensajeRecibido) {
-
-    const client = window.supabaseClient || window.supabase;
-
-    if (!client || typeof client.channel !== 'function') {
-
-        console.warn("[Chat Realtime] Cliente Supabase o método channel no disponible para suscripción.");
-
-        return null;
-
-    }
-
-
-
-    const channelName = `chat_clinica_${String(clinica || 'general').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}`;
-
-    
-
-    try {
-
-        const channel = client.channel(channelName)
-
-            .on(
-
-                'postgres_changes',
-
-                {
-
-                    event: 'INSERT',
-
-                    schema: 'public',
-
-                    table: 'mensajes_chat_clinicas',
-
-                    filter: clinica && clinica !== 'TODAS' && clinica !== 'GENERAL' ? `clinica_id=eq.${clinica}` : undefined
-
-                },
-
-                (payload) => {
-
-                    console.log("[Chat Realtime] Nuevo mensaje recibido en tiempo real:", payload.new);
-
-                    if (typeof onMensajeRecibido === 'function') {
-
-                        onMensajeRecibido(payload.new);
-
-                    }
-
-                }
-
-            )
-
-            .subscribe((status) => {
-
-                console.log(`[Chat Realtime] Estado de suscripción para ${clinica}:`, status);
-
-            });
-
-
-
-        return channel;
-
-    } catch (err) {
-
-        console.error("[Chat Realtime] Error al suscribirse al canal de chat:", err);
-
-        return null;
-
-    }
-
-}
+export function suscribirCanalChat() { /* LOCAL_SOVEREIGN_NOOP */ return null; }
 
 
 

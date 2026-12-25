@@ -1047,53 +1047,101 @@
         }
 
         // Form Submit Handler con Autenticación Criptográfica SHA-256
+        async function resolveLoginApiBase() {
+            if (window.API_BASE_URL && String(window.API_BASE_URL).trim()) {
+                return String(window.API_BASE_URL).trim().replace(/\/+$/, '');
+            }
+            if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+                return 'http://127.0.0.1:8010';
+            }
+            try {
+                const r = await fetch('./api_url.json?_=' + Date.now(), { cache: 'no-store' });
+                if (r.ok) {
+                    const j = await r.json();
+                    if (j && j.url) return String(j.url).trim().replace(/\/+$/, '');
+                }
+            } catch (_) {}
+            return '';
+        }
+
         if (loginForm) {
             loginForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                
-                // Ocultar alerta previa
                 if (alertError) alertError.style.display = 'none';
-                
-                // Mostrar spinner
                 if (btnSpinner) btnSpinner.style.display = 'inline-block';
                 if (btnText) btnText.textContent = 'Verificando...';
-                
+
                 const user = usernameInput ? usernameInput.value.trim() : '';
                 const pass = passwordInput ? passwordInput.value.trim() : '';
                 const inputHash = await computeSHA256(pass);
-                
-                setTimeout(() => {
-                    const match = usersDatabase.find(u => {
-                        const matchUser = (u.usuario || '').toLowerCase() === user.toLowerCase();
-                        if (!matchUser) return false;
-                        if (u.claveHash && inputHash) {
-                            return u.claveHash === inputHash;
-                        }
-                        return u.clave === pass;
-                    });
-                    
-                    if (match) {
-                        // Guardar usuario en localStorage con tolerancia de fallo para Safari iOS incógnito
-                        try {
-                            localStorage.setItem('currentUser', JSON.stringify(match));
-                        } catch (eStorage) {
-                            try {
-                                sessionStorage.setItem('currentUser', JSON.stringify(match));
-                            } catch (eSession) {}
-                        }
-                        
-                        // Redirigir según perfil o parámetro
-                        window.location.href = 'reportes.html';
+                const matchMeta = usersDatabase.find(u => (u.usuario || '').toLowerCase() === user.toLowerCase());
+                const matchLocal = usersDatabase.find(u => {
+                    const matchUser = (u.usuario || '').toLowerCase() === user.toLowerCase();
+                    if (!matchUser) return false;
+                    if (u.claveHash && inputHash) return u.claveHash === inputHash;
+                    return u.clave === pass;
+                });
+
+                let apiResult = null;
+                let apiNetworkError = false;
+                try {
+                    const apiBase = await resolveLoginApiBase();
+                    if (apiBase) {
+                        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                        const tid = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+                        const res = await fetch(apiBase + '/api/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username: user, password: pass }),
+                            signal: ctrl ? ctrl.signal : undefined
+                        });
+                        if (tid) clearTimeout(tid);
+                        apiResult = await res.json().catch(() => ({ ok: false }));
                     } else {
-                        // Resetear spinner
-                        if (btnSpinner) btnSpinner.style.display = 'none';
-                        if (btnText) btnText.textContent = 'Iniciar Sesión';
-                        
-                        // Mostrar alerta de error
-                        if (alertMessage) alertMessage.textContent = 'Usuario o contraseña incorrectos.';
-                        if (alertError) alertError.style.display = 'flex';
+                        apiNetworkError = true;
                     }
-                }, 600);
+                } catch (_) {
+                    apiNetworkError = true;
+                }
+
+                if (apiResult && apiResult.ok && apiResult.token) {
+                    const isAdm = (apiResult.rol === 'admin');
+                    const baseMeta = matchMeta ? Object.assign({}, matchMeta) : {};
+                    delete baseMeta.clave;
+                    delete baseMeta.claveHash;
+                    const safeUser = Object.assign({
+                        usuario: apiResult.username || user,
+                        nombres: apiResult.clinica_id || user,
+                        clinica: apiResult.clinica_id || ''
+                    }, baseMeta, {
+                        usuario: apiResult.username || baseMeta.usuario || user,
+                        perfil: isAdm ? 'Administrador' : (baseMeta.perfil || 'Usuario'),
+                        apiRole: apiResult.rol,
+                        clinica_id: apiResult.clinica_id || ''
+                    });
+                    try { sessionStorage.setItem('reportes_api_token', apiResult.token); } catch (_) {}
+                    try { localStorage.setItem('jc_api_token', apiResult.token); } catch (_) {}
+                    try { localStorage.setItem('reportes_api_user', JSON.stringify({ username: safeUser.usuario, rol: apiResult.rol, clinica_id: safeUser.clinica_id })); } catch (_) {}
+                    try { localStorage.setItem('currentUser', JSON.stringify(safeUser)); } catch (_) {}
+                    try { sessionStorage.setItem('currentUser', JSON.stringify(safeUser)); } catch (_) {}
+                    window.location.href = 'reportes.html';
+                    return;
+                }
+
+                if (apiNetworkError && matchLocal) {
+                    const safeLocal = Object.assign({}, matchLocal);
+                    delete safeLocal.clave;
+                    delete safeLocal.claveHash;
+                    try { localStorage.setItem('currentUser', JSON.stringify(safeLocal)); } catch (_) {}
+                    try { sessionStorage.setItem('currentUser', JSON.stringify(safeLocal)); } catch (_) {}
+                    window.location.href = 'reportes.html';
+                    return;
+                }
+
+                if (btnSpinner) btnSpinner.style.display = 'none';
+                if (btnText) btnText.textContent = 'Iniciar Sesión';
+                if (alertMessage) alertMessage.textContent = 'Usuario o contraseña incorrectos.';
+                if (alertError) alertError.style.display = 'flex';
             });
         }
     </script>

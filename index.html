@@ -1193,10 +1193,10 @@
                     Fotografía pericial de nuestra sede central: mesa de tallado macroscópico, microscopía óptica Olympus, estaciones diagnósticas duales y sala de lectura clínica.
                 </p>
                 <div class="flex justify-center gap-2 mt-6 flex-wrap">
-                    <button type="button" onclick="filterGallery('todas')" class="gallery-tab-btn active px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyanCobalt text-white shadow-md">Todas las Instalaciones (5)</button>
-                    <button type="button" onclick="filterGallery('macro')" class="gallery-tab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700">Macroscopía (1)</button>
-                    <button type="button" onclick="filterGallery('micro')" class="gallery-tab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700">Microscopía & Patología Digital (3)</button>
-                    <button type="button" onclick="filterGallery('oficina')" class="gallery-tab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700">Dirección Médica (1)</button>
+                    <button type="button" onclick="filterGallery('todas', this)" class="gallery-tab-btn active px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyanCobalt text-white shadow-md">Todas las Instalaciones (5)</button>
+                    <button type="button" onclick="filterGallery('macro', this)" class="gallery-tab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700">Macroscopía (1)</button>
+                    <button type="button" onclick="filterGallery('micro', this)" class="gallery-tab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700">Microscopía & Patología Digital (3)</button>
+                    <button type="button" onclick="filterGallery('oficina', this)" class="gallery-tab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700">Dirección Médica (1)</button>
                 </div>
             </div>
 
@@ -1278,7 +1278,7 @@
     </section>
 
     <script>
-    function filterGallery(type) {
+    function filterGallery(type, el) {
         const cards = document.querySelectorAll('.gallery-card');
         const btns = document.querySelectorAll('.gallery-tab-btn');
         btns.forEach(b => {
@@ -1972,7 +1972,7 @@
         }
 
         function openTraceAuditModal() {
-            const hashSimulado = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+            const hashSimulado = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 (DEMO_EMPTY_HASH)";
             alert("AUDITORÍA CRIPTOGRÁFICA SHA-256 SOBERANA:\n\n" +
                   "Orden ID: JC-2026-Q918\n" +
                   "Estado: BÓVEDA CUSTODIA PERMANENTE VÁLIDA\n" +
