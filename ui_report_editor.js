@@ -15153,6 +15153,9 @@ function bindAiRetouchButtonsGlobally() {
 
 
             targetPatient.fecEntrega = document.getElementById('re_fecEntregaReal').value;
+            targetPatient.fechaEntrega = targetPatient.fecEntrega;
+            targetPatient.fecha_entrega = targetPatient.fecEntrega;
+            targetPatient.fecha_informe = targetPatient.fecEntrega;
 
 
 
@@ -15216,7 +15219,12 @@ function bindAiRetouchButtonsGlobally() {
 
 
 
-            targetPatient.medSolicitante = document.getElementById('re_medSolicitante').value;
+            const medSolVal = (document.getElementById('re_medSolicitante').value || '').trim();
+            targetPatient.medSolicitante = medSolVal;
+            targetPatient.med_solicitante = medSolVal;
+            targetPatient.medico = medSolVal;
+            targetPatient.medico_remitente = medSolVal;
+            targetPatient.medicoRemitente = medSolVal;
 
 
 
@@ -15562,7 +15570,12 @@ function bindAiRetouchButtonsGlobally() {
 
 
 
-            // Guardar cambios locales, Vault cifrado y nube
+            // Guardar cambios locales, Vault cifrado y nube (actualización 0ms en caché UI)
+            try {
+                if (window._apiRecordsByCod && targetPatient.codAtencion) {
+                    window._apiRecordsByCod[targetPatient.codAtencion] = Object.assign({}, targetPatient);
+                }
+            } catch (_eCache) {}
             const idxMem = patientDatabase.findIndex(x => String(x.codAtencion || '').trim().toLowerCase() === String(targetPatient.codAtencion || '').trim().toLowerCase());
             if (idxMem !== -1) {
                 patientDatabase[idxMem] = targetPatient;

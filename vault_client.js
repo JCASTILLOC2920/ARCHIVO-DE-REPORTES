@@ -366,22 +366,32 @@
   async function saveRecord(incoming) {
     const sess = getSession();
     if (!sess || sess.rol !== 'admin' || !sess.github_token) throw new Error('Solo admin puede guardar');
-    await ensureRecordsLoaded(false);
     const cod = String(incoming.codAtencion || incoming.cod_atencion || incoming.id || '').trim().toUpperCase();
     if (!cod) throw new Error('Código de atención requerido');
     const [ca, ct, cn] = parseCod(cod);
     const cliName = cleanClinica(incoming);
     const cid = String(incoming.clinica_id || normSlug(cliName) || '').trim();
+    const medSync = String(incoming.medSolicitante || incoming.med_solicitante || incoming.medico || '').trim();
+    const fecEntSync = String(incoming.fecEntrega || incoming.fechaEntrega || incoming.fecha_informe || '').trim();
     const rec = Object.assign({}, incoming, {
       id: cod, codAtencion: cod, cod_atencion: cod,
       cod_anio: ca, cod_tipo: ct, cod_num: cn,
       clinica: cliName === '---' ? '' : cliName, clinica_id: cid,
+      ...(medSync ? { medSolicitante: medSync, med_solicitante: medSync, medico: medSync, medico_remitente: medSync } : {}),
+      ...(fecEntSync ? { fecEntrega: fecEntSync, fechaEntrega: fecEntSync, fecha_informe: fecEntSync } : {}),
       service: ct || incoming.service || (cod.includes('C-') ? 'C' : 'Q'),
       area: ct || incoming.area || (cod.includes('C-') ? 'C' : 'Q'),
       updated_at: new Date().toISOString()
     });
     rec.semaforo = computeSemaforo(rec);
 
+    // Actualización inmediata en memoria (0ms) para reflejo en tiempo real en lista y PDF
+    const idxNow = _memRecords.findIndex(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
+    if (idxNow >= 0) _memRecords[idxNow] = Object.assign({}, _memRecords[idxNow], rec);
+    else _memRecords.unshift(rec);
+    _memRecords = sortRecordsDesc(_memRecords);
+
+    await ensureRecordsLoaded(false);
     const idx = _memRecords.findIndex(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
     if (idx >= 0) _memRecords[idx] = Object.assign({}, _memRecords[idx], rec);
     else _memRecords.unshift(rec);

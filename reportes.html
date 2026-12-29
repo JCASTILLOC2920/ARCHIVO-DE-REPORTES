@@ -39927,7 +39927,7 @@ window.cortanaFiltrar = function(tipo) {
       var _rawDni = String(r.dni || r.documento || '').trim();
       var dni = (!_rawDni || _rawDni === '0' || _rawDni === '00000000' || _rawDni.toLowerCase() === 'null') ? '---' : _rawDni;
       var _clinVal = String(r.clinica || r.sede || r.empresa || '').trim();
-      var _medCand = String(r.medico || r.doctor || r.medico_remitente || r.medicoRemitente || '').trim();
+      var _medCand = String(r.medSolicitante || r.med_solicitante || r.medico || r.medico_remitente || r.medicoRemitente || r.doctor || '').trim();
       var med = (!_medCand || (_clinVal && _medCand.toUpperCase() === _clinVal.toUpperCase())) ? '---' : _medCand; /* JC_CLEAN_MED */ med = String(med || '').replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '').replace(/\(\s*[\/\-|,\s]*\)/g, '').trim() || '---';
       var pac = r.paciente || r.nombre_paciente || r.nombrePaciente || r.nombre || '---';
       var esp = r.especimen || r.muestra || r.estudio || r.organo || r.tipo_muestra || '---';
