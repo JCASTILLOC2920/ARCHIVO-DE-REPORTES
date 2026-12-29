@@ -82,7 +82,7 @@
 
     <!-- SDK de Supabase -->
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2?v=20261022_1028"></script>
+    <!-- Supabase CDN eliminado: Modo Local Soberano -->
 
     <!-- Configuración de Supabase -->
 
@@ -6076,10 +6076,14 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
 
              // Inicialización segura de variables globales
- const patient = window._activePrintPatient || null;
- const paramCodAtencion = new URLSearchParams(window.location.search).get('cod') || null;
- const isAutoDownload = /[?&]auto=1/.test(window.location.search);
- const isFullySigned = !!window._reportFullySigned;
+ patient = window._activePrintPatient || patient || null;
+if (patient && patient.estado_integridad === "BLOQUEADO_INTEGRIDAD") {
+  document.body.innerHTML = '<div style="background:#b91c1c;color:#fff;padding:24px;font-family:sans-serif;font-size:18px;font-weight:bold;text-align:center;margin:40px auto;max-width:720px;border-radius:8px;">INFORME BLOQUEADO POR AUDITORÍA DE INTEGRIDAD — PENDIENTE VALIDACIÓN MÉDICA</div>';
+  throw new Error("BLOQUEADO_INTEGRIDAD");
+}
+ paramCodAtencion = new URLSearchParams(window.location.search).get('cod') || null;
+ window._jcAutoDownload = /[?&]auto=1/.test(window.location.search);
+ window._jcFullySigned = !!window._reportFullySigned;
 
  // Función de exportación de reporte individual en formato JSON
 

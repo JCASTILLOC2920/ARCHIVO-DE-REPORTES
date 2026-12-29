@@ -8468,7 +8468,13 @@ export function populateEditorModal(codAtencion) {
 
 
 
-        if (draft.planMacro && draft.planMacro !== patient.planMacro) {
+        const _draftTxt = String(draft.macroDesc || '') + ' ' + String(draft.diagnostico || '');
+        if (/\[(dimensiones|localizaci[oó]n)\]/i.test(_draftTxt)) { console.warn('[INTEGRIDAD] Descartado borrador con placeholders sin llenar'); draft = {}; }
+        if (draft && Object.keys(draft).length && window.JCVault && window.JCVault.auditarRegistroIntegridad) {
+            const _chkD = window.JCVault.auditarRegistroIntegridad(Object.assign({}, patient, { macroDesc: draft.macroDesc || patient.macroDesc, microDesc: draft.microDesc || patient.microDesc, diagnostico: draft.diagnostico || patient.diagnostico }));
+            if (!_chkD.ok) { console.warn('[INTEGRIDAD] Descartado borrador con cruce de organo:', _chkD.motivo); draft = {}; }
+        }
+        if (draft && draft.planMacro && draft.planMacro !== patient.planMacro) {
 
 
 

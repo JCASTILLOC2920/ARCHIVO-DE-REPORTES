@@ -87,7 +87,7 @@
     return { iv_b64: bytesToB64(iv), ct_b64: bytesToB64(new Uint8Array(ctBuf)) };
   }
 
-  async function fetchVaultFile(relPath, ghToken) {
+  async function fetchVaultFile(relPath, ghToken, forceRefresh) {
     const ts = Date.now();
     // 1. If admin token is available, read via Git Blobs API (supports >1MB with zero CDN cache lag)
     if (ghToken) {
@@ -115,8 +115,9 @@
     try {
       let sha = null;
       try {
-        const cached = JSON.parse(sessionStorage.getItem('jc_gh_sha_cache') || 'null');
-        if (cached && cached.sha && (ts - cached.ts) < 15000) sha = cached.sha;
+        if (forceRefresh) { try { sessionStorage.removeItem('jc_gh_sha_cache'); } catch (_) {} }
+        const cached = forceRefresh ? null : JSON.parse(sessionStorage.getItem('jc_gh_sha_cache') || 'null');
+        if (cached && cached.sha && (ts - cached.ts) < 3000) sha = cached.sha;
       } catch (_) {}
       if (!sha) {
         const hdrs = ghToken ? { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' } : { Accept: 'application/vnd.github+json' };
@@ -138,16 +139,16 @@
         if (rSha.ok) return await rSha.json();
       }
     } catch (_) {}
-    // 2b. Direct raw.githubusercontent.com fallback
+    // 2b. GitHub Pages mismo origen (sin rate-limit 60/h ni cache 5m de raw.githubusercontent)
     try {
-      const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/vault/${relPath}?t=${ts}`;
-      const rRaw = await fetch(rawUrl, { cache: 'no-store' });
-      if (rRaw.ok) return await rRaw.json();
+      const rLocal = await fetch(`./vault/${relPath}?t=${ts}`, { cache: 'no-store' });
+      if (rLocal.ok) return await rLocal.json();
     } catch (_) {}
-    // 3. Fallback local/GH Pages relative path
-    const rLocal = await fetch(`./vault/${relPath}?t=${ts}`, { cache: 'no-store' });
-    if (!rLocal.ok) throw new Error('No se pudo cargar bóveda: ' + relPath);
-    return await rLocal.json();
+    // 3. Direct raw.githubusercontent.com fallback
+    const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/vault/${relPath}?t=${ts}`;
+    const rRaw = await fetch(rawUrl, { cache: 'no-store' });
+    if (!rRaw.ok) throw new Error('No se pudo cargar bóveda: ' + relPath);
+    return await rRaw.json();
   }
 
   function purgeStaleLocalCaches() {
@@ -161,6 +162,44 @@
   function parseCod(cod) {
     const m = String(cod || '').trim().toUpperCase().match(/^(\d{2})([A-Z]+)-(\d+)/);
     return m ? [parseInt(m[1], 10), m[2], parseInt(m[3], 10)] : [0, '', 0];
+  }
+
+  const _JC_ORG_GROUPS = {
+    GINECOLOGICO: ['UTERO', 'HISTERECTOMIA', 'ENDOMETRIO', 'MIOMETRIO', 'LEIOMIOMA', 'MIOMA', 'CERVIX', 'CUELLO UTERINO', 'ENDOCERVIX', 'LEGRADO', 'OVARIO', 'TROMPA', 'VAGINA', 'VULVA', 'SALPINGO'],
+    PROSTATA_TESTICULO: ['PROSTATA', 'PROSTATICO', 'GLEASON', 'TESTICULO', 'EPIDIDIMO', 'ESCROTO'],
+    PIEL: ['PIEL', 'CUTANE', 'EPIDERM', 'DERM', 'NEVUS', 'NEVO', 'MELANOMA', 'BASOCELULAR', 'ESPINOCELULAR', 'QUERATOSIS', 'PILOMATRIX', 'VERRUGA', 'DERMATOFIBROMA', 'GRANULOMA ANULAR'],
+    GASTROINTESTINAL: ['ESTOMAGO', 'GASTRIC', 'COLON', 'RECTO', 'APENDICE', 'VESICULA', 'INTESTINO', 'ESOFAGO', 'DUODENO', 'ILEON', 'CIEGO'],
+    MAMA: ['MAMA', 'MAMARIO', 'MAMARIA', 'MASTECTOMIA', 'CUADRANTECTOMIA'],
+    TIROIDES: ['TIROIDES', 'TIROIDEO', 'TIROIDEA', 'TIROIDECTOMIA'],
+    OSEO_PARTES_BLANDAS: ['HUESO', 'OSEO', 'CARTILAGO', 'LIPOMA', 'SARCOMA', 'MUSCULO', 'TENDON']
+  };
+  function _jcNormTxt(s) {
+    return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  }
+  function _jcDetectGroup(s) {
+    const t = _jcNormTxt(s);
+    for (const grp of Object.keys(_JC_ORG_GROUPS)) {
+      if (_JC_ORG_GROUPS[grp].some(k => t.includes(k))) return grp;
+    }
+    return '';
+  }
+  function auditarRegistroIntegridad(r) {
+    if (!r || typeof r !== 'object') return { ok: true };
+    const fields = {
+      esp: _jcDetectGroup(r.especimen || r.muestra || r.organo || ''),
+      mac: _jcDetectGroup(r.macroDesc || r.macro_desc || ''),
+      mic: _jcDetectGroup(r.microDesc || r.micro_desc || ''),
+      dia: _jcDetectGroup(r.diagnostico || r.diag || ''),
+      con: _jcDetectGroup(r.conclusion || '')
+    };
+    const distinct = Array.from(new Set(Object.values(fields).filter(Boolean)));
+    const sx = _jcNormTxt(r.sexo || '').slice(0, 1);
+    const sexoBad = (sx === 'M' && distinct.some(g => g === 'GINECOLOGICO' || g === 'MAMA')) || (sx === 'F' && distinct.includes('PROSTATA_TESTICULO'));
+    const hasPlaceholder = /\[(dimensiones|localizaci[oó]n)\]/i.test(String(r.macroDesc || '') + ' ' + String(r.diagnostico || ''));
+    const motivo = distinct.length > 1 ? ('CRUCE_ORGANOS:' + distinct.join('!=')) : (sexoBad ? 'CRUCE_SEXO_ORGANO' : (hasPlaceholder ? 'PLANTILLA_SIN_LLENAR' : ''));
+    r._jc_cruce_detectado = !!motivo;
+    r._jc_motivo_cruce = motivo;
+    return { ok: !motivo, motivo, fields };
   }
 
   function sortRecordsDesc(arr) {
@@ -212,6 +251,7 @@
       const plain = await decryptJson(kek, vobj.data);
       const rawKekB64 = bytesToB64(new Uint8Array(await crypto.subtle.exportKey('raw', kek)));
       _memRecords = sortRecordsDesc(plain.records || []);
+      _memRecords.forEach(auditarRegistroIntegridad);
       sessionMeta = {
         username: accKey,
         rol: 'admin',
@@ -227,6 +267,7 @@
       const dekKey = await importRawAesKey(wDek.dek_b64);
       const plain = await decryptJson(dekKey, vobj.data);
       _memRecords = sortRecordsDesc(plain.records || []);
+      _memRecords.forEach(auditarRegistroIntegridad);
       sessionMeta = {
         username: accKey,
         rol: 'clinica',
@@ -261,15 +302,17 @@
     if (_memRecords && !forceRefresh) return _memRecords;
     const sess = getSession();
     if (!sess) return [];
-    const vobj = await fetchVaultFile(sess.vault_file, sess.github_token);
+    const vobj = await fetchVaultFile(sess.vault_file, sess.github_token, !!forceRefresh);
     if (sess.rol === 'admin') {
       const kek = await importRawAesKey(sess.raw_kek_b64);
       const plain = await decryptJson(kek, vobj.data);
       _memRecords = sortRecordsDesc(plain.records || []);
+      _memRecords.forEach(auditarRegistroIntegridad);
     } else {
       const dek = await importRawAesKey(sess.dek_b64);
       const plain = await decryptJson(dek, vobj.data);
       _memRecords = sortRecordsDesc(plain.records || []);
+      _memRecords.forEach(auditarRegistroIntegridad);
     }
     return _memRecords;
   }
@@ -285,20 +328,21 @@
 
   async function putGitHubFile(relPath, contentObj, token, message) {
     const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/vault/${relPath}`;
-    const sha = await getVaultSha(relPath, token);
-    const bodyBytes = new TextEncoder().encode(JSON.stringify(contentObj));
-    const putBody = { message, content: bytesToB64(bodyBytes), branch: 'main' };
-    if (sha) putBody.sha = sha;
-    const p = await fetch(url, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(putBody)
-    });
-    if (!p.ok) {
-      const errTxt = await p.text();
+    const contentB64 = bytesToB64(new TextEncoder().encode(JSON.stringify(contentObj)));
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const sha = await getVaultSha(relPath, token);
+      const putBody = { message, content: contentB64, branch: 'main' };
+      if (sha) putBody.sha = sha;
+      const p = await fetch(url, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(putBody)
+      });
+      if (p.ok) return await p.json();
+      if (p.status === 409 && attempt === 0) continue;
+      const errTxt = await p.text().catch(() => '');
       throw new Error(`GitHub PUT ${relPath} (${p.status}): ${errTxt.slice(0, 120)}`);
     }
-    return await p.json();
   }
 
   async function syncClinicAndAdminVaults(sess, affectedCid, message) {
@@ -307,17 +351,16 @@
     const kek = await importRawAesKey(sess.raw_kek_b64);
     const encAdmin = await encryptJson(kek, { records: recs, clinic_deks: deks, github_token: sess.github_token });
     await putGitHubFile(sess.vault_file, { v: 1, data: encAdmin }, sess.github_token, message);
-    const cids = Object.keys(deks);
-    for (let i = 0; i < cids.length; i++) {
-      const cid = cids[i];
+    const targetCids = (affectedCid && deks[affectedCid]) ? [affectedCid] : Object.keys(deks);
+    const results = await Promise.allSettled(targetCids.map(async (cid) => {
       const clinicVaultName = `clinica_${cid}.enc.json`;
-      try {
-        const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token);
-        const dekKey = await importRawAesKey(deks[cid]);
-        curClinicVault.data = await encryptJson(dekKey, { clinica_id: cid, records: recs });
-        await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
-      } catch (_e) {}
-    }
+      const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token);
+      const dekKey = await importRawAesKey(deks[cid]);
+      curClinicVault.data = await encryptJson(dekKey, { clinica_id: cid, records: recs });
+      await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
+    }));
+    const fails = results.filter(r => r.status === 'rejected').map(r => String(r.reason));
+    if (fails.length) console.warn('[JCVault] Fallos al sincronizar clinicas:', fails);
   }
 
   async function saveRecord(incoming) {
@@ -360,6 +403,46 @@
     return true;
   }
 
+  async function diagnosticoTiempoReal() {
+    const out = {
+      timestamp: new Date().toISOString(),
+      service_workers: 0,
+      cache_names: [],
+      session_keys: [],
+      local_cache_keys: [],
+      supabase_presente: !!(global.supabaseClient || global.SUPABASE_CONFIG),
+      api_base_url: global.API_BASE_URL || '',
+      records_en_memoria: Array.isArray(_memRecords) ? _memRecords.length : 0,
+      latencia_vault_ms: null,
+      fuente_activa: 'ninguna'
+    };
+    try {
+      if (global.navigator && navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        out.service_workers = regs.length;
+      }
+      if (global.caches && caches.keys) out.cache_names = await caches.keys();
+    } catch (_) {}
+    try { out.session_keys = Object.keys(sessionStorage); } catch (_) {}
+    try {
+      out.local_cache_keys = ['patientDatabaseLocal', 'patientDatabase', 'pendingSyncWrites']
+        .filter(k => !!localStorage.getItem(k));
+    } catch (_) {}
+    const sess = getSession();
+    if (sess && sess.vault_file) {
+      const t0 = performance.now();
+      try {
+        const r = await fetch(`./vault/${sess.vault_file}?t=${Date.now()}`, { cache: 'no-store' });
+        out.latencia_vault_ms = Math.round(performance.now() - t0);
+        out.fuente_activa = r.ok ? 'github_pages_nostore' : ('http_' + r.status);
+      } catch (e) {
+        out.fuente_activa = 'error_' + String(e && e.message || e);
+      }
+    }
+    return out;
+  }
+  global.JC_DIAGNOSTICO_TIEMPO_REAL = diagnosticoTiempoReal;
+
   global.JCVault = {
     login,
     getSession,
@@ -372,6 +455,8 @@
     computeSemaforo,
     cleanMed,
     cleanClinica,
-    purgeStaleLocalCaches
+    purgeStaleLocalCaches,
+    diagnosticoTiempoReal,
+    auditarRegistroIntegridad
   };
 })(window);

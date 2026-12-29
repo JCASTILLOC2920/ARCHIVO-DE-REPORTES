@@ -5,7 +5,7 @@
 
 
 <head>
-  <script src="vault_client.js?v=20261225_optA28"></script>
+  <script src="vault_client.js?v=20261229_rt1"></script>
 <script>
 (function(){
   var V='20261218_2258';
@@ -424,7 +424,9 @@ function parseAtencionSortKey(item) {
 
 
 
-                var u = 'imprimir.html?codAtencion=' + encodeURIComponent(code);
+                var _blk = (window.allReports || window.reportesData || []).find(function(x){ return (x.codigo || x.codAtencion || x.id) == code && x.estado_integridad === "BLOQUEADO_INTEGRIDAD"; });
+if (_blk) { alert("INFORME BLOQUEADO POR AUDITORÍA DE INTEGRIDAD — PENDIENTE VALIDACIÓN MÉDICA"); return; }
+var u = 'imprimir.html?codAtencion=' + encodeURIComponent(code);
 
 
 
@@ -460,7 +462,9 @@ function parseAtencionSortKey(item) {
 
 
 
-                var ud = 'imprimir.html?autoDownload=true&codAtencion=' + encodeURIComponent(code);
+                var _blkD = (window.allReports || window.reportesData || []).find(function(x){ return (x.codigo || x.codAtencion || x.id) == code && x.estado_integridad === "BLOQUEADO_INTEGRIDAD"; });
+if (_blkD) { alert("INFORME BLOQUEADO POR AUDITORÍA DE INTEGRIDAD — PENDIENTE VALIDACIÓN MÉDICA"); return; }
+var ud = 'imprimir.html?autoDownload=true&codAtencion=' + encodeURIComponent(code);
 
 
 
@@ -39877,7 +39881,7 @@ window.cortanaFiltrar = function(tipo) {
         + '<td>' + esc(dni) + '</td>'
         + '<td><div style="font-weight:600;color:#f8fafc;">' + esc(med) + '</div><div style="font-size:11px;color:#22d3ee;">' + esc(r.clinica || r.sede || r.empresa || '') + '</div></td>'
         + '<td><div style="font-weight:600;color:#f8fafc;">' + esc(pac) + '</div></td>'
-        + '<td>' + esc(esp) + '</td>'
+        + '<td>' + esc(esp) + ((r._jc_cruce_detectado || r.estado_integridad === 'BLOQUEADO_INTEGRIDAD') ? ' <span style="display:inline-block;padding:2px 6px;border-radius:6px;background:#991b1b;color:#fecaca;font-size:10px;font-weight:700;">⛔ ' + esc(r._jc_motivo_cruce || 'BLOQUEADO') + '</span>' : '') + '</td>'
         + '<td><span style="display:inline-block;padding:2px 8px;border-radius:10px;background:#1e293b;font-size:12px;">' + esc(window.jcFormatDatePE(rec)) + '</span></td>'
         + '<td><span style="font-size:12px;">' + esc(window.jcFormatDatePE(ent)) + '</span></td>'
         + '<td><div style="display:flex;gap:4px;">'
@@ -40008,6 +40012,21 @@ window.cortanaFiltrar = function(tipo) {
     }
   });
 
+  if (!window._jcVaultPollTimer) {
+    window._jcVaultPollTimer = setInterval(async function () {
+      try {
+        if (document.hidden || !window.JCVault || !window.JCVault.getSession || !window.JCVault.getSession()) return;
+        var ae = document.activeElement;
+        if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+        var ed = document.getElementById('reportEditorModal') || document.getElementById('patientModal');
+        if (ed && ed.style && ed.style.display && ed.style.display !== 'none') return;
+        if (window.JCVault.ensureRecordsLoaded) {
+          await window.JCVault.ensureRecordsLoaded(true);
+          if (window._jcRenderVaultRecords) window._jcRenderVaultRecords();
+        }
+      } catch (_e) {}
+    }, 30000);
+  }
   window._jcRenderVaultRecords = function () {
     try { if (window.JCVault) window.patientDatabase = window.JCVault.getRecords(); } catch(_e) {}
     var recs = window.JCVault ? window.JCVault.getRecords() : [];

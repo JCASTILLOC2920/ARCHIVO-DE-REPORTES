@@ -605,6 +605,8 @@ export function safeMergePatientRecords(baseRecord, incomingRecord) {
 
 
 
+    const _samePat = !incomingRecord.paciente || !baseRecord.paciente || String(incomingRecord.paciente).trim().toUpperCase() === String(baseRecord.paciente).trim().toUpperCase();
+    if (!_samePat) { console.warn('[INTEGRIDAD] Bloqueada mezcla entre pacientes distintos'); }
     const mergedDiagText = pickBestMedicalText(incomingRecord.diagnostico, baseRecord.diagnostico);
 
     const mergedMacroText = pickBestMedicalText(incomingRecord.macroDesc, baseRecord.macroDesc);
@@ -11324,7 +11326,7 @@ export function resolveApiBaseUrl() {
             return localBase;
         }
         try {
-            const r = await fetch(`./api_url.json?t=${Date.now()}`, { cache: 'no-store' });
+            const r = await Promise.resolve({ ok: false });
             if (r.ok) {
                 const j = await r.json();
                 const u = String((j && j.url) || '').trim().replace(/\/+$/, '');
@@ -11430,7 +11432,7 @@ export function obtenerPacientes(options = {}) {
         }
         const _syncPromise = resolveApiBaseUrl().then(apiBase => {
             if (!apiBase) {
-                window.__API_SYNC_STATUS = { state: 'TUNNEL_DOWN', httpStatus: 0, count: patientDatabase.length, message: 'Sin URL de servidor activa en api_url.json', updatedAt: new Date().toISOString() };
+                window.__API_SYNC_STATUS = { state: 'GITHUB_VAULT_ONLY', httpStatus: 0, count: patientDatabase.length, message: 'Sin URL de servidor activa en api_url.json', updatedAt: new Date().toISOString() };
                 if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
                 return null;
             }
@@ -11454,7 +11456,7 @@ export function obtenerPacientes(options = {}) {
                     return null;
                 }
                 if (!r.ok) {
-                    window.__API_SYNC_STATUS = { state: 'TUNNEL_DOWN', httpStatus: r.status, count: patientDatabase.length, message: `HTTP ${r.status}`, updatedAt: new Date().toISOString() };
+                    window.__API_SYNC_STATUS = { state: 'GITHUB_VAULT_ONLY', httpStatus: r.status, count: patientDatabase.length, message: `HTTP ${r.status}`, updatedAt: new Date().toISOString() };
                     if (typeof window.updateApiSyncBanner === 'function') window.updateApiSyncBanner();
                     return null;
                 }

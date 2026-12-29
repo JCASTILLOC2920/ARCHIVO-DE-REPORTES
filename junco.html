@@ -97,7 +97,7 @@
 
 <script src="plantillas_data.js"></script>
 <script>
-let API_BASE=window.API_BASE_URL||'';if(location.hostname.endsWith('github.io')&&!API_BASE){fetch('./api_url.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.url){API_BASE=String(d.url).replace(/\/+$/,'');window.API_BASE_URL=API_BASE;}}).catch(()=>{});}
+let API_BASE='';
 
 function stripHtml(s) {
   if (!s) return '';
