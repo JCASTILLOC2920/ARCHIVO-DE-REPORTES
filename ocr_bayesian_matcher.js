@@ -522,7 +522,7 @@
 
                 try {
 
-                    const fallbackResp = await fetch(`https://api.apis.net.pe/v1/dni?numero=${dniClean}`);
+                    const fallbackResp = await fetch(`?numero=${dniClean}`);
 
                     if (fallbackResp.ok) {
 
