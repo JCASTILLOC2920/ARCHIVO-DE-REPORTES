@@ -16,27 +16,27 @@ if (typeof window !== 'undefined' && !window._colmenaListenersInitialized) {
 
 
 
-import { initLocalDatabases, patientDatabase, loadDoctorsData, doctorsDatabase, categoriesDatabase, templatesDatabase, sortPatientArray, triggerAutomaticBackup, syncPatientsFromSupabase, syncTemplatesFromSupabase, syncCategoriesFromSupabase, subscribePatientsRealtime, savePatient, deletePatient, updateSyncStatusUI, fetchFullPatientDetails, fetchDeltaUpdates, processSyncQueue, uploadAllLocalReportsToSupabase, normalizeSexo, saveSurgicalCaseToLRU, getSurgicalCaseFromLRU, getRecentSurgicalCasesLRU, syncEngine } from './db_service.js?v=20261229_rt2';
+import { initLocalDatabases, patientDatabase, loadDoctorsData, doctorsDatabase, categoriesDatabase, templatesDatabase, sortPatientArray, triggerAutomaticBackup, syncPatientsFromSupabase, syncTemplatesFromSupabase, syncCategoriesFromSupabase, subscribePatientsRealtime, savePatient, deletePatient, updateSyncStatusUI, fetchFullPatientDetails, fetchDeltaUpdates, processSyncQueue, uploadAllLocalReportsToSupabase, normalizeSexo, saveSurgicalCaseToLRU, getSurgicalCaseFromLRU, getRecentSurgicalCasesLRU, syncEngine } from './db_service.js?v=20261229_rt3';
 
-import { initTableUI, renderTable, applyFilters, setCurrentService } from './ui_tables.js?v=20261229_rt2';
+import { initTableUI, renderTable, applyFilters, setCurrentService } from './ui_tables.js?v=20261229_rt3';
 
-import { initModalListeners, openModal, closeModal } from './ui_editor.js?v=20261229_rt2';
+import { initModalListeners, openModal, closeModal } from './ui_editor.js?v=20261229_rt3';
 
-import { openPrintWindow } from './pdf_engine.js?v=20261229_rt2';
+import { openPrintWindow } from './pdf_engine.js?v=20261229_rt3';
 
-import { initDictaphone, startDictation } from './dictaphone_core.js?v=20261229_rt2';
+import { initDictaphone, startDictation } from './dictaphone_core.js?v=20261229_rt3';
 
-import { initReportEditorLogic, populateEditorModal, openReportEditor } from './ui_report_editor.js?v=20261229_rt2';
+import { initReportEditorLogic, populateEditorModal, openReportEditor } from './ui_report_editor.js?v=20261229_rt3';
 
-import { initAdminUI, populateModalDoctorsSelect } from './ui_admin.js?v=20261229_rt2';
+import { initAdminUI, populateModalDoctorsSelect } from './ui_admin.js?v=20261229_rt3';
 
-import { initBoletasModule, getStoredEmpresas, getStoredBoletas, generateNextBoletaCode, generateBoletaPDF, renderEmpresasSelect, renderEmpresasTable, renderBoletasTable } from './boletas_manager.js?v=20261229_rt2';
+import { initBoletasModule, getStoredEmpresas, getStoredBoletas, generateNextBoletaCode, generateBoletaPDF, renderEmpresasSelect, renderEmpresasTable, renderBoletasTable } from './boletas_manager.js?v=20261229_rt3';
 
-import { openMobileReportReader, closeMobileReportReader } from './mobile_report_reader.js?v=20261229_rt2';
+import { openMobileReportReader, closeMobileReportReader } from './mobile_report_reader.js?v=20261229_rt3';
 
-import { initClientSimulator, openClientSimulatorModal, switchToClient, exitClientSimulation } from './client_simulator.js?v=20261229_rt2';
+import { initClientSimulator, openClientSimulatorModal, switchToClient, exitClientSimulation } from './client_simulator.js?v=20261229_rt3';
 
-import { initGroqCopilot, openGroqCopilotModal } from './groq_copilot.js?v=20261229_rt2';
+import { initGroqCopilot, openGroqCopilotModal } from './groq_copilot.js?v=20261229_rt3';
 
 
 
@@ -175,7 +175,9 @@ function initSidebarNavigation() {
 
 
 function initMainApp() {
-  if (typeof window !== 'undefined' && (window.JCVault || sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1'))) { console.log('[JCVault] main.js initMainApp disabled'); return; }
+    const isVaultMode = typeof window !== 'undefined' && Boolean(
+        window.JCVault || sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1')
+    );
 
     initSidebarNavigation();
 
@@ -216,21 +218,30 @@ function initMainApp() {
 
 
     if (!currentUser) {
-
-        currentUser = {
-
-            usuario: 'admin',
-
-            nombres: 'DR. JOSEHP CHRISTOPHER CASTILLO CUENCA',
-
-            apellidos: '',
-
-            perfil: 'Administrador'
-
-        };
-
-        try { localStorage.setItem('currentUser', JSON.stringify(currentUser)); } catch(e){}
-
+        let vaultSess = null;
+        try {
+            vaultSess = (window.JCVault && typeof window.JCVault.getSession === 'function')
+                ? window.JCVault.getSession()
+                : JSON.parse(sessionStorage.getItem('jc_vault_session_v1') || localStorage.getItem('jc_vault_session_v1') || 'null');
+        } catch (_e) {}
+        if (isVaultMode && vaultSess && vaultSess.rol && vaultSess.rol !== 'admin') {
+            currentUser = {
+                usuario: vaultSess.username || 'clinica',
+                nombres: vaultSess.display_name || vaultSess.clinica || vaultSess.username || 'Clínica',
+                apellidos: '',
+                perfil: 'Clínica'
+            };
+        } else {
+            currentUser = {
+                usuario: 'admin',
+                nombres: 'DR. JOSEHP CHRISTOPHER CASTILLO CUENCA',
+                apellidos: '',
+                perfil: 'Administrador'
+            };
+            if (!isVaultMode) {
+                try { localStorage.setItem('currentUser', JSON.stringify(currentUser)); } catch(e){}
+            }
+        }
     }
 
 
@@ -486,62 +497,77 @@ function initMainApp() {
 
 
     // 1. Inicializar Bases de Datos e Interfaz de Tabla
-
     initLocalDatabases();
 
-    initTableUI('tableBody');
+    const syncVaultToPatientDb = () => {
+        if (!isVaultMode || !window.JCVault || typeof window.JCVault.getRecords !== 'function') return;
+        const vRecs = window.JCVault.getRecords();
+        if (Array.isArray(vRecs)) {
+            patientDatabase.length = 0;
+            vRecs.forEach(r => patientDatabase.push(r));
+            window.patientDatabase = patientDatabase;
+        }
+    };
+    window._jcSyncVaultToMainDb = syncVaultToPatientDb;
 
-
+    if (!isVaultMode) {
+        initTableUI('tableBody');
+    } else {
+        syncVaultToPatientDb();
+    }
 
     window.patientDatabase = patientDatabase;
-
     window.doctorsDatabase = doctorsDatabase;
-
     window.categoriesDatabase = categoriesDatabase;
-
     window.templatesDatabase = templatesDatabase;
-
     window.sortPatientArray = sortPatientArray;
-
     window.populateModalDoctorsSelect = populateModalDoctorsSelect;
-
     window.triggerAutomaticBackup = triggerAutomaticBackup;
 
-    window.savePatient = savePatient;
-
-    window.deletePatient = deletePatient;
-
+    window.savePatient = async (pat) => {
+        if (!pat) return null;
+        if (isVaultMode && window.JCVault && typeof window.JCVault.saveRecord === 'function') {
+            const saved = await window.JCVault.saveRecord(pat);
+            syncVaultToPatientDb();
+            if (typeof window._jcRenderVaultRecords === 'function') window._jcRenderVaultRecords();
+            return saved || pat;
+        }
+        return savePatient(pat);
+    };
+    window.deletePatient = async (cod) => {
+        if (isVaultMode && window.JCVault && typeof window.JCVault.deleteRecord === 'function') {
+            const res = await window.JCVault.deleteRecord(cod);
+            syncVaultToPatientDb();
+            if (typeof window._jcRenderVaultRecords === 'function') window._jcRenderVaultRecords();
+            return res;
+        }
+        return deletePatient(cod);
+    };
     window.uploadAllLocalReportsToSupabase = uploadAllLocalReportsToSupabase;
 
-    window.applyFilters = applyFilters;
-
+    const applyFiltersSafe = (resetPage = false) => {
+        if (isVaultMode) {
+            syncVaultToPatientDb();
+            if (typeof window._jcRenderVaultRecords === 'function') window._jcRenderVaultRecords();
+            return;
+        }
+        return applyFilters(resetPage);
+    };
+    window.applyFilters = applyFiltersSafe;
     window.openPrintWindow = openPrintWindow;
 
-
-
     window.refreshPatientTable = (resetPage = false) => {
-
-        applyFilters(resetPage);
-
+        applyFiltersSafe(resetPage);
         if (typeof window.loadContaduriaData === 'function') {
-
             window.loadContaduriaData();
-
         }
-
     };
 
-
-
     // Bootstrap incondicional directo 0ms aplicando SLA
-
     try {
-
         var pts = window.REAL_SUPABASE_PATIENTS || window.realSupabaseBackup || window.REAL_SUPABASE_BACKUP || [];
-
         var tbody = document.getElementById('tableBody');
-
-        if (window.__localMergeReady === true && tbody && tbody.children.length === 0 && pts.length > 0 && !tbody.dataset.renderedBy) {
+        if (!isVaultMode && window.__localMergeReady === true && tbody && tbody.children.length === 0 && pts.length > 0 && !tbody.dataset.renderedBy) {
 
             var _gen = (window.__tableRenderGen = (window.__tableRenderGen || 0) + 1);
             var html = '';
@@ -791,16 +817,16 @@ function initMainApp() {
 
     window.handleAction = (action, codAtencion, evt) => {
 
-        if (evt && typeof evt.stopPropagation === 'function') {
-            evt.stopPropagation();
-        }
-
         if (!codAtencion || codAtencion === '---') {
 
             console.warn('[Main Engine] handleAction invocado sin código válido:', codAtencion);
 
             return;
 
+        }
+
+        if (evt && typeof evt.stopPropagation === 'function') {
+            evt.stopPropagation();
         }
 
 
@@ -853,21 +879,22 @@ function initMainApp() {
 
             console.log(`[Main Engine] Abriendo modal instantáneo (0ms) para ${action} con código ${cleanCod}`);
 
-
+            if (isVaultMode) syncVaultToPatientDb();
 
             const cleanLower = cleanCod.toLowerCase();
-
             const cleanNoHyphen = cleanLower.replace(/[-_\s]/g, '');
 
+            let initialPatient = (isVaultMode && window.JCVault && typeof window.JCVault.getRecord === 'function')
+                ? window.JCVault.getRecord(cleanCod)
+                : null;
+
             const candidates = Array.isArray(patientDatabase) && patientDatabase.length > 0 ? patientDatabase : (window.patientDatabase || []);
-
-            let initialPatient = candidates.find(x => {
-
-                const code = String(x.codAtencion || x.cod_atencion || '').trim().toLowerCase();
-
-                return code === cleanLower || code.replace(/[-_\s]/g, '') === cleanNoHyphen;
-
-            });
+            if (!initialPatient) {
+                initialPatient = candidates.find(x => {
+                    const code = String(x.codAtencion || x.cod_atencion || '').trim().toLowerCase();
+                    return code === cleanLower || code.replace(/[-_\s]/g, '') === cleanNoHyphen;
+                });
+            }
 
 
 
@@ -1011,10 +1038,8 @@ function initMainApp() {
 
 
 
-            (async () => {
-
+            if (!isVaultMode) (async () => {
                 try {
-
                     const fullPatient = await fetchFullPatientDetails(cleanCod);
 
                     if (fullPatient) {
@@ -1110,7 +1135,11 @@ function initMainApp() {
             try {
                 const cu = JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || 'null');
                 const au = JSON.parse(localStorage.getItem('reportes_api_user') || 'null');
-                isAdminUser = Boolean((cu && (cu.perfil === 'Administrador' || cu.role === 'Administrador' || cu.apiRole === 'admin')) || (au && au.rol === 'admin'));
+                isAdminUser = Boolean(
+                    (typeof window._jcEsAdminActual === 'function' && window._jcEsAdminActual()) ||
+                    (cu && (cu.perfil === 'Administrador' || cu.role === 'Administrador' || cu.apiRole === 'admin')) ||
+                    (au && au.rol === 'admin')
+                );
             } catch (_) {}
             if (!isAdminUser) {
                 if (typeof showToast === 'function') showToast("Acceso denegado: solo el administrador puede eliminar.", "error");
@@ -1118,7 +1147,7 @@ function initMainApp() {
                 return;
             }
             if (!confirm(`¿Está seguro de eliminar permanentemente el informe ${cleanCod}?`)) return;
-            Promise.resolve(typeof deletePatient === 'function' ? deletePatient(cleanCod) : { ok: false })
+            Promise.resolve(typeof window.deletePatient === 'function' ? window.deletePatient(cleanCod) : (typeof deletePatient === 'function' ? deletePatient(cleanCod) : { ok: false }))
                 .then(() => {
                     if (typeof renderTable === 'function') renderTable();
                     if (typeof showToast === 'function') showToast(`Informe ${cleanCod} eliminado correctamente.`, "success");
@@ -1146,7 +1175,7 @@ function initMainApp() {
 
                 };
 
-                savePatient(paciente);
+                (window.savePatient || savePatient)(paciente);
 
                 if (typeof showToast === 'function') showToast("Solicitud de corrección enviada con éxito al patólogo", "success");
 
@@ -1176,7 +1205,7 @@ function initMainApp() {
 
             paciente.solicitud_correccion.estado = 'aprobado';
 
-            savePatient(paciente);
+            (window.savePatient || savePatient)(paciente);
 
             if (typeof showToast === 'function') showToast(`Nombre corregido a "${nombreNuevo}" y re-firmado en 0.5s`, "success");
 
@@ -1196,7 +1225,7 @@ function initMainApp() {
 
             paciente.solicitud_correccion.estado = 'rechazado';
 
-            savePatient(paciente);
+            (window.savePatient || savePatient)(paciente);
 
             if (typeof showToast === 'function') showToast("Solicitud de corrección rechazada", "info");
 
@@ -1209,26 +1238,18 @@ function initMainApp() {
 
 
     let lastFocusSyncTime = Date.now();
+    if (!isVaultMode) {
+        syncPatientsFromSupabase(400);
+        syncTemplatesFromSupabase();
+        syncCategoriesFromSupabase();
+        subscribePatientsRealtime();
+        updateSyncStatusUI();
 
-    syncPatientsFromSupabase(400);
-
-    syncTemplatesFromSupabase();
-
-    syncCategoriesFromSupabase();
-
-    subscribePatientsRealtime();
-
-    updateSyncStatusUI();
-
-
-
-    setTimeout(() => {
-
-        syncPatientsFromSupabase();
-
-        processSyncQueue();
-
-    }, 1200);
+        setTimeout(() => {
+            syncPatientsFromSupabase();
+            processSyncQueue();
+        }, 1200);
+    }
 
 
 
@@ -1501,17 +1522,14 @@ function initMainApp() {
 
 
 
-    document.addEventListener('visibilitychange', () => {
-
-        if (document.visibilityState === 'visible') {
-
-            scheduleNextPoll();
-
-        }
-
-    });
-
-    scheduleNextPoll();
+    if (!isVaultMode) {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                scheduleNextPoll();
+            }
+        });
+        scheduleNextPoll();
+    }
 
 
 
@@ -2391,28 +2409,17 @@ function initMainApp() {
 
 
 
-    if (typeof syncEngine !== 'undefined' && typeof syncEngine.startRealtimeSubscription === 'function') {
-
+    if (!isVaultMode && typeof syncEngine !== 'undefined' && typeof syncEngine.startRealtimeSubscription === 'function') {
         syncEngine.startRealtimeSubscription((data) => {
-
             console.log('[Main] Sincronización remota multi-clínica completada:', data);
-
-            if (typeof applyFilters === 'function') {
-
-                applyFilters(false);
-
+            if (typeof applyFiltersSafe === 'function') {
+                applyFiltersSafe(false);
             }
-
         });
-
     }
 
-
-
-    if (typeof applyFilters === 'function') {
-
+    if (!isVaultMode && typeof applyFilters === 'function') {
         applyFilters(true);
-
     }
 
 

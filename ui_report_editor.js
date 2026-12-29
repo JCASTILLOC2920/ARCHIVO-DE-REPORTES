@@ -9060,14 +9060,12 @@ export function closeReportEditor() {
 
     }
 
-    if (typeof window.refreshPatientTable === 'function') {
-
+    if (typeof window._jcRenderVaultRecords === 'function' && window.JCVault) {
+        try { window._jcRenderVaultRecords(); } catch(e){}
+    } else if (typeof window.refreshPatientTable === 'function') {
         try { window.refreshPatientTable(); } catch(e){}
-
     } else if (typeof applyFilters === 'function') {
-
         try { applyFilters(false); } catch(e){}
-
     }
 
 }
@@ -15054,26 +15052,20 @@ function bindAiRetouchButtonsGlobally() {
 
 
 
+        if (!patient && typeof window !== 'undefined' && window.JCVault && typeof window.JCVault.getRecord === 'function') {
+            const vRec = window.JCVault.getRecord(originalCodAtencion || editingCodAtencion || (document.getElementById('re_codAtencion') ? document.getElementById('re_codAtencion').value.trim() : ''));
+            if (vRec) {
+                patient = Object.assign({}, vRec);
+                patientDatabase.push(patient);
+                sortPatientArray(patientDatabase);
+            }
+        }
+
         if (!patient) {
-
-
-
             const newCod = document.getElementById('re_codAtencion') ? document.getElementById('re_codAtencion').value.trim() : (originalCodAtencion || editingCodAtencion);
-
-
-
             patient = { codAtencion: newCod || originalCodAtencion || editingCodAtencion };
-
-
-
             patientDatabase.push(patient);
-
-
-
             sortPatientArray(patientDatabase);
-
-
-
         }
 
 
@@ -15560,58 +15552,29 @@ function bindAiRetouchButtonsGlobally() {
 
 
 
-            // Guardar cambios a IndexedDB y encolar envío a Supabase
-
-
+            // Guardar cambios locales, Vault cifrado y nube
+            const idxMem = patientDatabase.findIndex(x => String(x.codAtencion || '').trim().toLowerCase() === String(targetPatient.codAtencion || '').trim().toLowerCase());
+            if (idxMem !== -1) {
+                patientDatabase[idxMem] = targetPatient;
+            } else {
+                patientDatabase.push(targetPatient);
+            }
+            sortPatientArray(patientDatabase);
 
             if (typeof window.savePatient === 'function') {
-
-
-
-                window.savePatient(targetPatient);
-
-
-
+                Promise.resolve(window.savePatient(targetPatient))
+                    .then(() => {
+                        if (window.JCVault && shouldNotify) {
+                            notifyUser(`🔐 Informe ${targetPatient.codAtencion || ''} guardado y cifrado en bóveda.`, "success");
+                        }
+                    })
+                    .catch((errVault) => {
+                        console.error('[SaveEditor] Error persistiendo informe:', errVault);
+                        notifyUser(`Error al guardar informe ${targetPatient.codAtencion || ''}: ${errVault && errVault.message ? errVault.message : errVault}`, "error");
+                    });
             } else {
-
-
-
-                const idx = patientDatabase.findIndex(x => x.codAtencion === targetPatient.codAtencion);
-
-
-
-                if (idx !== -1) {
-
-
-
-                    patientDatabase[idx] = targetPatient;
-
-
-
-                } else {
-
-
-
-                    patientDatabase.push(targetPatient);
-
-
-
-                }
-
-
-
-                sortPatientArray(patientDatabase);
-
-
-
                 if (typeof window.triggerAutomaticBackup === 'function') window.triggerAutomaticBackup();
-
-
-
                 if (typeof window.refreshPatientTable === 'function') window.refreshPatientTable(); else applyFilters(false);
-
-
-
             }
 
 
@@ -15807,12 +15770,9 @@ function bindAiRetouchButtonsGlobally() {
             const cleanNoHyphen = cleanCode.replace(/[-_\s]/g, '');
 
             let targetPatient = patientDatabase.find(x => {
-
                 const code = String(x.codAtencion || '').trim().toLowerCase();
-
                 return code === cleanCode || code.replace(/[-_\s]/g, '') === cleanNoHyphen;
-
-            }) || window.currentEditingPatient;
+            }) || (window.JCVault && typeof window.JCVault.getRecord === 'function' ? window.JCVault.getRecord(originalCodAtencion || editingCodAtencion) : null) || window.currentEditingPatient;
 
 
 

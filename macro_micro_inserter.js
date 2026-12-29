@@ -322,19 +322,20 @@
 
 
 
-        const fileInput = document.createElement('input');
-
-        fileInput.type = 'file';
-
-        fileInput.accept = 'image/*';
-
-        fileInput.style.display = 'none';
-
-
+        let fileInput = document.getElementById('jcMacroHiddenFileInput');
+        if (!fileInput) {
+            fileInput = document.createElement('input');
+            fileInput.id = 'jcMacroHiddenFileInput';
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+            document.body.appendChild(fileInput);
+        }
+        fileInput.value = '';
 
         fileInput.onchange = async () => {
 
-            const file = fileInput.files[0];
+            const file = fileInput.files && fileInput.files[0];
 
             if (!file) return;
 
@@ -372,13 +373,7 @@
 
         };
 
-
-
-        document.body.appendChild(fileInput);
-
         fileInput.click();
-
-        setTimeout(() => { if (fileInput.parentNode) fileInput.parentNode.removeChild(fileInput); }, 1000);
 
     };
 
@@ -542,17 +537,20 @@
 
             } else {
 
-                const fileInput = document.createElement('input');
-
-                fileInput.type = 'file';
-
-                fileInput.accept = 'image/*';
-
-                fileInput.style.display = 'none';
+                let fileInput = document.getElementById('jcMicroHiddenFileInput');
+                if (!fileInput) {
+                    fileInput = document.createElement('input');
+                    fileInput.id = 'jcMicroHiddenFileInput';
+                    fileInput.type = 'file';
+                    fileInput.accept = 'image/*';
+                    fileInput.style.display = 'none';
+                    document.body.appendChild(fileInput);
+                }
+                fileInput.value = '';
 
                 fileInput.onchange = (e) => {
 
-                    const file = e.target.files[0];
+                    const file = e.target.files && e.target.files[0];
 
                     if (file) {
 
@@ -576,11 +574,7 @@
 
                 };
 
-                document.body.appendChild(fileInput);
-
                 fileInput.click();
-
-                setTimeout(() => { if (fileInput.parentNode) fileInput.parentNode.removeChild(fileInput); }, 1000);
 
             }
 
