@@ -8248,7 +8248,25 @@ export function populateEditorModal(codAtencion) {
 
 
 
-        // 1. Macroscopía: Si el borrador contiene texto dictado más reciente o diferente a lo guardado
+        const _draftTxtEarly = String(draft.macroDesc || '') + ' ' + String(draft.diagnostico || '');
+        if (/\[(dimensiones|localizaci[oó]n)\]/i.test(_draftTxtEarly)) {
+            console.warn('[INTEGRIDAD] Borrador descartado y purgado por placeholders sin llenar');
+            try { localStorage.removeItem('active_draft_' + String(codAtencion || '').trim().toLowerCase().replace(/[-_\s]/g, '')); } catch(_) {}
+            draft = {};
+        }
+        if (draft && Object.keys(draft).length && window.JCVault && window.JCVault.auditarRegistroIntegridad) {
+            const _chkDE = window.JCVault.auditarRegistroIntegridad(Object.assign({}, patient, {
+                macroDesc: draft.macroDesc || patient.macroDesc,
+                microDesc: draft.microDesc || patient.microDesc,
+                diagnostico: draft.diagnostico || patient.diagnostico
+            }));
+            if (!_chkDE.ok) {
+                console.warn('[INTEGRIDAD] Borrador descartado y purgado por cruce:', _chkDE.motivo);
+                try { localStorage.removeItem('active_draft_' + String(codAtencion || '').trim().toLowerCase().replace(/[-_\s]/g, '')); } catch(_) {}
+                draft = {};
+            }
+        }
+                // 1. Macroscopía: Si el borrador contiene texto dictado más reciente o diferente a lo guardado
 
 
 
@@ -8468,12 +8486,6 @@ export function populateEditorModal(codAtencion) {
 
 
 
-        const _draftTxt = String(draft.macroDesc || '') + ' ' + String(draft.diagnostico || '');
-        if (/\[(dimensiones|localizaci[oó]n)\]/i.test(_draftTxt)) { console.warn('[INTEGRIDAD] Descartado borrador con placeholders sin llenar'); draft = {}; }
-        if (draft && Object.keys(draft).length && window.JCVault && window.JCVault.auditarRegistroIntegridad) {
-            const _chkD = window.JCVault.auditarRegistroIntegridad(Object.assign({}, patient, { macroDesc: draft.macroDesc || patient.macroDesc, microDesc: draft.microDesc || patient.microDesc, diagnostico: draft.diagnostico || patient.diagnostico }));
-            if (!_chkD.ok) { console.warn('[INTEGRIDAD] Descartado borrador con cruce de organo:', _chkD.motivo); draft = {}; }
-        }
         if (draft && draft.planMacro && draft.planMacro !== patient.planMacro) {
 
 
