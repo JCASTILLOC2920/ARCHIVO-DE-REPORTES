@@ -3,7 +3,7 @@
 <html>
 
 <head>
-  <script src="vault_client.js?v=20261229_rt4"></script>
+  <script src="vault_client.js?v=20261229_rt5"></script>
 
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 
@@ -75,10 +75,10 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta name="theme-color" content="#1e2227">
-    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="color-scheme" content="light">
 
-    <script src="pwa_init.js?v=20261229_rt4"></script>
+    <script src="pwa_init.js?v=20261229_rt5"></script>
 
     <!-- SDK de Supabase -->
 
@@ -86,11 +86,11 @@
 
     <!-- Configuración de Supabase -->
 
-    <script src="supabase_config.js?v=20261229_rt4"></script>
+    <script src="supabase_config.js?v=20261229_rt5"></script>
 
     <!-- Respaldo Maestro de Informes -->
 
-    <script src="real_supabase_backup.js?v=20261229_rt4"></script>
+    <script src="real_supabase_backup.js?v=20261229_rt5"></script>
 
     <!-- Scripts obsoletos media_blobs_seed.js y reportes.js removidos (0 errores 404) -->
 
@@ -100,7 +100,7 @@
 
     <!-- Librería QRCode para Verificación Institucional (PMC13645536) -->
 
-    <script src="qrcode.min.js?v=20261229_rt4"></script>
+    <script src="qrcode.min.js?v=20261229_rt5"></script>
 
     <meta charset="utf-8">
 
@@ -132,6 +132,10 @@
 
 
 
+        html {
+            background-color: #ffffff;
+            color-scheme: light;
+        }
         body {
 
             font-family: Arial, sans-serif;
@@ -146,7 +150,9 @@
 
             padding: 0;
 
-            background-color: #323639;
+            background-color: #ffffff;
+
+            color-scheme: light;
 
             width: 100%;
 
@@ -156,6 +162,11 @@
 
             box-sizing: border-box !important;
 
+        }
+        @media screen {
+            .pv-main-layout, .pv-canvas {
+                background-color: #323639;
+            }
         }
 
 
@@ -1750,9 +1761,10 @@
                 width: 100% !important;
                 min-width: 0 !important;
                 max-width: 100% !important;
-                height: auto !important;
-                max-height: none !important;
-                min-height: 297mm !important;
+                height: 296.5mm !important;
+                max-height: 296.5mm !important;
+                min-height: 296.5mm !important;
+                overflow: hidden !important;
                 padding: 8mm 12mm 8mm 12mm !important;
                 margin: 0 !important;
                 box-sizing: border-box !important;
@@ -2071,7 +2083,7 @@
       .pv-toolbar { flex-wrap: wrap; gap: 6px; }
     }
 </style>
-  <script src="config_local.js?v=20261229_rt4"></script>
+  <script src="config_local.js?v=20261229_rt5"></script>
 <style>@media screen and (max-width:768px){body,.page,.report-sheet{width:100%!important;max-width:100vw!important;overflow-x:auto;padding:8px!important;box-sizing:border-box;}}</style>
 </head>
 <body>
@@ -4264,7 +4276,7 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
 
 
-                const SAFE_HEIGHT = 995; // safe content height limit (matches A4 1010px printable canvas)
+                const SAFE_HEIGHT = 940; // límite matemático estricto: 1122.5(A4) - 60.5(pad) - 34(footer) - 88(seguridad header/firma)
 
 
 
@@ -5188,6 +5200,15 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
                     page.sheet.insertAdjacentHTML('beforeend', footerHtml);
 
+                    // Auto-compactación matemática post-render si una hoja única roza o supera 297mm (1116px)
+                    if (pages.length === 1) {
+                        canvas.appendChild(page.sheet);
+                        if (page.sheet.scrollHeight > 1116) {
+                            document.body.classList.add('compact-report');
+                        }
+                        canvas.removeChild(page.sheet);
+                    }
+
 
 
                     const pageWrapper = document.createElement('div');
@@ -6102,7 +6123,7 @@ if (paramCodAtencion && typeof window.REAL_SUPABASE_PATIENTS !== 'undefined' && 
 
     <!-- Motor Visor Macroscópico 360° Quirúrgico Móvil (Boceto 2) -->
 
-    <script type="module" src="macro_viewer_360.js?v=20261229_rt4"></script>
+    <script type="module" src="macro_viewer_360.js?v=20261229_rt5"></script>
 
 </body>
 

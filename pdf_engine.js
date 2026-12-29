@@ -1,6 +1,6 @@
 // pdf_engine.js
 // Módulo aislado para generación y enrutamiento de PDF
-import { patientDatabase } from './db_service.js?v=20261216_unico';
+import { patientDatabase } from './db_service.js?v=20261229_rt5';
 
 /**
  * Normaliza cualquier código de atención para comparaciones.
@@ -19,8 +19,30 @@ function normalizeCode(code) {
  * @param {string} target Normalized code.
  * @returns {object|null}
  */
-function findPatient(target) {
-    // 1️⃣ Base local importada
+function findPatient(target, rawCode) {
+    // 0️⃣ Fuente autoritativa JCVault (sesión activa en memoria)
+    if (typeof window !== 'undefined' && window.JCVault) {
+        if (rawCode && typeof window.JCVault.getRecord === 'function') {
+            const direct = window.JCVault.getRecord(rawCode);
+            if (direct) return direct;
+        }
+        if (typeof window.JCVault.getRecords === 'function') {
+            const vList = window.JCVault.getRecords();
+            if (Array.isArray(vList)) {
+                const foundV = vList.find(p => normalizeCode(p.codAtencion ?? p.cod_atencion ?? p.id) === target);
+                if (foundV) return foundV;
+            }
+        }
+    }
+
+    // 1️⃣ Base global o local importada
+    if (typeof window !== 'undefined' && Array.isArray(window.patientDatabase)) {
+        const foundW = window.patientDatabase.find(p => normalizeCode(p.codAtencion ?? p.cod_atencion) === target);
+        if (foundW) return foundW;
+    }
+    if (typeof window !== 'undefined' && window._apiRecordsByCod && rawCode && window._apiRecordsByCod[rawCode]) {
+        return window._apiRecordsByCod[rawCode];
+    }
     if (Array.isArray(patientDatabase)) {
         const found = patientDatabase.find(p => normalizeCode(p.codAtencion ?? p.cod_atencion) === target);
         if (found) return found;
@@ -37,6 +59,12 @@ function findPatient(target) {
     if (active && normalizeCode(active.codAtencion ?? active.cod_atencion) === target) {
         return active;
     }
+
+    // 4️⃣ Fallback último almacenamiento de impresión
+    try {
+        const ls = JSON.parse(localStorage.getItem('printPatientData') || sessionStorage.getItem('printPatientData') || 'null');
+        if (ls && normalizeCode(ls.codAtencion ?? ls.cod_atencion) === target) return ls;
+    } catch (_) {}
 
     return null;
 }
@@ -72,7 +100,7 @@ export function openPrintWindow(codAtencion, autoDownload = false) {
     console.log(`[PDF Engine] Preparando documento para código: ${codAtencion} (autoDownload: ${autoDownload})`);
 
     const target = normalizeCode(codAtencion);
-    const patient = findPatient(target);
+    const patient = findPatient(target, String(codAtencion).trim());
 
     // Si no se encuentra el paciente, avisar y abortar la generación.
     if (!patient) {
