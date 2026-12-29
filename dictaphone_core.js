@@ -558,14 +558,15 @@ export async function setupWebAudioFilters() {
             const rms = Math.sqrt(sumSquares / pcmBuffer.length);
             webAudioLastRMS = rms;
 
-            // Seguimiento asimétrico del piso de ruido ambiental
+            // Seguimiento asimétrico del piso de ruido ambiental (+8.3 dB SNR mínimo y umbral 0.018 contra ventilador)
             if (rms < webAudioNoiseFloor) {
                 webAudioNoiseFloor = 0.90 * webAudioNoiseFloor + 0.10 * rms;
-            } else {
-                webAudioNoiseFloor = 0.998 * webAudioNoiseFloor + 0.002 * rms;
+            } else if (rms < webAudioNoiseFloor * 1.8) {
+                webAudioNoiseFloor = 0.995 * webAudioNoiseFloor + 0.005 * rms;
             }
 
-            webAudioIsSpeech = (rms > webAudioNoiseFloor * 1.4) && (rms > 0.006);
+            const snrThreshold = Math.max(0.018, webAudioNoiseFloor * 2.6);
+            webAudioIsSpeech = rms > snrThreshold;
             const targetGain = webAudioIsSpeech ? 1.25 : 0.20; // -28 dB atenuación en silencios
 
             const now = audioContext.currentTime;
@@ -784,6 +785,9 @@ export function initDictaphone() {
             if (voiceCommandExecuted) return;
 
             insertTextIntoTarget(targetInput, cleanText);
+        } else if (interimTranscript.trim() !== '') {
+            const statusEl = document.getElementById('dictationStatusBadge');
+            if (statusEl) statusEl.textContent = '🎙️ ' + interimTranscript.trim().slice(-60);
         }
     };
     
