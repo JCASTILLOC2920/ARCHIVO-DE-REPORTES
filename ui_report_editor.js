@@ -9113,20 +9113,16 @@ export function initReportEditorLogic() {
         document.querySelectorAll('.tab-header-btn').forEach(b => b.classList.remove('active'));
 
         document.querySelectorAll('.tab-pane').forEach(p => {
-
             p.classList.remove('active');
-
-            if (p.style.display === 'none') p.style.display = '';
-
+            p.style.setProperty('display', 'none', 'important');
         });
-
         const targetBtn = document.querySelector(`.tab-header-btn[data-tab="${tabId}"]`);
-
         if (targetBtn) targetBtn.classList.add('active');
-
         const targetPane = document.getElementById(tabId);
-
-        if (targetPane) targetPane.classList.add('active');
+        if (targetPane) {
+            targetPane.classList.add('active');
+            targetPane.style.removeProperty('display');
+        }
 
         setTimeout(() => {
 
@@ -9168,7 +9164,14 @@ export function initReportEditorLogic() {
 
 
 
-            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => {
+                p.classList.remove('active');
+                p.style.setProperty('display', 'none', 'important');
+            });
+            setTimeout(() => {
+                const tp = document.getElementById(btn.getAttribute('data-tab'));
+                if (tp && tp.classList.contains('active')) tp.style.removeProperty('display');
+            }, 0);
 
 
 
@@ -9440,7 +9443,14 @@ export function initReportEditorLogic() {
 
 
 
-            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => {
+                p.classList.remove('active');
+                p.style.setProperty('display', 'none', 'important');
+            });
+            setTimeout(() => {
+                const tp = document.getElementById(btn.getAttribute('data-tab'));
+                if (tp && tp.classList.contains('active')) tp.style.removeProperty('display');
+            }, 0);
 
 
 
