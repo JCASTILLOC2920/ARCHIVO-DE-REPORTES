@@ -1243,7 +1243,43 @@ if (!currentUser) {
 
 
 
+                        regModal.style.opacity = '1';
+
+
+
+
+
                         regModal.classList.add('active');
+
+
+
+
+
+                        var innerReg = document.getElementById('patientRegistrationModal') || regModal.querySelector('.modal-container');
+
+
+
+
+
+                        if (innerReg) {
+
+
+
+
+
+                            innerReg.style.opacity = '1';
+
+
+
+
+
+                            innerReg.style.transform = 'none';
+
+
+
+
+
+                        }
 
 
 
