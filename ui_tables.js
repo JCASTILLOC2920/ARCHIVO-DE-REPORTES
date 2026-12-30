@@ -138,7 +138,7 @@ let currentService = 'ALL'; // Valor por defecto ALL para visibilidad inmediata 
 
 export let currentPage = parseInt(sessionStorage.getItem('activeTablePage')) || 1;
 
-export let rowsPerPage = 30;
+export let rowsPerPage = 20;
 
 export let activePillFilter = 'all'; // 'all', 'proceso', 'listos', 'urgentes'
 

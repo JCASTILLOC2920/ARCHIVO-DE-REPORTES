@@ -12,7 +12,7 @@
     font-size: 0.84rem;
     font-weight: 700;
     border-radius: 8px;
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+    background: linear-gradient(135deg, #4338ca 0%, #0284c7 50%, #d946ef 100%);
     color: #ffffff;
     border: none;
     cursor: pointer;
@@ -125,7 +125,7 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    background: linear-gradient(135deg, #4338ca 0%, #a855f7 100%);
     display: flex;
     align-items: center;
     justify-content: center;
