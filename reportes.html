@@ -40438,17 +40438,35 @@ window.cortanaFiltrar = function(tipo) {
         sel.addEventListener('change', syncInputFromSelect);
 
         inp.addEventListener('focus', () => { inp.select(); });
-        inp.addEventListener('input', () => {
+        function commitExactOrEnter() {
             const q = inp.value.trim().toLowerCase();
-            if (!q) return;
+            if (!q) return false;
             const opts = Array.from(sel.options).filter(o => o.value);
             const exact = opts.find(o => o.textContent.trim().toLowerCase() === q);
-            const starts = exact || opts.find(o => o.textContent.trim().toLowerCase().startsWith(q));
-            const match = starts || opts.find(o => o.textContent.trim().toLowerCase().includes(q));
-            if (match && sel.value !== match.value) {
-                sel.value = match.value;
+            if (exact) {
+                sel.value = exact.value;
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
-                if (exact) inp.value = exact.textContent.trim();
+                return true;
+            }
+            return false;
+        }
+        inp.addEventListener('input', () => {
+            // Solo aplicar si el usuario selecciono una opcion exacta del datalist (no al teclear parcial)
+            commitExactOrEnter();
+        });
+        inp.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+                const q = inp.value.trim().toLowerCase();
+                if (!q) return;
+                if (!commitExactOrEnter()) {
+                    const opts = Array.from(sel.options).filter(o => o.value);
+                    const match = opts.find(o => o.textContent.trim().toLowerCase().startsWith(q)) || opts.find(o => o.textContent.trim().toLowerCase().includes(q));
+                    if (match) {
+                        inp.value = match.textContent.trim();
+                        sel.value = match.value;
+                        sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }
             }
         });
     }
