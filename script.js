@@ -2107,7 +2107,7 @@ if (fecEntregaInput.value) {
 
                 // Smart Form Reset y Cierre Inmediato
 
-                if (typeof closeModal === 'function') closeModal();
+                // Smart Form Reset: mantener el registro abierto para ingreso continuo (no cerrar/redirigir)
 
                 patientForm.reset();
 
