@@ -13448,17 +13448,38 @@ html body table#reportTable.report-table th:nth-child(9), html body table#report
     line-height: 1.55 !important;
 }
 /* 4. Botones con sombra sobreelevada y animación al pulsar */
-button, .btn, .cockpit-phase-btn, .nav-item-btn, .action-btn {
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.12) inset !important;
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease !important;
+button, .btn, .cockpit-phase-btn, .nav-item-btn, .action-btn, .sidebar .nav-item-btn, .sidebar button {
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.44), 0 1px 0 rgba(255, 255, 255, 0.14) inset !important;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background 0.2s ease !important;
 }
-button:hover, .btn:hover, .cockpit-phase-btn:hover, .nav-item-btn:hover, .action-btn:hover {
-    transform: translateY(-1.5px) !important;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.18) inset !important;
+button:hover, .btn:hover, .cockpit-phase-btn:hover, .nav-item-btn:hover, .action-btn:hover, .sidebar .nav-item-btn:hover, .sidebar button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), 0 1px 0 rgba(255, 255, 255, 0.22) inset !important;
 }
-button:active, .btn:active, .cockpit-phase-btn:active, .nav-item-btn:active, .action-btn:active {
-    transform: translateY(1px) scale(0.97) !important;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+button:active, .btn:active, .cockpit-phase-btn:active, .nav-item-btn:active, .action-btn:active, .sidebar .nav-item-btn:active, .sidebar button:active {
+    transform: translateY(2px) scale(0.96) !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4) !important;
+}
+/* 5. Título JCLAB Laboratorio de Anatomía Patológica x2 + animación de pestañas */
+.jclab-brand-title {
+    font-size: 2rem !important;
+    line-height: 1.2 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+.tab-btn {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease !important;
+}
+.tab-btn:hover {
+    transform: translateY(-2px) scale(1.02) !important;
+    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24) !important;
+}
+.tab-btn.active {
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.35), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+.tab-btn:active {
+    transform: translateY(1px) scale(0.96) !important;
 }
 </style>
 </head>
@@ -13617,13 +13638,13 @@ button:active, .btn:active, .cockpit-phase-btn:active, .nav-item-btn:active, .ac
 
 
 
-                        <i class="fa-solid fa-microscope" style="color: #38bdf8; font-size: 1.1rem;"></i>
+                        <i class="fa-solid fa-microscope" style="color: #38bdf8; font-size: 2rem;"></i>
 
 
 
 
 
-                        <span style="color: #ffffff; font-weight: 800; letter-spacing: 0.5px;">JCLAB</span> Laboratorio de Anatomía Patológica
+                        <span class="jclab-brand-title"><span style="color: #ffffff; font-weight: 800; letter-spacing: 0.5px;">JCLAB</span> Laboratorio de Anatomía Patológica</span>
 
 
 

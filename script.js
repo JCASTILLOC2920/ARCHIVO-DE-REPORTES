@@ -1919,8 +1919,12 @@ if (fecEntregaInput.value) {
 
                     resta: resta,
 
-                    fecRegistro: parseDisplayDate(getValueOf('fecRegistro')),
-
+                    fecRegistro: (() => {
+                        const raw = parseDisplayDate(getValueOf('fecRegistro') || getValueOf('fechaIngreso'));
+                        if (raw) return raw;
+                        const h = new Date();
+                        return `${String(h.getDate()).padStart(2, '0')}/${String(h.getMonth() + 1).padStart(2, '0')}/${h.getFullYear()}`;
+                    })(),
                     fecEntrega: parseDisplayDate(getValueOf('fecEntrega')),
 
                     pagado: pagado,
