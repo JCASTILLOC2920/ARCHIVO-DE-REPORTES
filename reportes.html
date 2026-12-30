@@ -40393,14 +40393,11 @@ window.cortanaFiltrar = function(tipo) {
         if (!sel || sel.dataset.jcComboAttached) return;
         sel.dataset.jcComboAttached = '1';
 
-        const dlId = 'jc_dl_' + id;
         const dl = document.createElement('datalist');
-        dl.id = dlId;
 
         const inp = document.createElement('input');
         inp.type = 'text';
         inp.id = id + '_combo';
-        inp.setAttribute('list', dlId);
         inp.autocomplete = 'off';
         const firstOpt = sel.options && sel.options[0] ? sel.options[0].textContent.trim() : 'SELECCIONAR...';
         inp.placeholder = firstOpt || 'SELECCIONAR...';
