@@ -313,3 +313,85 @@ body {
   background: var(--accent-cyan);
   box-shadow: 0 0 10px var(--accent-cyan);
 }
+
+/* === ORDEN PROFESIONAL Y ANIMACIONES BOTONES === */
+:root {
+  --jc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --jc-accent: #0284C7;
+  --jc-ok: #10B981;
+  --jc-border: rgba(148, 163, 184, 0.22);
+}
+
+/* Orden general en tablas de registro */
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: 100%;
+}
+table thead th {
+  letter-spacing: 0.03em;
+  font-weight: 700 !important;
+  border-bottom: 2px solid rgba(56, 189, 248, 0.28) !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+table tbody tr {
+  transition: background-color 0.18s var(--jc-ease), transform 0.18s var(--jc-ease);
+}
+table tbody tr:hover {
+  background-color: rgba(56, 189, 248, 0.08) !important;
+}
+table tbody td {
+  vertical-align: middle !important;
+  border-bottom: 1px solid var(--jc-border) !important;
+}
+
+/* Orden en inputs, selects y textareas */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border-radius: 8px !important;
+  transition: border-color 0.2s var(--jc-ease), box-shadow 0.2s var(--jc-ease) !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--jc-accent) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25) !important;
+}
+
+/* Botones profesionales con animaciones GPU */
+button,
+.btn,
+a.btn,
+input[type="button"],
+input[type="submit"] {
+  position: relative;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.22s var(--jc-ease),
+              box-shadow 0.22s var(--jc-ease),
+              filter 0.22s var(--jc-ease),
+              background-color 0.22s var(--jc-ease) !important;
+  will-change: transform;
+}
+button:hover:not(:disabled),
+.btn:hover:not(:disabled),
+a.btn:hover,
+input[type="button"]:hover:not(:disabled),
+input[type="submit"]:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+  filter: brightness(1.06);
+}
+button:active:not(:disabled),
+.btn:active:not(:disabled),
+a.btn:active,
+input[type="button"]:active:not(:disabled),
+input[type="submit"]:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
+}
