@@ -2273,7 +2273,7 @@ export function renderTable(data = patientDatabase) {
 
             <td class="col-date col-date-reception" data-label="RECEPCIÓN" style="text-align: center; white-space: nowrap;">
 
-                <span class="date-chip date-reception">${formatTableDate(String(item.fecRecepcion || item.fecha_recepcion || item.fecha_ingreso || item.fechaIngreso || item.fec_registro || item.fecRegistro || item.fecha_registro || "").trim().replace(/\s*([-/])\s*/g, "$1"))}</span>
+                <span class="date-chip date-reception">${formatTableDate(String(item.fecRecepcion || item.fecha_recepcion || item.fecha_ingreso || item.fechaIngreso || item.fec_registro || item.fecRegistro || item.fecha_registro || item.created_at || item.fecha || "").trim().replace(/\s*([-/])\s*/g, "$1"))}</span>
 
             </td>
 
@@ -2289,7 +2289,7 @@ export function renderTable(data = patientDatabase) {
 
             </td>
 
-            <td class="col-actions" data-label="ACCIONES" style="text-align: center;">
+            <td class="col-actions" data-label="ACCIONES" style="display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;">
 
                 ${actionsHtml}
 

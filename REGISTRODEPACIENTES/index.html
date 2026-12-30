@@ -608,12 +608,12 @@ html body .mobile-patient-card {
                                     <div class="form-row">
                                         <label for="sexo" class="form-label">Sexo</label>
                                         <div class="form-control-wrapper">
-                                            <select id="sexo" name="sexo" class="form-select">
-                                                <option value="" selected>SELECCIONAR</option>
-                                                <option value="M">MASCULINO</option>
-                                                <option value="F">FEMENINO</option>
-                                                <option value="O">OTRO</option>
-                                            </select>
+                                            <input type="text" id="sexo" name="sexo" list="sexoDatalist" class="form-input" placeholder="FEMENINO / MASCULINO" autocomplete="off">
+                                            <datalist id="sexoDatalist">
+                                                <option value="FEMENINO">
+                                                <option value="MASCULINO">
+                                                <option value="OTRO">
+                                            </datalist>
                                         </div>
                                     </div>
 
