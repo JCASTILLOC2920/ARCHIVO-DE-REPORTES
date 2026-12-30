@@ -111,13 +111,18 @@
         }
       } catch (_) {}
     }
-    // 2. Commit-SHA immutable URL with 15s sessionStorage cache & 4s AbortController timeout
+    // 2. Commit-SHA immutable URL with 60s shared cache (evita rate-limit 60/h en clinicas) & 4s AbortController timeout
     try {
       let sha = null;
+      const isManualRefresh = forceRefresh === 'manual';
+      const shaTtlMs = ghToken ? 3000 : 60000;
       try {
-        if (forceRefresh) { try { sessionStorage.removeItem('jc_gh_sha_cache'); } catch (_) {} }
-        const cached = forceRefresh ? null : JSON.parse(sessionStorage.getItem('jc_gh_sha_cache') || 'null');
-        if (cached && cached.sha && (ts - cached.ts) < 3000) sha = cached.sha;
+        if (isManualRefresh) {
+          try { localStorage.removeItem('jc_gh_sha_cache'); sessionStorage.removeItem('jc_gh_sha_cache'); } catch (_) {}
+        }
+        const rawCached = isManualRefresh ? null : (localStorage.getItem('jc_gh_sha_cache') || sessionStorage.getItem('jc_gh_sha_cache') || 'null');
+        const cached = rawCached ? JSON.parse(rawCached) : null;
+        if (cached && cached.sha && (ts - cached.ts) < shaTtlMs) sha = cached.sha;
       } catch (_) {}
       if (!sha) {
         const hdrs = ghToken ? { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' } : { Accept: 'application/vnd.github+json' };
@@ -129,7 +134,8 @@
           const cObj = await cr.json();
           if (cObj && cObj.sha) {
             sha = cObj.sha;
-            try { sessionStorage.setItem('jc_gh_sha_cache', JSON.stringify({ sha, ts })); } catch (_) {}
+            const payload = JSON.stringify({ sha, ts });
+            try { localStorage.setItem('jc_gh_sha_cache', payload); sessionStorage.setItem('jc_gh_sha_cache', payload); } catch (_) {}
           }
         }
       }
@@ -139,13 +145,14 @@
         if (rSha.ok) return await rSha.json();
       }
     } catch (_) {}
-    // 2b. GitHub Pages mismo origen (sin rate-limit 60/h ni cache 5m de raw.githubusercontent)
+    // 2b. GitHub Pages mismo origen con cache-buster unico
+    const bust = `${ts}_${Math.random().toString(36).slice(2, 7)}`;
     try {
-      const rLocal = await fetch(`./vault/${relPath}?t=${ts}`, { cache: 'no-store' });
+      const rLocal = await fetch(`./vault/${relPath}?t=${bust}`, { cache: 'no-store' });
       if (rLocal.ok) return await rLocal.json();
     } catch (_) {}
     // 3. Direct raw.githubusercontent.com fallback
-    const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/vault/${relPath}?t=${ts}`;
+    const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/vault/${relPath}?t=${bust}`;
     const rRaw = await fetch(rawUrl, { cache: 'no-store' });
     if (!rRaw.ok) throw new Error('No se pudo cargar bóveda: ' + relPath);
     return await rRaw.json();
@@ -221,9 +228,26 @@
     return hasRealDiag ? 'verde' : 'rojo';
   }
 
+  function stripClinicSuffixFromMed(rawMed, rawCli) {
+    let s = String(rawMed || '').trim();
+    if (!s) return '';
+    s = s.replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '')
+      .replace(/\(\s*[/\-|,\s]*\)/g, '')
+      .replace(/\s*[-–—|,/]+\s*(?:CL[IÍ]NICA|HOSPITAL|CENTRO\s+M[EÉ]DICO|POLICL[IÍ]NICO|ESSALUD|SEDE|INSTITUTO)\b[\s\S]*$/i, '')
+      .trim();
+    const cli = String(rawCli || '').trim();
+    if (cli && cli !== '---') {
+      const escCli = cli.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      s = s.replace(new RegExp('\\s*[-–—|,/]+\\s*' + escCli + '\\s*$', 'i'), '').trim();
+      if (s.toUpperCase() === cli.toUpperCase()) return '';
+    }
+    return s.replace(/[-–—|,/]+$/, '').trim();
+  }
+
   function cleanMed(rec) {
-    const raw = String(rec.medSolicitante || rec.med_solicitante || rec.medico_solicitante || '').trim();
-    const cleaned = raw.replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '').replace(/\(\s*[/\-|,\s]*\)/g, '').trim();
+    const raw = String(rec.medSolicitante || rec.med_solicitante || rec.medico_solicitante || rec.medico || '').trim();
+    const cli = String(rec.clinica || rec.sede || rec.empresa || '').trim();
+    const cleaned = stripClinicSuffixFromMed(raw, cli);
     if (/josehp|castillo\s+cuenca|anatomopat/i.test(cleaned)) return '---';
     return cleaned || '---';
   }
@@ -302,7 +326,8 @@
     if (_memRecords && !forceRefresh) return _memRecords;
     const sess = getSession();
     if (!sess) return [];
-    const vobj = await fetchVaultFile(sess.vault_file, sess.github_token, !!forceRefresh);
+    const refreshMode = forceRefresh === 'manual' ? 'manual' : !!forceRefresh;
+    const vobj = await fetchVaultFile(sess.vault_file, sess.github_token, refreshMode);
     if (sess.rol === 'admin') {
       const kek = await importRawAesKey(sess.raw_kek_b64);
       const plain = await decryptJson(kek, vobj.data);
@@ -345,21 +370,52 @@
     }
   }
 
-  async function syncClinicAndAdminVaults(sess, affectedCid, message) {
+  function resolveTargetVaultCids(deks, affectedTarget) {
+    const allCids = Object.keys(deks || {});
+    if (!allCids.length) return [];
+    const ctx = (affectedTarget && typeof affectedTarget === 'object')
+      ? affectedTarget
+      : { clinicaId: String(affectedTarget || '').trim() };
+    const candidateSlugs = new Set();
+    [ctx.clinicaId, ctx.clinica, ctx.prevClinicaId, ctx.medSolicitante, ctx.prevMed].forEach((val) => {
+      const sl = normSlug(val || '');
+      if (sl) {
+        candidateSlugs.add(sl);
+        candidateSlugs.add(sl.replace(/^dra?_/, ''));
+        candidateSlugs.add(sl.replace(/^clinica_/, ''));
+      }
+    });
+    const matched = allCids.filter((cid) => {
+      if (candidateSlugs.has(cid)) return true;
+      const cidCore = cid.replace(/^(?:clinica|dra?)_/, '');
+      for (const s of candidateSlugs) {
+        if (!s || s.length < 4) continue;
+        if (cid === s || cidCore === s || cid.includes(s) || (cidCore.length >= 5 && s.includes(cidCore))) return true;
+      }
+      return false;
+    });
+    return matched.length ? matched : allCids;
+  }
+
+  async function syncClinicAndAdminVaults(sess, affectedTarget, message) {
     const recs = _memRecords || [];
     const deks = sess.clinic_deks || {};
     const kek = await importRawAesKey(sess.raw_kek_b64);
     const encAdmin = await encryptJson(kek, { records: recs, clinic_deks: deks, github_token: sess.github_token });
     await putGitHubFile(sess.vault_file, { v: 1, data: encAdmin }, sess.github_token, message);
-    const targetCids = (affectedCid && deks[affectedCid]) ? [affectedCid] : Object.keys(deks);
-    const results = await Promise.allSettled(targetCids.map(async (cid) => {
-      const clinicVaultName = `clinica_${cid}.enc.json`;
-      const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token);
-      const dekKey = await importRawAesKey(deks[cid]);
-      curClinicVault.data = await encryptJson(dekKey, { clinica_id: cid, records: recs });
-      await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
-    }));
-    const fails = results.filter(r => r.status === 'rejected').map(r => String(r.reason));
+    const targetCids = resolveTargetVaultCids(deks, affectedTarget);
+    const fails = [];
+    for (const cid of targetCids) {
+      try {
+        const clinicVaultName = `clinica_${cid}.enc.json`;
+        const curClinicVault = await fetchVaultFile(clinicVaultName, sess.github_token, 'manual');
+        const dekKey = await importRawAesKey(deks[cid]);
+        curClinicVault.data = await encryptJson(dekKey, { clinica_id: cid, records: recs });
+        await putGitHubFile(clinicVaultName, curClinicVault, sess.github_token, message);
+      } catch (err) {
+        fails.push(`${cid}: ${String(err && err.message || err)}`);
+      }
+    }
     if (fails.length) console.warn('[JCVault] Fallos al sincronizar clinicas:', fails);
   }
 
@@ -371,7 +427,8 @@
     const [ca, ct, cn] = parseCod(cod);
     const cliName = cleanClinica(incoming);
     const cid = String(incoming.clinica_id || normSlug(cliName) || '').trim();
-    const medSync = String(incoming.medSolicitante || incoming.med_solicitante || incoming.medico || '').trim();
+    const rawMedSync = String(incoming.medSolicitante || incoming.med_solicitante || incoming.medico || '').trim();
+    const medSync = stripClinicSuffixFromMed(rawMedSync, cliName === '---' ? '' : cliName) || rawMedSync;
     const fecEntSync = String(incoming.fecEntrega || incoming.fechaEntrega || incoming.fecha_informe || '').trim();
     const rec = Object.assign({}, incoming, {
       id: cod, codAtencion: cod, cod_atencion: cod,
@@ -387,29 +444,41 @@
 
     // Actualización inmediata en memoria (0ms) para reflejo en tiempo real en lista y PDF
     const idxNow = _memRecords.findIndex(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
+    const prevNow = idxNow >= 0 ? _memRecords[idxNow] : null;
     if (idxNow >= 0) _memRecords[idxNow] = Object.assign({}, _memRecords[idxNow], rec);
     else _memRecords.unshift(rec);
     _memRecords = sortRecordsDesc(_memRecords);
 
-    await ensureRecordsLoaded(false);
+    await ensureRecordsLoaded('manual');
     const idx = _memRecords.findIndex(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
+    const prev = idx >= 0 ? _memRecords[idx] : prevNow;
     if (idx >= 0) _memRecords[idx] = Object.assign({}, _memRecords[idx], rec);
     else _memRecords.unshift(rec);
     _memRecords = sortRecordsDesc(_memRecords);
 
-    await syncClinicAndAdminVaults(sess, cid, `Vault update ${cod}`);
+    await syncClinicAndAdminVaults(sess, {
+      clinicaId: cid,
+      clinica: cliName,
+      medSolicitante: medSync,
+      prevClinicaId: prev ? prev.clinica_id : '',
+      prevMed: prev ? (prev.medSolicitante || prev.medico || '') : ''
+    }, `Vault update ${cod}`);
     return rec;
   }
 
   async function deleteRecord(codAtencion) {
     const sess = getSession();
     if (!sess || sess.rol !== 'admin' || !sess.github_token) throw new Error('Solo admin puede eliminar');
-    await ensureRecordsLoaded(false);
+    await ensureRecordsLoaded('manual');
     const cod = String(codAtencion || '').trim().toUpperCase();
     const prev = _memRecords.find(r => String(r.codAtencion || r.id || '').toUpperCase() === cod);
     const cid = prev ? prev.clinica_id : '';
     _memRecords = _memRecords.filter(r => String(r.codAtencion || r.id || '').toUpperCase() !== cod);
-    await syncClinicAndAdminVaults(sess, cid, `Vault delete ${cod}`);
+    await syncClinicAndAdminVaults(sess, {
+      clinicaId: cid,
+      clinica: prev ? (prev.clinica || '') : '',
+      medSolicitante: prev ? (prev.medSolicitante || prev.medico || '') : ''
+    }, `Vault delete ${cod}`);
     return true;
   }
 
@@ -459,7 +528,8 @@
     ensureRecordsLoaded,
     getRecords: () => (_memRecords || []),
     getRecord: (cod) => (_memRecords || []).find(r => String(r.codAtencion || r.id || '').toUpperCase() === String(cod || '').trim().toUpperCase()) || null,
-    refreshFromGitHub: () => ensureRecordsLoaded(true),
+    refreshFromGitHub: () => ensureRecordsLoaded('manual'),
+    cleanMed,
     saveRecord,
     deleteRecord,
     computeSemaforo,

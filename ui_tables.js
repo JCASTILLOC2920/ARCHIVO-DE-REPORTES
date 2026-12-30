@@ -2053,39 +2053,39 @@ export function renderTable(data = patientDatabase) {
 
             actionsHtml = `
 
-                <div class="action-hybrid-wrapper">
+                <div class="action-hybrid-wrapper" style="display:flex;justify-content:center;align-items:center;gap:6px;">
 
                     ${fixBannerHtml}
 
                     <!-- Botón 1: Llenar / Modificar Informe -->
 
-                    <button type="button" class="action-btn edit-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('editar', '${safeCod}') : (window.openReportEditor ? window.openReportEditor('${safeCod}') : null)" data-action="editar" data-cod="${safeCod}" title="Llenar / Modificar Informe" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn edit-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('editar', '${safeCod}') : (window.openReportEditor ? window.openReportEditor('${safeCod}') : null)" data-action="editar" data-cod="${safeCod}" title="Editar paciente o informe" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')" style="min-height:33px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
 
-                        <i class="fa-solid fa-pencil" style="pointer-events: none;"></i>
+                        <i class="fa-solid fa-pen-to-square" style="pointer-events: none;"></i><span>Editar</span>
 
                     </button>
 
                     <!-- Botón 2: Ver / Previsualizar PDF -->
 
-                    <button type="button" class="action-btn preview-pdf-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('pdf', '${safeCod}') : (window.openPrintWindow ? window.openPrintWindow('${safeCod}') : null)" data-action="pdf" data-cod="${safeCod}" title="Ver Informe PDF Oficial" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn preview-pdf-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('pdf', '${safeCod}') : (window.openPrintWindow ? window.openPrintWindow('${safeCod}') : null)" data-action="pdf" data-cod="${safeCod}" title="Ver informe médico en PDF" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')" style="min-height:33px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
 
-                        <i class="fa-solid fa-eye" style="pointer-events: none;"></i>
+                        <i class="fa-solid fa-eye" style="pointer-events: none;"></i><span>Ver</span>
 
                     </button>
 
                     <!-- Botón 3: Descargar PDF Directo -->
 
-                    <button type="button" class="action-btn download-pdf-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('descargar_pdf', '${safeCod}') : (window.descargarPdfDirecto ? window.descargarPdfDirecto('${safeCod}') : null)" data-action="descargar_pdf" data-cod="${safeCod}" title="Descargar PDF Oficial Directo (1 Clic)" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn download-pdf-btn" onclick="event.stopPropagation(); window.handleAction ? window.handleAction('descargar_pdf', '${safeCod}') : (window.descargarPdfDirecto ? window.descargarPdfDirecto('${safeCod}') : null)" data-action="descargar_pdf" data-cod="${safeCod}" title="Descargar informe PDF" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')" style="min-height:33px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
 
-                        <i class="fa-solid fa-download" style="pointer-events: none;"></i>
+                        <i class="fa-solid fa-file-arrow-down" style="pointer-events: none;"></i><span>PDF</span>
 
                     </button>
 
                     <!-- Botón 3.2: Eliminar Registro con Confirmación -->
 
-                    <button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm('¿Está seguro de eliminar el registro ${safeCod}? Esta acción no se puede deshacer.')) { window.handleAction ? window.handleAction('eliminar', '${safeCod}') : null; }" data-action="eliminar" data-cod="${safeCod}" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;">
+                    <button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm('¿Está seguro de eliminar el registro ${safeCod}? Esta acción no se puede deshacer.')) { window.handleAction ? window.handleAction('eliminar', '${safeCod}') : null; }" data-action="eliminar" data-cod="${safeCod}" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:33px;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;">
 
-                        <i class="fa-solid fa-trash" style="pointer-events: none;"></i>
+                        <i class="fa-solid fa-trash-can" style="pointer-events: none;"></i>
 
                     </button>
 
@@ -2113,37 +2113,37 @@ export function renderTable(data = patientDatabase) {
 
             actionsHtml = `
 
-                <div class="action-hybrid-wrapper">
+                <div class="action-hybrid-wrapper" style="display:flex;justify-content:center;align-items:center;gap:6px;">
 
                     <!-- Botón 1: Llenar / Modificar Informe -->
 
-                    <button type="button" class="action-btn edit-btn" onclick="window.handleAction ? window.handleAction('editar', '${safeCod}') : (window.openReportEditor ? window.openReportEditor('${safeCod}') : null)" data-action="editar" data-cod="${safeCod}" title="Llenar / Modificar Informe" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn edit-btn" onclick="window.handleAction ? window.handleAction('editar', '${safeCod}') : (window.openReportEditor ? window.openReportEditor('${safeCod}') : null)" data-action="editar" data-cod="${safeCod}" title="Editar paciente o informe" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')" style="min-height:33px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
 
-                        <i class="fa-solid fa-pencil" style="pointer-events: none;"></i>
+                        <i class="fa-solid fa-pen-to-square" style="pointer-events: none;"></i><span>Editar</span>
 
                     </button>
 
                     <!-- Botón 2: Ver / Previsualizar PDF -->
 
-                    <button type="button" class="action-btn preview-pdf-btn" onclick="window.handleAction ? window.handleAction('pdf', '${safeCod}') : (window.openPrintWindow ? window.openPrintWindow('${safeCod}') : null)" data-action="pdf" data-cod="${safeCod}" title="Ver Informe PDF Oficial" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn preview-pdf-btn" onclick="window.handleAction ? window.handleAction('pdf', '${safeCod}') : (window.openPrintWindow ? window.openPrintWindow('${safeCod}') : null)" data-action="pdf" data-cod="${safeCod}" title="Ver informe médico en PDF" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')" style="min-height:33px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
 
-                        <i class="fa-solid fa-eye" style="pointer-events: none;"></i>
+                        <i class="fa-solid fa-eye" style="pointer-events: none;"></i><span>Ver</span>
 
                     </button>
 
                     <!-- Botón 3: Descargar PDF Directo -->
 
-                    <button type="button" class="action-btn download-pdf-btn" onclick="window.handleAction ? window.handleAction('descargar_pdf', '${safeCod}') : (window.descargarPdfDirecto ? window.descargarPdfDirecto('${safeCod}') : null)" data-action="descargar_pdf" data-cod="${safeCod}" title="Descargar PDF Oficial Directo (1 Clic)" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')">
+                    <button type="button" class="action-btn download-pdf-btn" onclick="window.handleAction ? window.handleAction('descargar_pdf', '${safeCod}') : (window.descargarPdfDirecto ? window.descargarPdfDirecto('${safeCod}') : null)" data-action="descargar_pdf" data-cod="${safeCod}" title="Descargar informe PDF" onmouseenter="window.prefetchPatientDetails && window.prefetchPatientDetails('${safeCod}')" style="min-height:33px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
 
-                        <i class="fa-solid fa-download" style="pointer-events: none;"></i>
+                        <i class="fa-solid fa-file-arrow-down" style="pointer-events: none;"></i><span>PDF</span>
 
                     </button>
 
                     <!-- Botón 3.2: Eliminar Registro con Confirmación -->
 
-                    <button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm('¿Está seguro de eliminar el registro ${safeCod}? Esta acción no se puede deshacer.')) { window.handleAction ? window.handleAction('eliminar', '${safeCod}') : null; }" data-cod="${safeCod}" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:28px;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:0.8rem;display:inline-flex;align-items:center;justify-content:center;">
+                    <button type="button" class="action-btn delete-row-btn" onclick="event.stopPropagation(); if (confirm('¿Está seguro de eliminar el registro ${safeCod}? Esta acción no se puede deshacer.')) { window.handleAction ? window.handleAction('eliminar', '${safeCod}') : null; }" data-cod="${safeCod}" title="Eliminar Registro" style="background:#dc2626;color:#fff;border:none;min-height:33px;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;">
 
-                        <i class="fa-solid fa-trash" style="pointer-events: none;"></i>
+                        <i class="fa-solid fa-trash-can" style="pointer-events: none;"></i>
 
                     </button>
 

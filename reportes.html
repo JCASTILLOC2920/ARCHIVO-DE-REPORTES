@@ -5,13 +5,14 @@
 
 
 <head>
-  <script src="vault_client.js?v=20261230_v1"></script>
+  <script src="vault_client.js?v=20261230_v2"></script>
 <script>
 (function(){
-  var V='20261218_2258';
+  var V='20261230_v2';
   try{
     if(localStorage.getItem('jc_data_ver')!==V){
       localStorage.setItem('jc_data_ver',V);
+      try{ localStorage.removeItem('jc_gh_sha_cache'); sessionStorage.removeItem('jc_gh_sha_cache'); }catch(_){}
       var tareas=[];
       if('caches' in window){
         tareas.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
@@ -20,7 +21,7 @@
         tareas.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));
       }
       if(tareas.length){
-        Promise.all(tareas).then(function(){/* JC_NO_AUTO_RELOAD */ void(0);}).catch(function(){});
+        Promise.all(tareas).catch(function(){});
       }
     }
   }catch(e){}
@@ -2203,13 +2204,13 @@ if (!currentUser) {
 
 
 
-    <script>(function(){ try { if (localStorage.getItem('app_data_version') !== '20261230_v1') { localStorage.setItem('app_data_version', '20261230_v1'); sessionStorage.removeItem('activeTablePage'); sessionStorage.removeItem('manualServiceSelected'); sessionStorage.removeItem('activePillFilter'); } } catch(e){ if (window.logError) window.logError('reportes.html:2270 - App Version Init', e); } })();</script>
+    <script>(function(){ try { if (localStorage.getItem('app_data_version') !== '20261230_v2') { localStorage.setItem('app_data_version', '20261230_v2'); sessionStorage.removeItem('activeTablePage'); sessionStorage.removeItem('manualServiceSelected'); sessionStorage.removeItem('activePillFilter'); } } catch(e){ if (window.logError) window.logError('reportes.html:2270 - App Version Init', e); } })();</script>
 
 
 
 
 
-    <script src="pwa_init.js?v=20261230_v1" defer></script>
+    <script src="pwa_init.js?v=20261230_v2" defer></script>
 
 
 
@@ -2251,13 +2252,13 @@ if (!currentUser) {
 
 
 
-    <link rel="preload" href="reportes.css?v=20261230_v1" as="style">
+    <link rel="preload" href="reportes.css?v=20261230_v2" as="style">
 
 
 
 
 
-    <link rel="stylesheet" href="reportes.css?v=20261230_v1">
+    <link rel="stylesheet" href="reportes.css?v=20261230_v2">
 
 
 
@@ -2275,7 +2276,7 @@ if (!currentUser) {
 
 
 
-    <script src="responsive_scaler.js?v=20261230_v1" defer></script>
+    <script src="responsive_scaler.js?v=20261230_v2" defer></script>
 
 
 
@@ -2335,7 +2336,7 @@ if (!currentUser) {
 
 
 
-    <link rel="stylesheet" href="css/all.min.css?v=20261230_v1">
+    <link rel="stylesheet" href="css/all.min.css?v=20261230_v2">
 
 
 
@@ -2353,13 +2354,13 @@ if (!currentUser) {
 
 
 
-    <link rel="stylesheet" href="style.css?v=20261230_v1">
+    <link rel="stylesheet" href="style.css?v=20261230_v2">
 
 
 
 
 
-    <link rel="stylesheet" href="photo_editor.css?v=20261230_v1" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="photo_editor.css?v=20261230_v2" media="print" onload="this.media='all'">
 
 
 
@@ -13806,7 +13807,7 @@ button:active, .btn:active, .cockpit-phase-btn:active, .nav-item-btn:active, .ac
 
 
 
-                    <a href="junco.html" target="_blank" class="header-utility-btn" title="Reporte Junco (.docx)" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:#0284c7;color:#fff;border-radius:6px;font-size:0.78rem;font-weight:600;margin-right:6px;">Reporte Junco</a><button type="button" id="btnExportarRespaldoJson" class="header-utility-btn" title="Exportar Copia Local (JSON)" onclick="(function(){try{var data={exportedAt:new Date().toISOString(),patients:(window.patientDatabase||JSON.parse(localStorage.getItem('patientDatabaseLocal')||'[]'))};var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo_local_'+Date.now()+'.json';a.click();URL.revokeObjectURL(a.href);}catch(e){alert('Error exportando JSON: '+e);}})()" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;background:#059669;color:#fff;border:none;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;margin-right:6px;">Exportar JSON</button><button type="button" id="btnImportarRespaldoJson" class="header-utility-btn" title="Importar Respaldo Local (JSON)" onclick="document.getElementById('inputImportarRespaldoJson').click()" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;background:#475569;color:#fff;border:none;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;margin-right:6px;">Importar JSON</button><input type="file" id="inputImportarRespaldoJson" accept=".json,application/json" style="display:none" onchange="(function(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){try{var parsed=JSON.parse(ev.target.result);var list=Array.isArray(parsed)?parsed:(parsed.patients||[]);if(!Array.isArray(list)||!list.length){alert('JSON sin registros');return;}var cur=window.patientDatabase||[];var map=new Map();cur.forEach(function(p){var k=String(p.codAtencion||p.cod_atencion||'').trim().toUpperCase();if(k)map.set(k,p);});list.forEach(function(p){var k=String(p.codAtencion||p.cod_atencion||'').trim().toUpperCase();if(k)map.set(k,Object.assign({},map.get(k)||{},p));});var merged=Array.from(map.values());if(window.patientDatabase){window.patientDatabase.length=0;window.patientDatabase.push.apply(window.patientDatabase,merged);}localStorage.setItem('patientDatabaseLocal',JSON.stringify(merged));if(typeof window.applyFilters==='function')window.applyFilters(false);alert('Importados '+list.length+' registros correctamente.');}catch(err){alert('Error importando JSON: '+err);}};r.readAsText(f);inp.value='';})(this)" /><button id="btnForceAppUpdate" class="header-utility-btn" title="Actualizar sistema y limpiar memoria en 1 clic" onclick="try { ['patientDatabaseLocal', 'patientDatabase', 'pacientesDB', 'patientDatabaseLocal_bak1', 'patientDatabaseLocal_bak2', 'patientDatabaseLocal_bak3', 'activePatientDb'].forEach(function(k){ localStorage.removeItem(k); }); sessionStorage.clear(); if('caches' in window){ caches.keys().then(function(keys){ return Promise.all(keys.map(function(c){ return caches.delete(c); })); }); } if(window.indexedDB){ try { indexedDB.deleteDatabase('ClinicaReportesDB'); } catch(e){} } if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(function(regs){ return Promise.all(regs.map(function(r){ return r.unregister(); })); }); } } catch(e){} /* JC_NO_AUTO_RELOAD */ void(0);" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; padding:6px 12px; border-radius:6px; font-size:0.82rem; cursor:pointer; background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(2, 132, 199, 0.4)); border: 1px solid rgba(56, 189, 248, 0.5); color: #38bdf8;">
+                    <a href="junco.html" target="_blank" class="header-utility-btn" title="Reporte Junco (.docx)" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:#0284c7;color:#fff;border-radius:6px;font-size:0.78rem;font-weight:600;margin-right:6px;">Reporte Junco</a><button type="button" id="btnExportarRespaldoJson" class="header-utility-btn" title="Exportar Copia Local (JSON)" onclick="(function(){try{var data={exportedAt:new Date().toISOString(),patients:(window.patientDatabase||JSON.parse(localStorage.getItem('patientDatabaseLocal')||'[]'))};var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo_local_'+Date.now()+'.json';a.click();URL.revokeObjectURL(a.href);}catch(e){alert('Error exportando JSON: '+e);}})()" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;background:#059669;color:#fff;border:none;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;margin-right:6px;">Exportar JSON</button><button type="button" id="btnImportarRespaldoJson" class="header-utility-btn" title="Importar Respaldo Local (JSON)" onclick="document.getElementById('inputImportarRespaldoJson').click()" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;background:#475569;color:#fff;border:none;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;margin-right:6px;">Importar JSON</button><input type="file" id="inputImportarRespaldoJson" accept=".json,application/json" style="display:none" onchange="(function(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){try{var parsed=JSON.parse(ev.target.result);var list=Array.isArray(parsed)?parsed:(parsed.patients||[]);if(!Array.isArray(list)||!list.length){alert('JSON sin registros');return;}var cur=window.patientDatabase||[];var map=new Map();cur.forEach(function(p){var k=String(p.codAtencion||p.cod_atencion||'').trim().toUpperCase();if(k)map.set(k,p);});list.forEach(function(p){var k=String(p.codAtencion||p.cod_atencion||'').trim().toUpperCase();if(k)map.set(k,Object.assign({},map.get(k)||{},p));});var merged=Array.from(map.values());if(window.patientDatabase){window.patientDatabase.length=0;window.patientDatabase.push.apply(window.patientDatabase,merged);}localStorage.setItem('patientDatabaseLocal',JSON.stringify(merged));if(typeof window.applyFilters==='function')window.applyFilters(false);alert('Importados '+list.length+' registros correctamente.');}catch(err){alert('Error importando JSON: '+err);}};r.readAsText(f);inp.value='';})(this)" /><button id="btnForceAppUpdate" class="header-utility-btn" title="Actualizar datos en tiempo real y limpiar cachés" onclick="try { ['patientDatabaseLocal', 'patientDatabase', 'pacientesDB', 'patientDatabaseLocal_bak1', 'patientDatabaseLocal_bak2', 'patientDatabaseLocal_bak3', 'activePatientDb', 'jc_gh_sha_cache'].forEach(function(k){ localStorage.removeItem(k); }); sessionStorage.removeItem('jc_gh_sha_cache'); if('caches' in window){ caches.keys().then(function(keys){ return Promise.all(keys.map(function(c){ return caches.delete(c); })); }); } if(window.indexedDB){ try { indexedDB.deleteDatabase('ClinicaReportesDB'); } catch(e){} } if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(function(regs){ return Promise.all(regs.map(function(r){ return r.unregister(); })); }); } if(window.JCVault && window.JCVault.refreshFromGitHub){ window.JCVault.refreshFromGitHub().then(function(){ if(window._jcRenderVaultRecords) window._jcRenderVaultRecords(); }).catch(function(){}); } } catch(e){}" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; padding:6px 12px; border-radius:6px; font-size:0.82rem; cursor:pointer; background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(2, 132, 199, 0.4)); border: 1px solid rgba(56, 189, 248, 0.5); color: #38bdf8;">
 
 
 
@@ -15502,7 +15503,7 @@ window.updateApiSyncBanner = function() { try { if (window.JCVault || sessionSto
 
 
 
-                                        <th class="th-actions action-header" style="width: 156px; min-width: 156px;">ACCIONES</th>
+                                        <th class="th-actions action-header" style="width: 246px; min-width: 236px; text-align: center;">ACCIONES</th>
 
 
 
@@ -16672,7 +16673,7 @@ window.updateApiSyncBanner = function() { try { if (window.JCVault || sessionSto
 
 
 
-                                        <th class="th-actions action-header" style="width: 7%; min-width: 68px;">ACCIONES</th>
+                                        <th class="th-actions action-header" style="width: 220px; min-width: 210px; text-align: center;">ACCIONES</th>
 
 
 
@@ -40019,7 +40020,18 @@ window.cortanaFiltrar = function(tipo) {
       var dni = (!_rawDni || _rawDni === '0' || _rawDni === '00000000' || _rawDni.toLowerCase() === 'null') ? '---' : _rawDni;
       var _clinVal = String(r.clinica || r.sede || r.empresa || '').trim();
       var _medCand = String(r.medSolicitante || r.med_solicitante || r.medico || r.medico_remitente || r.medicoRemitente || r.doctor || '').trim();
-      var med = (!_medCand || (_clinVal && _medCand.toUpperCase() === _clinVal.toUpperCase())) ? '---' : _medCand; /* JC_CLEAN_MED */ med = String(med || '').replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '').replace(/\(\s*[\/\-|,\s]*\)/g, '').trim() || '---';
+      var med = (!_medCand || (_clinVal && _medCand.toUpperCase() === _clinVal.toUpperCase())) ? '---' : _medCand;
+      /* JC_CLEAN_MED */
+      if (window.JCVault && typeof window.JCVault.cleanMed === 'function') {
+        med = window.JCVault.cleanMed(Object.assign({}, r, { medSolicitante: med, clinica: _clinVal }));
+      } else {
+        med = String(med || '').replace(/[-|,/]*\s*\b(CMP|RNE|COP)\s*[:#.-]?\s*\d{0,6}/gi, '').replace(/\(\s*[\/\-|,\s]*\)/g, '').replace(/\s*[-–—|,/]+\s*(?:CL[IÍ]NICA|HOSPITAL|CENTRO\s+M[EÉ]DICO|POLICL[IÍ]NICO|ESSALUD|SEDE|INSTITUTO)\b[\s\S]*$/i, '').trim();
+        if (_clinVal && med) {
+          var _escClin = _clinVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          med = med.replace(new RegExp('\\s*[-–—|,/]+\\s*' + _escClin + '\\s*$', 'i'), '').trim();
+        }
+        med = med.replace(/[-–—|,/]+$/, '').trim() || '---';
+      }
       var pac = r.paciente || r.nombre_paciente || r.nombrePaciente || r.nombre || '---';
       var esp = r.especimen || r.muestra || r.estudio || r.organo || r.tipo_muestra || '---';
       var rec = r.fecha_ingreso || r.fechaIngreso || r.recepcion || r.fecha_recepcion || r.fecha || '---';
@@ -40044,14 +40056,14 @@ window.cortanaFiltrar = function(tipo) {
         + '<td>' + esc(esp) + ((r._jc_cruce_detectado || r.estado_integridad === 'BLOQUEADO_INTEGRIDAD') ? ' <span style="display:inline-block;padding:2px 6px;border-radius:6px;background:#991b1b;color:#fecaca;font-size:10px;font-weight:700;">⛔ ' + esc(r._jc_motivo_cruce || 'BLOQUEADO') + '</span>' : '') + '</td>'
         + '<td><span style="display:inline-block;padding:2px 8px;border-radius:10px;background:#1e293b;font-size:12px;">' + esc(window.jcFormatDatePE(rec)) + '</span></td>'
         + '<td><span style="font-size:12px;">' + esc(window.jcFormatDatePE(ent)) + '</span></td>'
-        + '<td><div style="display:flex;gap:4px;">'
+        + '<td style="text-align:center;vertical-align:middle;"><div style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap;">'
         + (window._jcEsAdminActual && window._jcEsAdminActual()
-            ? ('<button type="button" class="action-btn edit-btn" data-cod="' + safeCod + '" title="Editar" onclick="event.stopPropagation(); if(typeof window.handleAction===\'function\'){window.handleAction(\'editar\',\'' + jsCod + '\');}" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">✎</button>')
+            ? ('<button type="button" class="action-btn edit-btn" data-cod="' + safeCod + '" title="Editar paciente o informe" onclick="event.stopPropagation(); if(typeof window.handleAction===\'function\'){window.handleAction(\'editar\',\'' + jsCod + '\');}" style="background:#2563eb;color:#fff;border:none;border-radius:8px;min-height:33px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(37,99,235,0.4);"><i class="fa-solid fa-pen-to-square" style="pointer-events:none;"></i><span>Editar</span></button>')
             : '')
-        + '<button type="button" class="action-btn preview-pdf-btn" data-cod="' + safeCod + '" title="Ver informe" onclick="event.stopPropagation(); window._jcOpenApiReport(\'' + jsCod + '\',\'pdf\')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">👁</button>'
-        + '<button type="button" class="action-btn download-pdf-btn" data-cod="' + safeCod + '" title="Descargar PDF" onclick="event.stopPropagation(); window._jcOpenApiReport(\'' + jsCod + '\',\'download\')" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">⬇</button>'
+        + '<button type="button" class="action-btn preview-pdf-btn" data-cod="' + safeCod + '" title="Ver informe médico en PDF" onclick="event.stopPropagation(); window._jcOpenApiReport(\'' + jsCod + '\',\'pdf\')" style="background:#059669;color:#fff;border:none;border-radius:8px;min-height:33px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(5,150,105,0.4);"><i class="fa-solid fa-eye" style="pointer-events:none;"></i><span>Ver</span></button>'
+        + '<button type="button" class="action-btn download-pdf-btn" data-cod="' + safeCod + '" title="Descargar informe PDF" onclick="event.stopPropagation(); window._jcOpenApiReport(\'' + jsCod + '\',\'download\')" style="background:#0284c7;color:#fff;border:none;border-radius:8px;min-height:33px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(2,132,199,0.4);"><i class="fa-solid fa-file-arrow-down" style="pointer-events:none;"></i><span>PDF</span></button>'
         + (window._jcEsAdminActual && window._jcEsAdminActual()
-            ? ('<button type="button" class="action-btn delete-btn" data-cod="' + safeCod + '" title="Eliminar" onclick="event.stopPropagation(); if(window._jcDeleteApiReport){window._jcDeleteApiReport(\'' + jsCod + '\');}" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 7px;cursor:pointer;">🗑</button>')
+            ? ('<button type="button" class="action-btn delete-btn" data-cod="' + safeCod + '" title="Eliminar registro" onclick="event.stopPropagation(); if(window._jcDeleteApiReport){window._jcDeleteApiReport(\'' + jsCod + '\');}" style="background:#dc2626;color:#fff;border:none;border-radius:8px;min-height:33px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(220,38,38,0.4);"><i class="fa-solid fa-trash-can" style="pointer-events:none;"></i></button>')
             : '')
         + '</div></td>'
         + '</tr>';
@@ -40187,7 +40199,14 @@ window.cortanaFiltrar = function(tipo) {
           if (window._jcRenderVaultRecords) window._jcRenderVaultRecords();
         }
       } catch (_e) {}
-    }, 30000);
+    }, 65000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && window.JCVault && window.JCVault.getSession && window.JCVault.getSession() && window.JCVault.ensureRecordsLoaded) {
+        window.JCVault.ensureRecordsLoaded(true).then(function () {
+          if (window._jcRenderVaultRecords) window._jcRenderVaultRecords();
+        }).catch(function () {});
+      }
+    });
   }
   window._jcRenderVaultRecords = function () {
     try {
@@ -40330,7 +40349,7 @@ window.cortanaFiltrar = function(tipo) {
         if (/Siguiente/i.test(txt) && !b.dataset.jcPag) { b.dataset.jcPag = '1'; b.onclick = function (e) { e.preventDefault(); window.changePage(1); }; }
         else if (/Anterior/i.test(txt) && !b.dataset.jcPag) { b.dataset.jcPag = '1'; b.onclick = function (e) { e.preventDefault(); window.changePage(-1); }; }
         else if (/Última/i.test(txt) && !b.dataset.jcPag) { b.dataset.jcPag = '1'; b.onclick = function (e) { e.preventDefault(); window.changePage(9999, true); }; }
-        else if (/Actualizar/i.test(txt) && !b.dataset.jcAct) { b.dataset.jcAct = '1'; b.onclick = async function (e) { e.preventDefault(); await window.JCVault.ensureRecordsLoaded(true); window._jcRenderVaultRecords(); }; }
+        else if (/Actualizar/i.test(txt) && !b.dataset.jcAct) { b.dataset.jcAct = '1'; b.onclick = async function (e) { e.preventDefault(); if (window.JCVault.refreshFromGitHub) { await window.JCVault.refreshFromGitHub(); } else { await window.JCVault.ensureRecordsLoaded('manual'); } window._jcRenderVaultRecords(); }; }
       });
     } else {
       window.location.replace('login.html');
