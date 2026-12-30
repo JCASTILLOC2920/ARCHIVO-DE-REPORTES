@@ -40399,12 +40399,14 @@ window.cortanaFiltrar = function(tipo) {
 <script id="krypton-plantilla-filter-v1">
 (function() {
     const TARGET_IDS = ['re_catMacro', 're_planMacro', 're_catMicro', 're_planMicro', 're_catDiag', 're_planDiag'];
-    function makeEditableCombo(id) {
+    function makeEditableDropdown(id) {
         const sel = document.getElementById(id);
         if (!sel || sel.dataset.jcComboAttached) return;
         sel.dataset.jcComboAttached = '1';
 
-        const dl = document.createElement('datalist');
+        const wrap = document.createElement('div');
+        wrap.className = 'jc-combo-wrap';
+        wrap.style.cssText = 'position:relative;display:inline-flex;align-items:center;vertical-align:middle;';
 
         const inp = document.createElement('input');
         inp.type = 'text';
@@ -40414,71 +40416,112 @@ window.cortanaFiltrar = function(tipo) {
         inp.placeholder = firstOpt || 'SELECCIONAR...';
         inp.className = sel.className || '';
         const cs = window.getComputedStyle(sel);
-        inp.style.cssText = 'min-width:' + (cs.width && cs.width !== '0px' ? cs.width : '170px') + ';height:' + (cs.height && cs.height !== '0px' ? cs.height : '30px') + ';padding:4px 10px;border-radius:6px;background:#081326;color:#f8fafc;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:600;box-sizing:border-box;';
+        const w = (cs.width && cs.width !== '0px') ? cs.width : '185px';
+        const h = (cs.height && cs.height !== '0px') ? cs.height : '30px';
+        inp.style.cssText = 'width:' + w + ';min-width:155px;height:' + h + ';padding:4px 26px 4px 10px;border-radius:6px;background:#081326;color:#f8fafc;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:600;box-sizing:border-box;cursor:text;';
 
-        function syncDatalist() {
-            dl.innerHTML = '';
-            Array.from(sel.options).forEach((opt) => {
-                if (!opt.value) return;
-                const o = document.createElement('option');
-                o.value = opt.textContent.trim();
-                o.dataset.val = opt.value;
-                dl.appendChild(o);
-            });
-        }
+        const arrow = document.createElement('button');
+        arrow.type = 'button';
+        arrow.tabIndex = -1;
+        arrow.setAttribute('aria-label', 'Desplegar opciones');
+        arrow.innerHTML = '&#9662;';
+        arrow.style.cssText = 'position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:#7dd3fc;font-size:13px;cursor:pointer;padding:2px 5px;line-height:1;';
+
+        const menu = document.createElement('div');
+        menu.id = id + '_menu';
+        menu.style.cssText = 'display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:100%;max-width:340px;max-height:240px;overflow-y:auto;background:#0b172c;border:1px solid rgba(56,189,248,0.55);border-radius:8px;box-shadow:0 12px 28px rgba(2,6,23,0.75);z-index:999999;padding:4px;';
+
         function syncInputFromSelect() {
             const opt = sel.options[sel.selectedIndex];
             inp.value = (opt && opt.value) ? opt.textContent.trim() : '';
         }
 
-        syncDatalist();
-        syncInputFromSelect();
-        sel.style.display = 'none';
-        sel.parentNode.insertBefore(inp, sel);
-        sel.parentNode.insertBefore(dl, sel);
+        function renderMenu(filterTxt) {
+            const q = String(filterTxt || '').trim().toLowerCase();
+            menu.innerHTML = '';
+            const opts = Array.from(sel.options).filter(o => o.value);
+            const matches = q ? opts.filter(o => o.textContent.trim().toLowerCase().includes(q)) : opts;
+            if (!matches.length) {
+                const empty = document.createElement('div');
+                empty.textContent = 'Sin coincidencias';
+                empty.style.cssText = 'padding:7px 10px;color:#94a3b8;font-size:12px;';
+                menu.appendChild(empty);
+                return;
+            }
+            matches.slice(0, 120).forEach((opt) => {
+                const item = document.createElement('div');
+                item.textContent = opt.textContent.trim();
+                const isSel = sel.value === opt.value;
+                item.style.cssText = 'padding:6px 10px;border-radius:5px;cursor:pointer;font-size:12px;color:' + (isSel ? '#ffffff' : '#e2e8f0') + ';background:' + (isSel ? '#0284c7' : 'transparent') + ';white-space:normal;line-height:1.3;';
+                item.addEventListener('mouseenter', () => { if (sel.value !== opt.value) item.style.background = 'rgba(56,189,248,0.18)'; });
+                item.addEventListener('mouseleave', () => { item.style.background = (sel.value === opt.value) ? '#0284c7' : 'transparent'; });
+                item.addEventListener('mousedown', (ev) => {
+                    ev.preventDefault();
+                    sel.value = opt.value;
+                    inp.value = opt.textContent.trim();
+                    menu.style.display = 'none';
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                menu.appendChild(item);
+            });
+        }
 
+        function openMenu(filterTxt) {
+            renderMenu(filterTxt);
+            menu.style.display = 'block';
+        }
+
+        sel.style.display = 'none';
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(inp);
+        wrap.appendChild(arrow);
+        wrap.appendChild(menu);
+
+        syncInputFromSelect();
         const optObs = new MutationObserver(() => {
-            syncDatalist();
             syncInputFromSelect();
+            if (menu.style.display === 'block') renderMenu(inp.value);
         });
         optObs.observe(sel, { childList: true, subtree: true });
-
         sel.addEventListener('change', syncInputFromSelect);
 
-        inp.addEventListener('focus', () => { inp.select(); });
-        function commitExactOrEnter() {
-            const q = inp.value.trim().toLowerCase();
-            if (!q) return false;
-            const opts = Array.from(sel.options).filter(o => o.value);
-            const exact = opts.find(o => o.textContent.trim().toLowerCase() === q);
-            if (exact) {
-                sel.value = exact.value;
-                sel.dispatchEvent(new Event('change', { bubbles: true }));
-                return true;
+        inp.addEventListener('focus', () => { inp.select(); openMenu(''); });
+        inp.addEventListener('click', () => { openMenu(''); });
+        arrow.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            if (menu.style.display === 'block') {
+                menu.style.display = 'none';
+            } else {
+                inp.focus();
+                openMenu('');
             }
-            return false;
-        }
+        });
         inp.addEventListener('input', () => {
-            // Solo aplicar si el usuario selecciono una opcion exacta del datalist (no al teclear parcial)
-            commitExactOrEnter();
+            openMenu(inp.value);
         });
         inp.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Enter') {
+            if (ev.key === 'Escape') {
+                menu.style.display = 'none';
+            } else if (ev.key === 'Enter') {
                 const q = inp.value.trim().toLowerCase();
                 if (!q) return;
-                if (!commitExactOrEnter()) {
-                    const opts = Array.from(sel.options).filter(o => o.value);
-                    const match = opts.find(o => o.textContent.trim().toLowerCase().startsWith(q)) || opts.find(o => o.textContent.trim().toLowerCase().includes(q));
-                    if (match) {
-                        inp.value = match.textContent.trim();
-                        sel.value = match.value;
-                        sel.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
+                const opts = Array.from(sel.options).filter(o => o.value);
+                const match = opts.find(o => o.textContent.trim().toLowerCase() === q)
+                    || opts.find(o => o.textContent.trim().toLowerCase().startsWith(q))
+                    || opts.find(o => o.textContent.trim().toLowerCase().includes(q));
+                if (match) {
+                    sel.value = match.value;
+                    inp.value = match.textContent.trim();
+                    menu.style.display = 'none';
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             }
         });
+        document.addEventListener('mousedown', (ev) => {
+            if (!wrap.contains(ev.target)) menu.style.display = 'none';
+        });
     }
-    function initAll() { TARGET_IDS.forEach(makeEditableCombo); }
+    function initAll() { TARGET_IDS.forEach(makeEditableDropdown); }
     const obs = new MutationObserver(initAll);
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
     document.addEventListener('DOMContentLoaded', initAll);
