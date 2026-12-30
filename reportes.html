@@ -13424,6 +13424,43 @@ html body table#reportTable.report-table th:nth-child(9), html body table#report
   html body table#reportTable.report-table#reportTable tbody tr td::before, html body #tableBody#tableBody tr td::before { content:none!important; display:none!important; }
 }
 </style>
+<style id="krypton-ui-boost-v1">
+/* 1. Cuadro DATOS DEL PACIENTE +10% ancho */
+.report-editor-sidebar, .editor-sidebar-left, aside.patient-data-sidebar {
+    width: 315px !important;
+    min-width: 315px !important;
+    flex: 0 0 315px !important;
+}
+/* 2. Cajas de Macroscopía, Microscópica y Diagnóstico +10% / ancho completo */
+.report-editor-main, .editor-main-content {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+#re_macroBox, #re_microBox, #re_diagBox {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+/* 3. Texto de descripción macroscópica, microscópica y diagnóstico +2pt */
+#re_macroBox [contenteditable="true"], #re_microBox [contenteditable="true"], #re_diagBox [contenteditable="true"],
+#re_macroBox textarea, #re_microBox textarea, #re_diagBox textarea,
+#re_macro, #re_micro, #re_diag {
+    font-size: 15.5pt !important;
+    line-height: 1.55 !important;
+}
+/* 4. Botones con sombra sobreelevada y animación al pulsar */
+button, .btn, .cockpit-phase-btn, .nav-item-btn, .action-btn {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.12) inset !important;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease !important;
+}
+button:hover, .btn:hover, .cockpit-phase-btn:hover, .nav-item-btn:hover, .action-btn:hover {
+    transform: translateY(-1.5px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.18) inset !important;
+}
+button:active, .btn:active, .cockpit-phase-btn:active, .nav-item-btn:active, .action-btn:active {
+    transform: translateY(1px) scale(0.97) !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+}
+</style>
 </head>
 <body>
 <div class="app-container" id="appContainer">
