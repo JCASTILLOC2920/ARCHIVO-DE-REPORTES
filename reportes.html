@@ -40387,35 +40387,75 @@ window.cortanaFiltrar = function(tipo) {
 </script>
 <script id="krypton-plantilla-filter-v1">
 (function() {
-    const PLAN_IDS = ['re_planMacro', 're_planMicro', 're_planDiag'];
-    function attachFilter(id) {
+    const TARGET_IDS = ['re_catMacro', 're_planMacro', 're_catMicro', 're_planMicro', 're_catDiag', 're_planDiag'];
+    function makeEditableCombo(id) {
         const sel = document.getElementById(id);
-        if (!sel || sel.dataset.pfAttached) return;
-        sel.dataset.pfAttached = '1';
+        if (!sel || sel.dataset.jcComboAttached) return;
+        sel.dataset.jcComboAttached = '1';
+
+        const dlId = 'jc_dl_' + id;
+        const dl = document.createElement('datalist');
+        dl.id = dlId;
+
         const inp = document.createElement('input');
-        inp.type = 'search';
-        inp.placeholder = 'Buscar plantilla...';
+        inp.type = 'text';
+        inp.id = id + '_combo';
+        inp.setAttribute('list', dlId);
         inp.autocomplete = 'off';
-        inp.style.cssText = 'width:135px;padding:4px 8px;margin-right:6px;border-radius:6px;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;font-size:12px;';
+        const firstOpt = sel.options && sel.options[0] ? sel.options[0].textContent.trim() : 'SELECCIONAR...';
+        inp.placeholder = firstOpt || 'SELECCIONAR...';
+        inp.className = sel.className || '';
+        const cs = window.getComputedStyle(sel);
+        inp.style.cssText = 'min-width:' + (cs.width && cs.width !== '0px' ? cs.width : '170px') + ';height:' + (cs.height && cs.height !== '0px' ? cs.height : '30px') + ';padding:4px 10px;border-radius:6px;background:#081326;color:#f8fafc;border:1px solid rgba(56,189,248,0.45);font-size:12px;font-weight:600;box-sizing:border-box;';
+
+        function syncDatalist() {
+            dl.innerHTML = '';
+            Array.from(sel.options).forEach((opt) => {
+                if (!opt.value) return;
+                const o = document.createElement('option');
+                o.value = opt.textContent.trim();
+                o.dataset.val = opt.value;
+                dl.appendChild(o);
+            });
+        }
+        function syncInputFromSelect() {
+            const opt = sel.options[sel.selectedIndex];
+            inp.value = (opt && opt.value) ? opt.textContent.trim() : '';
+        }
+
+        syncDatalist();
+        syncInputFromSelect();
+        sel.style.display = 'none';
         sel.parentNode.insertBefore(inp, sel);
+        sel.parentNode.insertBefore(dl, sel);
+
+        const optObs = new MutationObserver(() => {
+            syncDatalist();
+            syncInputFromSelect();
+        });
+        optObs.observe(sel, { childList: true, subtree: true });
+
+        sel.addEventListener('change', syncInputFromSelect);
+
+        inp.addEventListener('focus', () => { inp.select(); });
         inp.addEventListener('input', () => {
             const q = inp.value.trim().toLowerCase();
-            let firstMatch = null;
-            for (const opt of sel.options) {
-                if (!opt.value) { opt.hidden = false; continue; }
-                const match = !q || opt.textContent.toLowerCase().includes(q);
-                opt.hidden = !match;
-                if (match && !firstMatch) firstMatch = opt;
-            }
-            if (q && firstMatch) {
-                sel.value = firstMatch.value;
+            if (!q) return;
+            const opts = Array.from(sel.options).filter(o => o.value);
+            const exact = opts.find(o => o.textContent.trim().toLowerCase() === q);
+            const starts = exact || opts.find(o => o.textContent.trim().toLowerCase().startsWith(q));
+            const match = starts || opts.find(o => o.textContent.trim().toLowerCase().includes(q));
+            if (match && sel.value !== match.value) {
+                sel.value = match.value;
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
+                if (exact) inp.value = exact.textContent.trim();
             }
         });
     }
-    const obs = new MutationObserver(() => PLAN_IDS.forEach(attachFilter));
+    function initAll() { TARGET_IDS.forEach(makeEditableCombo); }
+    const obs = new MutationObserver(initAll);
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-    document.addEventListener('DOMContentLoaded', () => PLAN_IDS.forEach(attachFilter));
+    document.addEventListener('DOMContentLoaded', initAll);
 })();
 </script>
 <style id="jc-suizo-medico-v1">
