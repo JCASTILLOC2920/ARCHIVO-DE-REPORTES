@@ -9372,6 +9372,22 @@ RESUMEN SINÓPTICO ONCOLÓGICO CAP (COLLEGE OF AMERICAN PATHOLOGISTS):
         "macro": "Se reciben múltiples fragmentos de biopsia endoscópica de duodeno, los cuales en conjunto miden aproximadamente 0.4 x 0.3 cm. El material se procesa en su totalidad. Los fragmentos son de coloración pardo-blanquecina, de consistencia blanda. No se identifican lesiones macroscópicas evidentes. El estudio microscópico se realiza en cortes teñidos con hematoxilina y eosina (H&E).",
         "micro": "Los cortes muestran mucosa de intestino delgado con arquitectura villositaria conservada en la mayoría de los fragmentos. Se identifica un infiltrado inflamatorio mixto en la lámina propia, compuesto predominantemente por linfocitos y células plasmáticas, con presencia de neutrófilos que afectan tanto el epitelio de superficie como las criptas, configurando un patrón de inflamación activa. Se observan áreas de metaplasia foveolar gástrica, caracterizada por la sustitución del epitelio absortivo duodenal por células cilíndricas productoras de mucina, hallazgo clave para el diagnóstico de lesión péptica. Adicionalmente, se aprecia hiperplasia de las glándulas de Brunner, las cuales se extienden hacia la lámina propia. No se identifican microorganismos compatibles con Helicobacter pylori en los cortes evaluados. No se observa atipia citológica significativa, displasia ni evidencia de proceso neoplásico. Los hallazgos descritos se limitan a la mucosa y la submucosa superficial, sin que se observe extensión del proceso inflamatorio más allá de la capa submucosa (lámina muscular propia y estructuras adyacentes no identificadas en la muestra).",
         "diag": "Duodenitis péptica activa con metaplasia foveolar gástrica e hiperplasia de glándulas de Brunner."
+    },
+    {
+        "id": 6319,
+        "categoryId": 2,
+        "titulo": "PSORIASIS 1",
+        "macro": "Fragmento punch de piel de 0,4 × 0,3 × 0,3 cm, de superficie parduzca con discreta descamación blanquecina y consistencia firme. Se incluye todo. Un casete.",
+        "micro": "Cortes histológicos teñidos con hematoxilina y eosina muestran epidermis con hiperqueratosis paraqueratósica confluente, hipogranulosis a agranulosis focal, acantosis regular con elongación uniforme de las crestas interpapilares (patrón psoriasiforme) y adelgazamiento suprapapilar; se identifican microabscesos neutrofílicos intracorneales (de Munro) y pústulas espongiformes focales, acompañados de papilas dérmicas edematosas con capilares tortuosos y dilatados e infiltrado inflamatorio linfocitario perivascular superficial moderado; no se observan atipia citológica ni evidencia de malignidad.",
+        "diag": "Piel (biopsia por punch): Hallazgos histológicos compatibles con psoriasis (sin evidencia de malignidad)."
+    },
+    {
+        "id": 6320,
+        "categoryId": 16,
+        "titulo": "PSORIASIS 1",
+        "macro": "Fragmento punch de piel de 0,4 × 0,3 × 0,3 cm, de superficie parduzca con discreta descamación blanquecina y consistencia firme. Se incluye todo. Un casete.",
+        "micro": "Cortes histológicos teñidos con hematoxilina y eosina muestran epidermis con hiperqueratosis paraqueratósica confluente, hipogranulosis a agranulosis focal, acantosis regular con elongación uniforme de las crestas interpapilares (patrón psoriasiforme) y adelgazamiento suprapapilar; se identifican microabscesos neutrofílicos intracorneales (de Munro) y pústulas espongiformes focales, acompañados de papilas dérmicas edematosas con capilares tortuosos y dilatados e infiltrado inflamatorio linfocitario perivascular superficial moderado; no se observan atipia citológica ni evidencia de malignidad.",
+        "diag": "Piel (biopsia por punch): Hallazgos histológicos compatibles con psoriasis (sin evidencia de malignidad)."
     }
 ];
 
