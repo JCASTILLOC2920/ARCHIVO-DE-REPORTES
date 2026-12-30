@@ -40033,7 +40033,18 @@ window.cortanaFiltrar = function(tipo) {
         med = med.replace(/[-–—|,/]+$/, '').trim() || '---';
       }
       var pac = r.paciente || r.nombre_paciente || r.nombrePaciente || r.nombre || '---';
-      var esp = r.especimen || r.muestra || r.estudio || r.organo || r.tipo_muestra || '---';
+      var _rawEsp = String(r.especimen || r.muestra || r.estudio || r.organo || r.tipo_muestra || '').trim();
+      if (/DESCRIPCI[ÓO]N\s+(?:MACRO|MICRO)|DIAGN[ÓO]STICO\s*:|EN\s+\d+\s+CASETE/i.test(_rawEsp) || _rawEsp.length > 110) {
+        var _altEsp = [r.organo, r.tipo_muestra, r.estudio].map(function(x){ return String(x || '').trim(); }).find(function(x){ return x && x.length <= 90 && !/DESCRIPCI[ÓO]N|DIAGN[ÓO]STICO/i.test(x); });
+        if (_altEsp) {
+          _rawEsp = _altEsp;
+        } else {
+          _rawEsp = _rawEsp.split(/(?:DESCRIPCI[ÓO]N\s+(?:MACRO|MICRO)|DIAGN[ÓO]STICO\s*:|EN\s+\d+\s+CASETE)/i)[0].replace(/[.,;:\s-]+$/, '').trim();
+          if (!_rawEsp) _rawEsp = 'MUESTRA QUIRÚRGICA (VER INFORME)';
+          else if (_rawEsp.length > 90) _rawEsp = _rawEsp.slice(0, 87).trim() + '…';
+        }
+      }
+      var esp = _rawEsp || '---';
       var rec = r.fecRecepcion || r.fecha_recepcion || r.fecRegistro || r.fecha_registro || r.fecha_ingreso || r.fechaIngreso || r.recepcion || r.fecha || '---';
       var ent = r.fecEntrega || r.fecha_informe || r.fechaEntrega || r.fecha_entrega || '---';
       if (typeof ent === 'number' || /^\d{12,14}$/.test(String(ent))) {
