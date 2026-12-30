@@ -9405,6 +9405,15 @@ RESUMEN SINÓPTICO ONCOLÓGICO CAP (COLLEGE OF AMERICAN PATHOLOGISTS):
         "micro": "Los cortes histológicos muestran una neoplasia epitelial anexial dérmica profunda/subcutánea bien delimitada y rodeada por una cápsula fibrosa condensada, compuesta por islotes y nidos lobulados de células basaloides matricales periféricas con núcleos hipercromáticos y actividad mitótica frecuente —sin atipia citológica franca ni necrosis tumoral geográfica—, que transicionan abruptamente hacia mantos extensos de células fantasma o sombreadas (ghost/shadow cells) anucleadas con bordes celulares nítidos y eosinofilia citoplasmática; se asocian calcificación distrófica focal, osificación metaplásica incipiente y reacción inflamatoria granulomatosa a cuerpo extraño con células gigantes multinucleadas y macrófagos espumosos en el estroma adyacente, sin evidencia de invasión linfovascular ni transformación maligna (pilomatrix carcinoma).",
         "diag": "Pilomatrixoma (epitelioma calcificado de Malherbe), escisión completa sin evidencia de malignidad."
     }
+,
+    {
+        "id": 6323,
+        "categoryId": 2,
+        "titulo": "PILO HEMATIXOMA",
+        "macro": "Espécimen cutáneo-subcutáneo bien circunscrito, de consistencia firme a pétrea, que mide 1.8 x 1.5 x 1.2 cm, cubierto por una elipse de epidermis sin alteraciones macroscópicas evidentes; al corte se identifica un nódulo dérmico profundo/subcutáneo multilobulado, de coloración blanco-amarillenta con áreas grisáceas granulares y focos calcificados que ofrecen resistencia al bisturí.",
+        "micro": "Los cortes histológicos muestran una neoplasia epitelial anexial dérmica profunda/subcutánea bien delimitada y rodeada por una cápsula fibrosa condensada, compuesta por islotes y nidos lobulados de células basaloides matricales periféricas con núcleos hipercromáticos y actividad mitótica frecuente —sin atipia citológica franca ni necrosis tumoral geográfica—, que transicionan abruptamente hacia mantos extensos de células fantasma o sombreadas (ghost/shadow cells) anucleadas con bordes celulares nítidos y eosinofilia citoplasmática; se asocian calcificación distrófica focal, osificación metaplásica incipiente y reacción inflamatoria granulomatosa a cuerpo extraño con células gigantes multinucleadas y macrófagos espumosos en el estroma adyacente, sin evidencia de invasión linfovascular ni transformación maligna (pilomatrix carcinoma).",
+        "diag": "Pilomatrixoma (epitelioma calcificado de Malherbe), escisión completa sin evidencia de malignidad."
+    }
 ];
 
 
