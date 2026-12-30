@@ -14990,7 +14990,7 @@ function bindAiRetouchButtonsGlobally() {
 
 
 
-            fecRegistro: getVal('re_fecIngreso'),
+            fecRegistro: getVal('re_fecIngreso'), fecRecepcion: getVal('re_fecIngreso'), fecha_recepcion: getVal('re_fecIngreso'), fecha_ingreso: getVal('re_fecIngreso'),
 
 
 
@@ -15148,7 +15148,7 @@ function bindAiRetouchButtonsGlobally() {
 
 
 
-            targetPatient.fecRegistro = document.getElementById('re_fecIngreso').value;
+            const _jcFecIngVal = document.getElementById('re_fecIngreso').value;\n            targetPatient.fecRegistro = _jcFecIngVal;\n            targetPatient.fecRecepcion = _jcFecIngVal;\n            targetPatient.fecha_recepcion = _jcFecIngVal;\n            targetPatient.fecha_ingreso = _jcFecIngVal;\n            targetPatient.fechaIngreso = _jcFecIngVal;
 
 
 
