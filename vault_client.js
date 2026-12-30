@@ -331,7 +331,24 @@
     if (sess.rol === 'admin') {
       const kek = await importRawAesKey(sess.raw_kek_b64);
       const plain = await decryptJson(kek, vobj.data);
-      _memRecords = sortRecordsDesc(plain.records || []);
+      let chosenRecords = plain.records || [];
+      const masterCid = 'clinica_1';
+      if (sess.clinic_deks && sess.clinic_deks[masterCid]) {
+        try {
+          const mObj = await fetchVaultFile(`clinica_${masterCid}.enc.json`, sess.github_token, refreshMode);
+          const mKey = await importRawAesKey(sess.clinic_deks[masterCid]);
+          const mPlain = await decryptJson(mKey, mObj.data);
+          const mRecs = mPlain.records || [];
+          const maxTs = (arr) => arr.reduce((mx, x) => {
+            const t = String(x && (x.updated_at || '') || '');
+            return t > mx ? t : mx;
+          }, '');
+          if (mRecs.length > chosenRecords.length || (mRecs.length === chosenRecords.length && maxTs(mRecs) > maxTs(chosenRecords))) {
+            chosenRecords = mRecs;
+          }
+        } catch (_) {}
+      }
+      _memRecords = sortRecordsDesc(chosenRecords);
       _memRecords.forEach(auditarRegistroIntegridad);
     } else {
       const dek = await importRawAesKey(sess.dek_b64);
@@ -403,7 +420,10 @@
     const kek = await importRawAesKey(sess.raw_kek_b64);
     const encAdmin = await encryptJson(kek, { records: recs, clinic_deks: deks, github_token: sess.github_token });
     await putGitHubFile(sess.vault_file, { v: 1, data: encAdmin }, sess.github_token, message);
-    const targetCids = resolveTargetVaultCids(deks, affectedTarget);
+    const targetCids = Array.from(new Set([
+      ...(deks['clinica_1'] ? ['clinica_1'] : []),
+      ...resolveTargetVaultCids(deks, affectedTarget),
+    ]));
     const fails = [];
     for (const cid of targetCids) {
       try {
