@@ -22,6 +22,15 @@
         return;
       }
       if (cur !== d.v) {
+        var edOpen = Array.from(document.querySelectorAll('#reportEditorModalOverlay, #registrationModalOverlay, #boletasModalOverlay, #reportEditorModal, #patientModal')).some(function(el){
+          return el && (el.classList.contains('active') || (el.style && el.style.display && el.style.display !== 'none'));
+        });
+        var ae = document.activeElement;
+        var typing = !!(ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable));
+        if (edOpen || typing || (window._jcVaultSaving && window._jcVaultSaving > 0)) {
+          window._jcPendingLiveVersion = d.v;
+          return;
+        }
         sessionStorage.setItem('jc_live_version', d.v);
         var u = new URL(location.href);
         u.searchParams.set('_v', d.v);

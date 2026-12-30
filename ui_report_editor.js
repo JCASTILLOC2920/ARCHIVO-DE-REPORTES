@@ -15585,8 +15585,10 @@ function bindAiRetouchButtonsGlobally() {
             sortPatientArray(patientDatabase);
 
             if (typeof window.savePatient === 'function') {
+                window._jcVaultSaving = (window._jcVaultSaving || 0) + 1;
                 Promise.resolve(window.savePatient(targetPatient))
                     .then(() => {
+                        discardLocalActiveDraft(targetPatient.codAtencion);
                         if (window.JCVault && shouldNotify) {
                             notifyUser(`🔐 Informe ${targetPatient.codAtencion || ''} guardado y cifrado en bóveda.`, "success");
                         }
@@ -15594,47 +15596,21 @@ function bindAiRetouchButtonsGlobally() {
                     .catch((errVault) => {
                         console.error('[SaveEditor] Error persistiendo informe:', errVault);
                         notifyUser(`Error al guardar informe ${targetPatient.codAtencion || ''}: ${errVault && errVault.message ? errVault.message : errVault}`, "error");
+                    })
+                    .finally(() => {
+                        window._jcVaultSaving = Math.max(0, (window._jcVaultSaving || 1) - 1);
                     });
             } else {
                 if (typeof window.triggerAutomaticBackup === 'function') window.triggerAutomaticBackup();
                 if (typeof window.refreshPatientTable === 'function') window.refreshPatientTable(); else applyFilters(false);
+                discardLocalActiveDraft(targetPatient.codAtencion);
             }
-
-
-
-
-
-
 
             try {
-
-
-
                 localStorage.setItem('printPatientData', JSON.stringify(targetPatient));
-
-
-
             } catch (e) {
-
-
-
                 console.warn("[Storage] Error al persistir printPatientData en localStorage", e);
-
-
-
             }
-
-
-
-
-
-
-
-            // Cero Pérdida de Datos: Limpiar el borrador temporal ya que los datos están seguros en BD
-
-
-
-            discardLocalActiveDraft(targetPatient.codAtencion);
 
 
 
