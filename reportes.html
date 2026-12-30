@@ -40346,59 +40346,6 @@ window.cortanaFiltrar = function(tipo) {
   });
 })();
 </script>
-<script id="krypton-select-autocomplete-v1">
-(function() {
-    const TARGET_IDS = ['re_catMacro', 're_planMacro', 're_catMicro', 're_planMicro', 're_catDiag', 're_planDiag'];
-    function syncDatalist(sel, dl) {
-        dl.innerHTML = '';
-        for (const opt of sel.options) {
-            if (!opt.value && !opt.textContent.trim()) continue;
-            const o = document.createElement('option');
-            o.value = opt.textContent.trim();
-            o.dataset.val = opt.value;
-            dl.appendChild(o);
-        }
-    }
-    function enhanceSelect(id) {
-        const sel = document.getElementById(id);
-        if (!sel || sel.dataset.acEnhanced) return;
-        sel.dataset.acEnhanced = '1';
-        const dlId = id + '_datalist';
-        let dl = document.getElementById(dlId);
-        if (!dl) {
-            dl = document.createElement('datalist');
-            dl.id = dlId;
-            sel.parentNode.insertBefore(dl, sel.nextSibling);
-        }
-        const inp = document.createElement('input');
-        inp.type = 'text';
-        inp.setAttribute('list', dlId);
-        inp.placeholder = sel.options[0] ? sel.options[0].textContent.trim() : 'Escribir para buscar...';
-        inp.className = sel.className;
-        inp.style.cssText = 'min-width:170px;max-width:260px;padding:4px 8px;border-radius:6px;background:#0f172a;color:#f8fafc;border:1px solid #334155;font-size:12px;';
-        sel.style.display = 'none';
-        sel.parentNode.insertBefore(inp, sel);
-        syncDatalist(sel, dl);
-        const obs = new MutationObserver(() => syncDatalist(sel, dl));
-        obs.observe(sel, { childList: true });
-        inp.addEventListener('input', () => {
-            const q = inp.value.trim().toLowerCase();
-            for (const opt of sel.options) {
-                if (opt.textContent.trim().toLowerCase() === q) {
-                    sel.value = opt.value;
-                    sel.dispatchEvent(new Event('change', { bubbles: true }));
-                    break;
-                }
-            }
-        });
-        inp.addEventListener('focus', () => inp.select());
-    }
-    function initAll() { TARGET_IDS.forEach(enhanceSelect); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
-    else initAll();
-    setTimeout(initAll, 1200);
-})();
-</script>
 </body>
 
 
