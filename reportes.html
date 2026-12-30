@@ -40448,7 +40448,7 @@ window.cortanaFiltrar = function(tipo) {
                 menu.appendChild(empty);
                 return;
             }
-            matches.slice(0, 120).forEach((opt) => {
+            matches.forEach((opt) => {
                 const item = document.createElement('div');
                 item.textContent = opt.textContent.trim();
                 const isSel = sel.value === opt.value;
@@ -40457,8 +40457,13 @@ window.cortanaFiltrar = function(tipo) {
                 item.addEventListener('mouseleave', () => { item.style.background = (sel.value === opt.value) ? '#0284c7' : 'transparent'; });
                 item.addEventListener('mousedown', (ev) => {
                     ev.preventDefault();
+                    const lbl = opt.textContent.trim();
+                    if (id.indexOf('plan') !== -1 && !window.confirm('¿Seguro que desea ingresar la plantilla "' + lbl + '"?')) {
+                        menu.style.display = 'none';
+                        return;
+                    }
                     sel.value = opt.value;
-                    inp.value = opt.textContent.trim();
+                    inp.value = lbl;
                     menu.style.display = 'none';
                     sel.dispatchEvent(new Event('change', { bubbles: true }));
                 });
@@ -40514,8 +40519,13 @@ window.cortanaFiltrar = function(tipo) {
                     || opts.find(o => o.textContent.trim().toLowerCase().startsWith(q))
                     || opts.find(o => o.textContent.trim().toLowerCase().includes(q));
                 if (match) {
+                    const lbl = match.textContent.trim();
+                    if (id.indexOf('plan') !== -1 && !window.confirm('¿Seguro que desea ingresar la plantilla "' + lbl + '"?')) {
+                        menu.style.display = 'none';
+                        return;
+                    }
                     sel.value = match.value;
-                    inp.value = match.textContent.trim();
+                    inp.value = lbl;
                     menu.style.display = 'none';
                     sel.dispatchEvent(new Event('change', { bubbles: true }));
                 }
