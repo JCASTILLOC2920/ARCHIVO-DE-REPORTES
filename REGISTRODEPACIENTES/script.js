@@ -1040,8 +1040,9 @@ function initScriptApp() {
                 };
                 const nextCodeVal = generateNextCode(value);
 
-                // Smart Form Reset y Cierre Inmediato
-                if (typeof closeModal === 'function') closeModal();
+                // Smart Form Reset: en vista independiente (index.html) NO redirigir a reportes.html para permitir registro continuo
+                const isStandaloneSave = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
+                if (!isStandaloneSave && typeof closeModal === 'function') closeModal();
                 patientForm.reset();
                 if (fileUploadStatus) fileUploadStatus.innerText = 'Sin archivos seleccionados';
                 const costoMuestraEl = getFormElement('costo');

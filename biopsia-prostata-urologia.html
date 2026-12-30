@@ -252,32 +252,10 @@
             return "Respuesta procesada por cerebro_osiris_carbon (Carbon 4.0): " + prompt.substring(0, 50) + "...";
         }
 
-        // === VERIFICACIÓN 2X DE LLAVES Y MODELOS ===
-        async function verificarModelosYCambioMotor2X() {
-            const endpoints = [
-                { name: 'Groq', url: 'https://api.groq.com/openai/v1/models' },
-                { name: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/models' }
-            ];
-            
-            for (let i = 0; i < endpoints.length; i++) {
-                const ep = endpoints[i];
-                try {
-                    const response = await fetch(ep.url, {
-                        method: 'GET',
-                        headers: { 'Content-Type': 'application/json' }
-                    });
-                    if (response.ok) {
-                        const data = await response.json();
-                        console.info(`[MOTOR 2X OK] Verificación exitosa en ${ep.name}:`, data);
-                    } else {
-                        console.warn(`[MOTOR 2X ALERTA] Respuesta no óptima en ${ep.name}: ${response.status}`);
-                    }
-                } catch (err) {
-                    console.debug(`[MOTOR 2X INFO] Conexión omitida o simulada para ${ep.name} en entorno LAN.`);
-                }
-            }
-        }
-        verificarModelosYCambioMotor2X();
+        // === VERIFICACIÓN 2X DE LLAVES Y MODELOS (DESACTIVADO) ===
+        // Se eliminaron las peticiones directas a api.groq.com y generativelanguage.googleapis.com
+        // para evitar errores 401/403 y requestfailed en el navegador.
+        // La verificación de modelos se realiza ahora de forma segura en el backend o se omite en LAN.
     </script>
 </body>
 </html>
