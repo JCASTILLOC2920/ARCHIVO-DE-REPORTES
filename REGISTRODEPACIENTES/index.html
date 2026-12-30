@@ -814,9 +814,9 @@ html body .mobile-patient-card {
     <div id="toastContainer" class="toast-container"></div>
 
     <!-- Módulo Centralizado de Utilidades -->
-    <script type="module" src="../utils.js?v=20261105_v674"></script>
+    <script type="module" src="../utils.js?v=20261230_v1"></script>
     <!-- Respaldo Maestro Local-First (Carga Síncrona Garantizada: 1,222 Pacientes) -->
-    <script src="../real_supabase_backup.js?v=20261105_v674"></script>
+    <script src="../real_supabase_backup.js?v=20261230_v1"></script>
     <script>
         try {
             const rawLocal = localStorage.getItem('patientDatabaseLocal');
@@ -839,7 +839,7 @@ html body .mobile-patient-card {
             if (window._mediaBlobsLoading || (window.MEDIA_BLOBS_SEED && Object.keys(window.MEDIA_BLOBS_SEED).length > 0)) return;
             window._mediaBlobsLoading = true;
             var s = document.createElement('script');
-            s.src = '../media_blobs_seed.js?v=20261105_v674';
+            s.src = '../media_blobs_seed.js?v=20261230_v1';
             s.async = true;
             document.head.appendChild(s);
         };
@@ -946,7 +946,7 @@ html body .mobile-patient-card {
         })();
     </script>
     <!-- Script Externa -->
-    <script src="script.js?v=20261105_v674" defer></script>
+    <script src="script.js?v=20261230_v1" defer></script>
 
     <!-- Visor Quirúrgico 3D con Three.js y WebGL -->
     <script type="module">
@@ -972,6 +972,6 @@ html body .mobile-patient-card {
     <script type="module" src="../chat_realtime_engine.js?v=v602.1012_0730"></script>
     <script type="module" src="../chat_ia_asistente.js?v=v602.1012_0730"></script>
     <script src="../floating_chat_widget.js?v=v602.1012_0730" defer></script>
-    <script src="../cortana_chat.js?v=20261105_v674" defer></script>
+    <script src="../cortana_chat.js?v=20261230_v1" defer></script>
 </body>
 </html>
