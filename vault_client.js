@@ -429,13 +429,15 @@
     const cid = String(incoming.clinica_id || normSlug(cliName) || '').trim();
     const rawMedSync = String(incoming.medSolicitante || incoming.med_solicitante || incoming.medico || '').trim();
     const medSync = stripClinicSuffixFromMed(rawMedSync, cliName === '---' ? '' : cliName) || rawMedSync;
-    const fecEntSync = String(incoming.fecEntrega || incoming.fechaEntrega || incoming.fecha_informe || '').trim();
+    const fecRecSync = String(incoming.fecRecepcion || incoming.fecha_recepcion || incoming.fecRegistro || incoming.fecha_registro || incoming.fecha_ingreso || incoming.fechaIngreso || incoming.recepcion || '').trim();
+    const fecEntSync = String(incoming.fecEntrega || incoming.fechaEntrega || incoming.fecha_informe || incoming.fecha_entrega || '').trim();
     const rec = Object.assign({}, incoming, {
       id: cod, codAtencion: cod, cod_atencion: cod,
       cod_anio: ca, cod_tipo: ct, cod_num: cn,
       clinica: cliName === '---' ? '' : cliName, clinica_id: cid,
       ...(medSync ? { medSolicitante: medSync, med_solicitante: medSync, medico: medSync, medico_remitente: medSync } : {}),
-      ...(fecEntSync ? { fecEntrega: fecEntSync, fechaEntrega: fecEntSync, fecha_informe: fecEntSync } : {}),
+      ...(fecRecSync ? { fecRecepcion: fecRecSync, fecha_recepcion: fecRecSync, fecRegistro: fecRecSync, fecha_ingreso: fecRecSync, fechaIngreso: fecRecSync } : {}),
+      ...(fecEntSync ? { fecEntrega: fecEntSync, fechaEntrega: fecEntSync, fecha_informe: fecEntSync, fecha_entrega: fecEntSync } : {}),
       service: ct || incoming.service || (cod.includes('C-') ? 'C' : 'Q'),
       area: ct || incoming.area || (cod.includes('C-') ? 'C' : 'Q'),
       updated_at: new Date().toISOString()
