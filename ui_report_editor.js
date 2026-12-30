@@ -6566,9 +6566,24 @@ export function populateEditorModal(codAtencion) {
 
 
 
+        // 0. Prioridad absoluta: buscar en JCVault / _apiRecordsByCod (fuente viva de bóveda)
+        if (typeof window !== 'undefined' && window.JCVault && typeof window.JCVault.getRecord === 'function') {
+            patient = window.JCVault.getRecord(codAtencion);
+            if (!patient && typeof window.JCVault.getRecords === 'function') {
+                const vAll = window.JCVault.getRecords() || [];
+                patient = vAll.find(x => {
+                    const code = String(x.codAtencion || x.cod_atencion || x.id || '').trim().toLowerCase();
+                    return code === cleanCode || code.replace(/[-_\s]/g, '') === cleanNoHyphen;
+                }) || null;
+            }
+        }
+        if (!patient && typeof window !== 'undefined' && window._apiRecordsByCod) {
+            patient = window._apiRecordsByCod[String(codAtencion).trim()] || window._apiRecordsByCod[String(codAtencion).trim().toUpperCase()] || null;
+        }
+
         // 1. Buscar en patientDatabase local del módulo
 
-        if (Array.isArray(patientDatabase)) {
+        if (!patient && Array.isArray(patientDatabase)) {
 
             patient = patientDatabase.find(x => {
 
@@ -7086,7 +7101,7 @@ export function populateEditorModal(codAtencion) {
 
     
 
-    const rawFecIngreso = patient.fecRegistro || patient.fecha_ingreso || patient.fec_registro || patient.fechaIngreso || patient.fecIngreso || "";
+    const rawFecIngreso = patient.fecRecepcion || patient.fecha_recepcion || patient.fecRegistro || patient.fecha_ingreso || patient.fec_registro || patient.fechaIngreso || patient.fecIngreso || "";
 
     const rawFecEntrega = patient.fecEntrega || patient.fecha_informe || patient.fec_entrega || patient.fechaInforme || patient.fecEntregaReal || "";
 
@@ -15148,7 +15163,12 @@ function bindAiRetouchButtonsGlobally() {
 
 
 
-            const _jcFecIngVal = document.getElementById('re_fecIngreso').value;\n            targetPatient.fecRegistro = _jcFecIngVal;\n            targetPatient.fecRecepcion = _jcFecIngVal;\n            targetPatient.fecha_recepcion = _jcFecIngVal;\n            targetPatient.fecha_ingreso = _jcFecIngVal;\n            targetPatient.fechaIngreso = _jcFecIngVal;
+            const _jcFecIngVal = document.getElementById('re_fecIngreso').value;
+            targetPatient.fecRegistro = _jcFecIngVal;
+            targetPatient.fecRecepcion = _jcFecIngVal;
+            targetPatient.fecha_recepcion = _jcFecIngVal;
+            targetPatient.fecha_ingreso = _jcFecIngVal;
+            targetPatient.fechaIngreso = _jcFecIngVal;
 
 
 

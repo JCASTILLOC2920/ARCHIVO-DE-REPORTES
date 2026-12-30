@@ -13483,97 +13483,6 @@ button:active, .btn:active, .cockpit-phase-btn:active, .nav-item-btn:active, .ac
     transform: translateY(1px) scale(0.96) !important;
 }
 </style>
-<style id="jc-suizo-medico-v1">
-  /* Refinamiento Visual Suizo-Médico JC Path Lab (WCAG AA) */
-  body {
-    background: radial-gradient(circle at 18% 0%, #142c52 0%, #0a182e 48%, #060f1e 100%) !important;
-    color: #f1f5f9 !important;
-  }
-  header, .app-header, .top-header {
-    background: linear-gradient(180deg, #12294d 0%, #0c1d38 100%) !important;
-    border-bottom: 2px solid rgba(56, 189, 248, 0.48) !important;
-    box-shadow: 0 6px 24px rgba(2, 6, 23, 0.55) !important;
-  }
-  .tab-btn {
-    border-radius: 9px !important;
-    border: 1px solid rgba(56, 189, 248, 0.25) !important;
-    background: #102342 !important;
-    color: #cbd5e1 !important;
-    transition: all 0.18s ease !important;
-  }
-  .tab-btn:hover {
-    border-color: rgba(56, 189, 248, 0.6) !important;
-    color: #ffffff !important;
-    transform: translateY(-1px) !important;
-  }
-  .tab-btn.active {
-    background: linear-gradient(135deg, #0284c7, #0369a1) !important;
-    border-color: #7dd3fc !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
-  }
-  .table-container, .patients-table-wrapper {
-    background: rgba(12, 25, 48, 0.92) !important;
-    border: 1px solid rgba(56, 189, 248, 0.32) !important;
-    border-radius: 12px !important;
-    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55) !important;
-  }
-  .report-table thead th, #patientsTable thead th {
-    background: linear-gradient(180deg, #16335e 0%, #0f2445 100%) !important;
-    color: #f8fafc !important;
-    border-bottom: 2px solid #0ea5e9 !important;
-    letter-spacing: 0.04em !important;
-  }
-  .report-table tbody tr:nth-child(even), #tableBody tr:nth-child(even) {
-    background-color: rgba(20, 42, 77, 0.45) !important;
-  }
-  .report-table tbody td, #tableBody td {
-    border-bottom: 1px solid rgba(56, 189, 248, 0.12) !important;
-  }
-  .report-table tbody tr:hover, #tableBody tr:hover {
-    background-color: rgba(14, 165, 233, 0.18) !important;
-  }
-  .code-badge-cassette {
-    background: linear-gradient(135deg, #0e305e, #0a2142) !important;
-    border: 1px solid rgba(56, 189, 248, 0.6) !important;
-    color: #7dd3fc !important;
-    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28) !important;
-  }
-  .action-btn {
-    transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
-  }
-  .action-btn:hover {
-    transform: translateY(-1px) !important;
-    filter: brightness(1.08) !important;
-  }
-  .action-btn:active {
-    transform: translateY(0) scale(0.97) !important;
-  }
-  /* Editor de informes */
-  .patient-sidebar, .datos-paciente-card, #reportEditorModalOverlay .sidebar-panel {
-    background: linear-gradient(180deg, #112647 0%, #0b1a33 100%) !important;
-    border-right: 1px solid rgba(56, 189, 248, 0.35) !important;
-  }
-  .editor-section-card, .cockpit-card, #re_macroBox, #re_microBox, #re_diagBox {
-    background: #0d1d38 !important;
-    border: 1px solid rgba(56, 189, 248, 0.3) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.4) !important;
-  }
-  #re_macroBox { border-left: 4px solid #0ea5e9 !important; }
-  #re_microBox { border-left: 4px solid #10b981 !important; }
-  #re_diagBox  { border-left: 4px solid #38bdf8 !important; }
-  #re_macroDesc, #re_microDesc, #re_diagnostico {
-    background: #081326 !important;
-    color: #f8fafc !important;
-    border-radius: 8px !important;
-  }
-  input:focus, select:focus, textarea:focus, [contenteditable="true"]:focus {
-    outline: none !important;
-    border-color: #38bdf8 !important;
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3) !important;
-  }
-</style>
 </head>
 <body>
 <div class="app-container" id="appContainer">
@@ -40509,6 +40418,107 @@ window.cortanaFiltrar = function(tipo) {
     document.addEventListener('DOMContentLoaded', () => PLAN_IDS.forEach(attachFilter));
 })();
 </script>
+<style id="jc-suizo-medico-v1">
+  /* Refinamiento Visual Suizo-Médico JC Path Lab (WCAG AA) */
+  body {
+    background: radial-gradient(circle at 18% 0%, #142c52 0%, #0a182e 48%, #060f1e 100%) !important;
+    color: #f1f5f9 !important;
+  }
+  header, .app-header, .top-header {
+    background: linear-gradient(180deg, #12294d 0%, #0c1d38 100%) !important;
+    border-bottom: 2px solid rgba(56, 189, 248, 0.48) !important;
+    box-shadow: 0 6px 24px rgba(2, 6, 23, 0.55) !important;
+  }
+  .tab-btn {
+    border-radius: 9px !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    background: #102342 !important;
+    color: #cbd5e1 !important;
+    transition: all 0.18s ease !important;
+  }
+  .tab-btn:hover {
+    border-color: rgba(56, 189, 248, 0.6) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+    border-color: #7dd3fc !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  }
+  .table-container, .patients-table-wrapper {
+    background: rgba(12, 25, 48, 0.92) !important;
+    border: 1px solid rgba(56, 189, 248, 0.32) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55) !important;
+  }
+  .report-table thead th, #patientsTable thead th {
+    background: linear-gradient(180deg, #16335e 0%, #0f2445 100%) !important;
+    color: #f8fafc !important;
+    border-bottom: 2px solid #0ea5e9 !important;
+    letter-spacing: 0.04em !important;
+  }
+  .report-table tbody tr:nth-child(even), #tableBody tr:nth-child(even) {
+    background-color: rgba(20, 42, 77, 0.45) !important;
+  }
+  .report-table tbody td, #tableBody td {
+    border-bottom: 1px solid rgba(56, 189, 248, 0.12) !important;
+  }
+  .report-table tbody tr:hover, #tableBody tr:hover {
+    background-color: rgba(14, 165, 233, 0.18) !important;
+  }
+  .code-badge-cassette {
+    background: linear-gradient(135deg, #0e305e, #0a2142) !important;
+    border: 1px solid rgba(56, 189, 248, 0.6) !important;
+    color: #7dd3fc !important;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28) !important;
+  }
+  .action-btn {
+    transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+  }
+  .action-btn:hover {
+    transform: translateY(-1px) !important;
+    filter: brightness(1.08) !important;
+  }
+  .action-btn:active {
+    transform: translateY(0) scale(0.97) !important;
+  }
+  /* Editor de informes */
+  #reportEditorModalOverlay .report-editor-container,
+  #reportEditorModalOverlay .report-editor-body {
+    background: #081326 !important;
+  }
+  .patient-sidebar, .datos-paciente-card, #reportEditorModalOverlay .sidebar-panel,
+  #reportEditorModalOverlay .report-editor-left-col {
+    background: linear-gradient(180deg, #12284a 0%, #0b1a33 100%) !important;
+    border-right: 1px solid rgba(56, 189, 248, 0.42) !important;
+  }
+  #reportEditorModalOverlay .report-editor-right-col {
+    background: #091529 !important;
+  }
+  .editor-section-card, .cockpit-card, #re_macroBox, #re_microBox, #re_diagBox {
+    background: #0d1d38 !important;
+    border: 1px solid rgba(56, 189, 248, 0.3) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.4) !important;
+  }
+  #re_macroBox { border-left: 4px solid #0ea5e9 !important; }
+  #re_microBox { border-left: 4px solid #10b981 !important; }
+  #re_diagBox  { border-left: 4px solid #38bdf8 !important; }
+  #reportEditorModalOverlay #re_macroDesc,
+  #reportEditorModalOverlay #re_microDesc,
+  #reportEditorModalOverlay #re_diagnostico {
+    background: #081326 !important;
+    color: #f8fafc !important;
+    border-radius: 8px !important;
+  }
+  input:focus, select:focus, textarea:focus, [contenteditable="true"]:focus {
+    outline: none !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3) !important;
+  }
+</style>
 </body>
 
 
