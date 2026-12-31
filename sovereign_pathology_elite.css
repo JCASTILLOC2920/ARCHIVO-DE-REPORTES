@@ -322,31 +322,38 @@ body {
   --jc-border: rgba(148, 163, 184, 0.22);
 }
 
-/* Orden general en tablas de registro */
+/* Contenedor de tabla más ordenado y limpio */
 table {
   border-collapse: separate !important;
-  border-spacing: 0 !important;
+  border-spacing: 0 4px !important;
   width: 100%;
 }
 table thead th {
-  letter-spacing: 0.03em;
+  background: rgba(15, 23, 42, 0.92) !important;
+  letter-spacing: 0.05em;
+  font-size: 12px !important;
+  text-transform: uppercase;
   font-weight: 700 !important;
-  border-bottom: 2px solid rgba(56, 189, 248, 0.28) !important;
-  padding-top: 12px !important;
-  padding-bottom: 12px !important;
+  border-bottom: 2px solid rgba(56, 189, 248, 0.45) !important;
+  padding: 14px 12px !important;
 }
 table tbody tr {
-  transition: background-color 0.18s var(--jc-ease), transform 0.18s var(--jc-ease);
+  background: rgba(15, 23, 42, 0.55) !important;
+  transition: background-color 0.2s var(--jc-ease), transform 0.2s var(--jc-ease), box-shadow 0.2s var(--jc-ease);
 }
 table tbody tr:hover {
-  background-color: rgba(56, 189, 248, 0.08) !important;
+  background: rgba(30, 58, 138, 0.32) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.16);
 }
 table tbody td {
   vertical-align: middle !important;
-  border-bottom: 1px solid var(--jc-border) !important;
+  padding: 12px 10px !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
 }
 
-/* Orden en inputs, selects y textareas */
+/* Inputs, selects y buscador */
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
@@ -358,7 +365,7 @@ select:focus,
 textarea:focus {
   outline: none !important;
   border-color: var(--jc-accent) !important;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.28) !important;
 }
 
 /* Botones profesionales con animaciones GPU */
@@ -370,12 +377,11 @@ input[type="submit"] {
   position: relative;
   border-radius: 8px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: transform 0.22s var(--jc-ease),
               box-shadow 0.22s var(--jc-ease),
-              filter 0.22s var(--jc-ease),
-              background-color 0.22s var(--jc-ease) !important;
+              filter 0.22s var(--jc-ease) !important;
   will-change: transform;
 }
 button:hover:not(:disabled),
@@ -383,15 +389,15 @@ button:hover:not(:disabled),
 a.btn:hover,
 input[type="button"]:hover:not(:disabled),
 input[type="submit"]:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
-  filter: brightness(1.06);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+  filter: brightness(1.1);
 }
 button:active:not(:disabled),
 .btn:active:not(:disabled),
 a.btn:active,
 input[type="button"]:active:not(:disabled),
 input[type="submit"]:active:not(:disabled) {
-  transform: translateY(0) scale(0.97);
+  transform: translateY(0) scale(0.96);
   box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
 }
