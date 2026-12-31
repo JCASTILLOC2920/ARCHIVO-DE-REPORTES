@@ -1533,15 +1533,14 @@ function initMainApp() {
 
 
 
-    loadDoctorsData().then(() => {
-
-        populateModalDoctorsSelect();
-
-    }).catch(err => {
-
-        console.error("[Core] Error al cargar médicos para autocompletar:", err);
-
-    });
+    const _jcHasVaultSession = !(window.JCVault && typeof window.JCVault.getSession === 'function') || Boolean(window.JCVault.getSession());
+    if (_jcHasVaultSession) {
+        loadDoctorsData().then(() => {
+            populateModalDoctorsSelect();
+        }).catch(err => {
+            console.error("[Core] Error al cargar médicos para autocompletar:", err);
+        });
+    }
 
 
 

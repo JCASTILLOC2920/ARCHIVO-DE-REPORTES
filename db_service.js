@@ -7936,9 +7936,8 @@ export async function loadDoctorsData(mockPath = 'doctores.json') {
         console.log(`[Local Doctors] ${doctorsDatabase.length} doctores cargados desde doctores.json.`);
 
     } catch (error) {
-
-        console.error('Error al cargar la lista de doctores:', error);
-
+        if (error && (error.name === 'AbortError' || String(window.location.href).indexOf('login.html') !== -1)) return;
+        console.warn('Lista de doctores diferida:', error && error.message ? error.message : error);
     }
 
 }
