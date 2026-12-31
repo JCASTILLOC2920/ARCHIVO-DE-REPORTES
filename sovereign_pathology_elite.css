@@ -1,117 +1,191 @@
 /* ==========================================================================
-   JC PATH LAB - SISTEMA DE DISEÑO SOBERANO DE ALTO NIVEL (ELITE MEDICAL HUD)
-   Arquitectura: CODESTRAL | Implementación: QWEN CODER | Mando: Dr. José Castillo
-   Inspiración: Linear App, Aceternity UI, Magic UI & Leica Digital Pathology HUD
+   JC PATH LAB - SISTEMA DE DISEÑO SUIZO-MÉDICO DE ALTA PRECISIÓN
+   Estética Clínica Sobria · WCAG AA · Animaciones GPU 60 FPS
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
 :root {
-  /* Escala de Superficies Soberanas (Dark Obsidian) */
-  --sovereign-bg: #07090e;
-  --sovereign-canvas: #090c14;
-  --sovereign-surface-1: #0e1320;
-  --sovereign-surface-2: #141b2d;
-  --sovereign-surface-3: #1a233a;
-  --sovereign-surface-glass: rgba(14, 19, 32, 0.78);
-  
-  /* Bordes de Precisión con Micro-Reflejos */
-  --sovereign-border: rgba(255, 255, 255, 0.08);
-  --sovereign-border-bright: rgba(255, 255, 255, 0.16);
-  --sovereign-border-cyan: rgba(0, 242, 254, 0.4);
-  --sovereign-border-emerald: rgba(0, 230, 118, 0.4);
-  
-  /* Acentos Médicos y Quirúrgicos */
-  --accent-cyan: #00f2fe;
-  --accent-cyan-glow: rgba(0, 242, 254, 0.28);
-  --accent-blue: #38bdf8;
-  --accent-emerald: #00e676;
-  --accent-emerald-glow: rgba(0, 230, 118, 0.25);
-  --accent-violet: #7928ca;
-  --accent-he-pink: #f43f5e;
-  --accent-amber: #f59e0b;
-  
-  /* Textos y Jerarquía */
-  --text-pure: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
-  
-  /* Micro-Interacciones & Curvas Bézier Snappy */
-  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --sovereign-bg: #0B1120;
+  --sovereign-canvas: #0F172A;
+  --sovereign-surface-1: #111827;
+  --sovereign-surface-2: #1E293B;
+  --sovereign-surface-3: #273549;
+  --sovereign-surface-glass: rgba(15, 23, 42, 0.96);
+
+  --sovereign-border: rgba(148, 163, 184, 0.18);
+  --sovereign-border-bright: rgba(148, 163, 184, 0.32);
+  --sovereign-border-cyan: rgba(2, 132, 199, 0.45);
+  --sovereign-border-emerald: rgba(16, 185, 129, 0.45);
+
+  --accent-cyan: #0284C7;
+  --accent-cyan-glow: rgba(2, 132, 199, 0.22);
+  --accent-blue: #0EA5E9;
+  --accent-emerald: #10B981;
+  --accent-emerald-glow: rgba(16, 185, 129, 0.22);
+  --accent-violet: #0F766E;
+  --accent-he-pink: #E11D48;
+  --accent-amber: #D97706;
+
+  --text-pure: #F8FAFC;
+  --text-muted: #94A3B8;
+  --text-dim: #64748B;
+
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 1. LIENZO Y FONDO GLOBAL CON MALLA RADIAL Y TEXTURA MICRO-GRID */
+/* 1. LIENZO Y TIPOGRAFÍA CLÍNICA SOBRIA */
 body {
   background-color: var(--sovereign-bg) !important;
   color: var(--text-pure);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background-image: 
-    radial-gradient(circle at 15% 10%, rgba(121, 40, 202, 0.07) 0%, transparent 40%),
-    radial-gradient(circle at 85% 25%, rgba(0, 242, 254, 0.06) 0%, transparent 45%),
-    radial-gradient(circle at 50% 80%, rgba(0, 230, 118, 0.04) 0%, transparent 50%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-  background-attachment: fixed;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(2, 132, 199, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(15, 118, 110, 0.06) 0%, transparent 45%) !important;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* 2. GLASSMORPHISM CLÍNICO DE ELEVACIÓN SUPERIOR */
+/* 2. PANELES Y TARJETAS SIN BLUR PESADO (ALTO RENDIMIENTO) */
 .glass-panel {
   background: var(--sovereign-surface-glass) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
   border: 1px solid var(--sovereign-border) !important;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .glass-card {
-  background: rgba(18, 25, 41, 0.72) !important;
-  backdrop-filter: blur(14px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  background: var(--sovereign-canvas) !important;
   border: 1px solid var(--sovereign-border) !important;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 10px 25px -5px rgba(0, 0, 0, 0.4);
-  transition: all 0.28s var(--ease-snappy);
+  border-radius: 12px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: transform 0.2s var(--ease-snappy), border-color 0.2s var(--ease-snappy), box-shadow 0.2s var(--ease-snappy) !important;
 }
 
 .glass-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--sovereign-border-cyan) !important;
-  box-shadow: 
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 16px 35px -8px rgba(0, 242, 254, 0.18),
-    0 0 20px rgba(0, 242, 254, 0.1);
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.16) !important;
 }
 
-/* 3. BOTONES DE ÉLITE SOBERANOS (ESTILO LINEAR / MAGIC UI) */
+/* 3. BARRA SUPERIOR Y PESTAÑAS DE NAVEGACIÓN */
+header, .top-bar, .navbar {
+  background: #090F1D !important;
+  border-bottom: 1px solid var(--sovereign-border) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+.tab-btn, .nav-tab, [role="tab"] {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  transition: transform 0.18s var(--ease-snappy), background-color 0.18s var(--ease-snappy), border-color 0.18s var(--ease-snappy) !important;
+}
+.tab-btn:hover, .nav-tab:hover, [role="tab"]:hover {
+  transform: translateY(-1px);
+}
+
+/* 4. TABLA CLÍNICA DE REGISTROS (ORDEN Y PRECISIÓN TABULAR) */
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 5px !important;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+table thead th {
+  background: #0E1729 !important;
+  color: #CBD5E1 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 13px 12px !important;
+  border-top: 1px solid var(--sovereign-border) !important;
+  border-bottom: 2px solid rgba(2, 132, 199, 0.45) !important;
+  white-space: nowrap;
+}
+
+table tbody tr {
+  background: #111B2E !important;
+  transition: background-color 0.16s var(--ease-snappy), transform 0.16s var(--ease-snappy), box-shadow 0.16s var(--ease-snappy) !important;
+}
+
+table tbody tr:hover {
+  background: #172540 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+}
+
+table tbody td {
+  padding: 11px 12px !important;
+  vertical-align: middle !important;
+  color: #E2E8F0 !important;
+  font-size: 13px !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
+}
+
+table tbody td:first-child {
+  border-left: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+table tbody td:last-child {
+  border-right: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+  white-space: nowrap;
+}
+
+/* Badges de código correlativo (26Q-*, 26C-*) */
+.code-pill, .badge-codigo, td a[class*="badge"], td span[class*="code"] {
+  font-family: 'Inter', monospace !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700 !important;
+  border-radius: 7px !important;
+  letter-spacing: 0.02em;
+}
+
+/* 5. INPUTS, SELECTS Y BUSCADOR */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: #0B1221 !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-radius: 8px !important;
+  color: var(--text-pure) !important;
+  transition: border-color 0.18s var(--ease-snappy), box-shadow 0.18s var(--ease-snappy) !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25) !important;
+}
+
+/* 6. BOTONES DE ÉLITE CON ANIMACIONES GPU SUAVES */
 .btn-soberano-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #00f2fe 0%, #38bdf8 50%, #0284c7 100%) !important;
-  color: #040812 !important;
-  font-weight: 700 !important;
+  background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
   font-size: 0.875rem;
-  letter-spacing: -0.01em;
-  padding: 10px 22px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 0 24px var(--accent-cyan-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transition: all 0.22s var(--ease-snappy);
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.26);
+  transition: transform 0.18s var(--ease-snappy), box-shadow 0.18s var(--ease-snappy), filter 0.18s var(--ease-snappy) !important;
   cursor: pointer;
   text-decoration: none;
-}
-
-.btn-soberano-primary:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 0 35px rgba(0, 242, 254, 0.45), inset 0 1px 0 #ffffff;
-  color: #000000 !important;
-}
-
-.btn-soberano-primary:active {
-  transform: scale(0.98);
 }
 
 .btn-soberano-emerald {
@@ -119,285 +193,66 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #00e676 0%, #10b981 100%) !important;
-  color: #031209 !important;
-  font-weight: 700 !important;
-  font-size: 0.875rem;
-  padding: 10px 22px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 0 24px var(--accent-emerald-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transition: all 0.22s var(--ease-snappy);
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.btn-soberano-emerald:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 0 35px rgba(0, 230, 118, 0.45);
-}
-
-.btn-soberano-glass {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.04) !important;
-  backdrop-filter: blur(10px);
-  color: var(--text-pure) !important;
+  background: linear-gradient(135deg, #0F766E 0%, #059669 100%) !important;
+  color: #FFFFFF !important;
   font-weight: 600 !important;
-  font-size: 0.875rem;
-  padding: 10px 20px;
-  border-radius: 10px;
-  border: 1px solid var(--sovereign-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: all 0.22s var(--ease-snappy);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24);
+  transition: transform 0.18s var(--ease-snappy), box-shadow 0.18s var(--ease-snappy), filter 0.18s var(--ease-snappy) !important;
   cursor: pointer;
-  text-decoration: none;
 }
 
-.btn-soberano-glass:hover {
-  background: rgba(255, 255, 255, 0.09) !important;
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-}
-
-/* 4. INSIGNIAS NEÓN Y PULSADORES LIVE (STATUS PILLS) */
-.badge-neon {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.725rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.badge-neon-emerald {
-  background: rgba(0, 230, 118, 0.1);
-  color: #00e676;
-  border: 1px solid rgba(0, 230, 118, 0.35);
-  box-shadow: 0 0 12px rgba(0, 230, 118, 0.2);
-}
-
-.badge-neon-cyan {
-  background: rgba(0, 242, 254, 0.1);
-  color: #00f2fe;
-  border: 1px solid rgba(0, 242, 254, 0.35);
-  box-shadow: 0 0 12px rgba(0, 242, 254, 0.2);
-}
-
-.badge-neon-purple {
-  background: rgba(121, 40, 202, 0.15);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  box-shadow: 0 0 12px rgba(121, 40, 202, 0.2);
-}
-
-.pulse-beacon {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: currentColor;
-  box-shadow: 0 0 0 0 currentColor;
-  animation: beacon-pulse 1.8s infinite;
-}
-
-@keyframes beacon-pulse {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(0, 230, 118, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0); }
-}
-
-/* 5. VISOR DIGITAL PATHOLOGY WSI 40X - HUD FRAME TIEMPO REAL */
-.medical-hud-frame {
-  position: relative;
-  border: 1px solid rgba(0, 242, 254, 0.35) !important;
-  border-radius: 16px;
-  background: #04060a !important;
-  box-shadow: 
-    0 0 30px rgba(0, 242, 254, 0.12),
-    inset 0 0 20px rgba(0, 0, 0, 0.8);
-  overflow: hidden;
-}
-
-/* Soportes y esquineros ópticos HUD */
-.medical-hud-frame::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  width: 14px;
-  height: 14px;
-  border-top: 2px solid var(--accent-cyan);
-  border-left: 2px solid var(--accent-cyan);
-  pointer-events: none;
-  z-index: 20;
-}
-
-.medical-hud-frame::after {
-  content: '';
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  width: 14px;
-  height: 14px;
-  border-bottom: 2px solid var(--accent-cyan);
-  border-right: 2px solid var(--accent-cyan);
-  pointer-events: none;
-  z-index: 20;
-}
-
-.hud-status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 16px;
-  background: rgba(10, 15, 26, 0.85);
-  border-bottom: 1px solid var(--sovereign-border);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-}
-
-/* 6. BENTO GRID MODERNO CON EFECTO DE LUZ ORGÁNICA */
-.bento-highlight {
-  position: relative;
-  overflow: hidden;
-}
-
-.bento-highlight::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.5), transparent);
-}
-
-/* 7. TIPOGRAFÍA Y GRADIENTES DE TÍTULO */
-.gradient-headline {
-  background: linear-gradient(135deg, #ffffff 30%, #94a3b8 70%, #00f2fe 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: -0.03em;
-}
-
-.gradient-accent-text {
-  background: linear-gradient(135deg, #00f2fe 0%, #38bdf8 50%, #818cf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* 8. SCROLLBAR DE ALTA FIDELIDAD */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--sovereign-bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-cyan);
-  box-shadow: 0 0 10px var(--accent-cyan);
-}
-
-/* === ORDEN PROFESIONAL Y ANIMACIONES BOTONES === */
-:root {
-  --jc-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --jc-accent: #0284C7;
-  --jc-ok: #10B981;
-  --jc-border: rgba(148, 163, 184, 0.22);
-}
-
-/* Contenedor de tabla más ordenado y limpio */
-table {
-  border-collapse: separate !important;
-  border-spacing: 0 4px !important;
-  width: 100%;
-}
-table thead th {
-  background: rgba(15, 23, 42, 0.92) !important;
-  letter-spacing: 0.05em;
-  font-size: 12px !important;
-  text-transform: uppercase;
-  font-weight: 700 !important;
-  border-bottom: 2px solid rgba(56, 189, 248, 0.45) !important;
-  padding: 14px 12px !important;
-}
-table tbody tr {
-  background: rgba(15, 23, 42, 0.55) !important;
-  transition: background-color 0.2s var(--jc-ease), transform 0.2s var(--jc-ease), box-shadow 0.2s var(--jc-ease);
-}
-table tbody tr:hover {
-  background: rgba(30, 58, 138, 0.32) !important;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.16);
-}
-table tbody td {
-  vertical-align: middle !important;
-  padding: 12px 10px !important;
-  border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
-}
-
-/* Inputs, selects y buscador */
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-  border-radius: 8px !important;
-  transition: border-color 0.2s var(--jc-ease), box-shadow 0.2s var(--jc-ease) !important;
-}
-input:not([type="checkbox"]):not([type="radio"]):focus,
-select:focus,
-textarea:focus {
-  outline: none !important;
-  border-color: var(--jc-accent) !important;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.28) !important;
-}
-
-/* Botones profesionales con animaciones GPU */
 button,
 .btn,
 a.btn,
 input[type="button"],
 input[type="submit"] {
-  position: relative;
-  border-radius: 8px !important;
+  border-radius: 7px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  transition: transform 0.22s var(--jc-ease),
-              box-shadow 0.22s var(--jc-ease),
-              filter 0.22s var(--jc-ease) !important;
+  transition: transform 0.18s var(--ease-snappy),
+              box-shadow 0.18s var(--ease-snappy),
+              filter 0.18s var(--ease-snappy) !important;
   will-change: transform;
 }
+
 button:hover:not(:disabled),
 .btn:hover:not(:disabled),
 a.btn:hover,
+.btn-soberano-primary:hover,
+.btn-soberano-emerald:hover,
 input[type="button"]:hover:not(:disabled),
 input[type="submit"]:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
-  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28) !important;
+  filter: brightness(1.08);
 }
+
 button:active:not(:disabled),
 .btn:active:not(:disabled),
 a.btn:active,
+.btn-soberano-primary:active,
+.btn-soberano-emerald:active,
 input[type="button"]:active:not(:disabled),
 input[type="submit"]:active:not(:disabled) {
   transform: translateY(0) scale(0.96);
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.18) !important;
 }
+
+/* Botones dentro de celdas de acción más compactos y uniformes */
+table td button,
+table td .btn,
+table td a.btn {
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  margin: 0 2px !important;
+}
+
+/* 7. SCROLLBAR CLÍNICA LIMPIA */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0B1120; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
